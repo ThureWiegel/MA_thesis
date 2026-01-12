@@ -1,4 +1,4 @@
-# MA Thesis Structure
+# A Framework for Automated Energy Measurements of Convolution Layers implemented on FPGAs
 
 ## Abstract
 
