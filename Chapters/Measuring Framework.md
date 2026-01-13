@@ -1,6 +1,6 @@
 Measuring Framework description
 
-## In-depth Chapter overview
+## Chapter overview
 
 1. Top level overview
 - major components
