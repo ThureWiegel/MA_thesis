@@ -1,17 +1,6 @@
 Measuring Framework description
 
-##### Chapter overview
-
-1. Top level overview (what components, interfaces (data types/flow)) (e.g. parallel measurments/control)
-2. Layer hw component
-3. RNG hw component
-4. Framework setup overview (in depth data flow, looping, batching)
-5. CI flow
-6. measurement client (mqtt etc) setup
-7. Actual layer testing, in depth control flow -> measuring control
-8. Physical FPGA hardware setup (rack mount, switch connection, working-group control interface)
-
-##### In-depth Chapter overview
+## In-depth Chapter overview
 
 1. Top level overview
 - major components
@@ -55,7 +44,10 @@ Measuring Framework description
 - Device integration (network setup)
 - Group device control (sessions etc)
 
-##### Component Overview
+
+
+
+## Component Overview
 
 Framwork Overview
 - Take description of conv layer -> generate individual layer configurations -> generate hdl from configs -> synthesize hdl -> run on device tests -> collect results
@@ -103,5 +95,3 @@ Framwork Overview
 - once all tests are finished -> all files stored as artifacts
 - collection script extracts data points from raw mqtt return, preliminary stats for each device
 - processing script for further in depth analysis
-
-#####
