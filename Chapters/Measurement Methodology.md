@@ -1,4 +1,4 @@
-Measurign Mehtodology description
+Measurign Methodology description
 
 ##### Chapter overview
 
