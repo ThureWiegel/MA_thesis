@@ -38,5 +38,5 @@ Measurign Mehtodology description
 
 7. Assumptions, errors, limitations
 - Thermal leakage increases over time
-- Jitter changes by device
+- Jitter changes by device (maybe measure and compare)
 - Model selection bias (only most popular architecures explored)

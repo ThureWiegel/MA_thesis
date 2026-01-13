@@ -23,7 +23,6 @@ Measuring Framework description
 - Conv Layer
     - configurability
     - control/signals
-
 - Aux components
     - shift RNG
         - control/signals
