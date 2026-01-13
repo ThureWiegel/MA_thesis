@@ -11,7 +11,52 @@ Measuring Framework description
 7. Actual layer testing, in depth control flow -> measuring control
 8. Physical FPGA hardware setup (rack mount, switch connection, working-group control interface)
 
-#####
+##### In-depth Chapter overview
+
+1. Top level overview
+- major components
+- Data/control flow
+- Capabilities (parallel measurements, )
+- software - hardware interface (CCI)
+
+2. HW components
+- Conv Layer
+    - configurability
+    - control/signals
+
+- Aux components
+    - shift RNG
+        - control/signals
+        - considerations
+    - Toplevel wrapper (interfaces, memory control etc)
+
+3. Framework control/setup
+- Parameter input into CI (commits, .json)
+- Batching
+- parallel synthesis, sequential tests
+- Failure handling
+- getting data out of CI
+
+4. CI setup
+- why CI
+- Manual input vs automation
+
+5. Measurement Infrastructure
+- Measurment client
+- MQTT data (sampling rate)
+- Hardware interface (start/stop signals)
+
+6. Measurement FLow
+- Test sequences
+- Warmup, baseline measurments
+- measurement window/length
+
+7. Hardware setup
+- Devices used
+- Device integration (network setup)
+- Group device control (sessions etc)
+
+##### Component Overview
 
 Framwork Overview
 - Take description of conv layer -> generate individual layer configurations -> generate hdl from configs -> synthesize hdl -> run on device tests -> collect results
@@ -42,6 +87,7 @@ Framwork Overview
 - Full test suite including timing checks and optimizations
 - .sof files exported
 
+
 5. run test on device
 - All bitstreams/device collected
 - fpga session established for suitable devices
@@ -54,7 +100,9 @@ Framwork Overview
 - measurement control sends start signal and listens to fpga finish signal, starts/stops measurement accordingly
 
 
-6. collect resutlts
+6. collect results
 - once all tests are finished -> all files stored as artifacts
 - collection script extracts data points from raw mqtt return, preliminary stats for each device
 - processing script for further in depth analysis
+
+#####
