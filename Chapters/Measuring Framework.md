@@ -2,13 +2,13 @@ Measuring Framework description
 
 ## Chapter overview
 
-1. Top level overview
+##### 1. Top level overview
 - major components
 - Data/control flow
 - Capabilities (parallel measurements, )
 - software - hardware interface (CCI)
 
-2. HW components
+##### 2. HW components
 - Conv Layer
     - configurability
     - control/signals
@@ -18,28 +18,28 @@ Measuring Framework description
         - considerations
     - Toplevel wrapper (interfaces, memory control etc)
 
-3. Framework control/setup
+##### 3. Framework control/setup
 - Parameter input into CI (commits, .json)
 - Batching
 - parallel synthesis, sequential tests
 - Failure handling
 - getting data out of CI
 
-4. CI setup
+##### 4. CI setup
 - why CI
 - Manual input vs automation
 
-5. Measurement Infrastructure
+##### 5. Measurement Infrastructure
 - Measurment client
 - MQTT data (sampling rate)
 - Hardware interface (start/stop signals)
 
-6. Measurement FLow
+##### 5. Measurement FLow
 - Test sequences
 - Warmup, baseline measurments
 - measurement window/length
 
-7. Hardware setup
+##### 7. Hardware setup
 - Devices used
 - Device integration (network setup)
 - Group device control (sessions etc)
