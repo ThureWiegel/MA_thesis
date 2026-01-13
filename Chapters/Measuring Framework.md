@@ -42,7 +42,7 @@ Measuring Framework description
 ##### 7. Hardware setup
 - Devices used
 - Device integration (network setup)
-- Group device control (sessions etc)
+- Device control (sessions etc)
 
 
 

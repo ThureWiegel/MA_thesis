@@ -1,4 +1,4 @@
-Measurign Methodology description
+Measuring Methodology description
 
 ## Chapter overview
 
@@ -12,7 +12,7 @@ Measurign Methodology description
 
 ##### 3. Model architecture extraction
 - Sources (keras, pytorch)
-- Extraction workflow
+- Extraction workflow (onnx)
 - considerations (e.g. ImageNet 224^2x3)
 
 ##### 4. Model importance analysis
@@ -20,7 +20,7 @@ Measurign Methodology description
 - Weighted factors (static dsp cost etc)
 - Finding most expensive layer params(common and expensive)
 
-##### 5. Parameter space (range of measurments), mention common params
+##### 5. Parameter space (range of measurements), mention common params
 - Conv params
     - Kernel size
     - Channels
