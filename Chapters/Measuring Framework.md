@@ -19,15 +19,15 @@ Measuring Framework description
     - Toplevel wrapper (interfaces, memory control etc)
 
 ##### 3. Framework control/setup
-- Parameter input into CI (commits, .json)
+- Parameter input into CI (commits, model_params.json)
 - Batching
 - parallel synthesis, sequential tests
 - Failure handling
 - getting data out of CI
 
-##### 4. CI setup
+<!-- ##### 4. CI setup
 - why CI
-- Manual input vs automation
+- Manual input vs automation -->
 
 ##### 5. Measurement Infrastructure
 - Measurment client
