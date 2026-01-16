@@ -29,15 +29,18 @@ A toplevel handles the boards network and monitoring as well as memory arbitrati
 
 
 #### Framework Flow
-The main control flow of the measuring framework is run inside a GitLab CI/CD job being run on external infrasstructure. This frees up resources and enables the use of more distributed hardware to optimize the steps necessary for hardware testing.
+The measurement framework is run inside dedicated GitLab CI/CD infrastructure to offload computation and enable the use of distributed hardware to optimize parallel synthesis operations. A parent jobs generates hardware projects according to provided layer configurations, after which a child pipeline is triggered that synthesizes, flashes and measures individual permutations.
 
 ##### External interfaces
-To the measurement process more consistent across tests and remove the users ability to modify parameters once testing has started, process access is limited to only input parameters and output artifacts. 
-Layer configurations are presented to the CI via a commit containing a .json file. It contains individually named convolution layers with all relevant hyperparameters, as well as layer operating mode flags. Additional filters can also be included in the commit. The measuring process is started by defining the number of test samples for each layer as a gitlab variable, after which the processes outside control is locked. 
-Once all tests have completed, measurement data can be extracted from the CI via artifacts. It is configured to aggregate data for all tests and presents them in easily parsable time series data. The artifacts also contain snapshots of the synthesis and building steps outlined below to facilitate local testing and debugging should individual layer configurations prove anomalous.
+Layer configurations are presented to the CI via a JSON manifest containing named convolution layers with all relevant hyperparameters, layer operating mode flags and optional filters. The measuring process is started by setting a CI variable denoting the number of samples/permutations per layer. Interaction with the pipeline is constaraint to these inputs and to the retrieval of result artifacts once all tests have been completed.
+Artifacts aggregate testing data and present them as easily parsable time series data. They also contain snapshots of the synthesis process to facilitate local testing and auditing should individual layer configurations prove anomalous.
 
 ##### Internal Control
-The automated step of the framework is the project file generation. Here, differing layer configurations are found and Quartus project files generated from the SpinalHDL hardware definition. This happens sequentially for each individual layer defined, with the number of varying configurations being determined by the number of samples. Once all relevant files have been generated, they can be synthesized and tested.
-For this, CI child are spawned automatically and parameterized. Each defined layer variation spawns jobs according to the number of defined permutations as well as a singular testing job. Because of internal gitlab behaviour that limits the number of child jobs to 50, synthesis jobs are batched together should the total number of jobs exceed 40. 
-Once all spawned synthesis jobs for a given device have finished processing, the hardware test job is automatically triggered, collecting the layers bitsreams and performing the actual flashing and measuring. Whilst the synthesis was split to happen in parallel, mainly due to the availability of multiple synthesis servers and to reduce the time needed for this step, the tests happen sequentially on a specific device. This avoids configurations for the same layer being tested on different FPGA's, which might introduce hardware related variability and make direct comparisons between configurations difficult. The testing script is configured to ingore synthesis jobs marked as "failed" in the CI, allowing for partial tests should some specific hardware configuration fail to synthesize.
+During project file generation, layer permutations are generated according to resource and filter constraints and synthesis jobs are created. Due to interal Gitlab CI limitations and to reduce the impact on runner capacity, synthesis jobs are batched together should their total number per pipeline exceed 40, with excess operations being processed sequentially as part of the same job.
+Following the synthesis jobs, a hardware test stage is triggered, processing the generated bitsreams sequentially on a designated device. This avoids configurations for the same layer being tested on different FPGA's, which might introduce hardware related variability and make direct comparisons between configurations difficult. Tests run on predefined "good" FPGA boards and network interfaces that have been verified to produce reliable, consistent data. 
 
+
+
+
+
+#### Measurment Infrastructure
