@@ -29,15 +29,16 @@ A toplevel handles the boards network and monitoring as well as memory arbitrati
 
 
 #### Framework Flow
-The measurement framework is run inside dedicated GitLab CI/CD infrastructure to offload computation and enable the use of distributed hardware to optimize parallel synthesis operations. A parent jobs generates hardware projects according to provided layer configurations, after which a child pipeline is triggered that synthesizes, flashes and measures individual permutations.
+The measurement framework runs on dedicated GitLab CI/CD infrastructure to offload computation and to enable the use of distributed hardware for parallel synthesis operations. A parent jobs generates hardware projects according to provided layer configurations, after which a child pipeline is triggered that synthesizes, flashes and measures individual permutations, with a focus on consistant conditions and comparability
 
 ##### External interfaces
-Layer configurations are presented to the CI via a JSON manifest containing named convolution layers with all relevant hyperparameters, layer operating mode flags and optional filters. The measuring process is started by setting a CI variable denoting the number of samples/permutations per layer. Interaction with the pipeline is constaraint to these inputs and to the retrieval of result artifacts once all tests have been completed.
-Artifacts aggregate testing data and present them as easily parsable time series data. They also contain snapshots of the synthesis process to facilitate local testing and auditing should individual layer configurations prove anomalous.
+Layer configurations are presented to the CI via a JSON manifest containing named convolution layers with all relevant hyperparameters, layer operating mode flags and optional filters. The measuring process is started by setting a CI variable denoting the number of samples/permutations per layer. Once the pipeline starts, interaction is constaraint to these inputs and to the retrieval of result artifacts once all tests have been completed.
+Artifacts collect testing results and present them as easily parsable time series data. They also contain snapshots of the synthesis process to facilitate local testing and auditing should individual layer configurations behave anomalously.
 
 ##### Internal Control
-During project file generation, layer permutations are generated according to resource and filter constraints and synthesis jobs are created. Due to interal Gitlab CI limitations and to reduce the impact on runner capacity, synthesis jobs are batched together should their total number per pipeline exceed 40, with excess operations being processed sequentially as part of the same job.
-Following the synthesis jobs, a hardware test stage is triggered, processing the generated bitsreams sequentially on a designated device. This avoids configurations for the same layer being tested on different FPGA's, which might introduce hardware related variability and make direct comparisons between configurations difficult. Tests run on predefined "good" FPGA boards and network interfaces that have been verified to produce reliable, consistent data. 
+During project file generation, layer permutations are produced according to resource and filter constraints and corresponding synthesis jobs are created. Due to interal Gitlab CI limitations and to reduce the impact on runner capacity, synthesis jobs are batched together should their total number per pipeline exceed 40, with excess operations being processed sequentially as part of the same job.
+Following the synthesis, a hardware test stage is triggered, processing the generated bitsreams sequentially on a designated device. This avoids configurations for the same layer being tested on different FPGA's, which might introduce hardware related variability and make direct comparisons between configurations difficult. 
+Hardware tests run on predetermined "good" FPGA boards and network interfaces selected via internal CI tags. These devices have been verified to produce reliable, consistent data, allowing for repucible and comparable measurements across various layer configurations and test runs.
 
 
 
