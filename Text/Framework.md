@@ -69,3 +69,13 @@ The duration of the active test phase is configured per layer in the JSON manife
 
 
 #### Hardware Setup
+- measurement framework configured to run on fpgas in cluster
+- available: 
+Intel Arria 10 GX 1150, 1518 DSP, 54.260 KB M20K memory
+(speed grade) allows for dsp freq up to: Mhz
+
+Bitware IA 840f -> Intel Agilex 7, 
+(speed grade) allows for dsp freq up to: Mhz
+
+https://www.mouser.com/pdfDocs/intel-agilex-f-series-product-table.pdf
+
