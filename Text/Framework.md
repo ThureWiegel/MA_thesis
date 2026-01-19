@@ -19,9 +19,9 @@ The hardware exposes a minimal Command/Control Interface (CCI) to synchronize ex
 
 After a seed value is received, kernel element values are generated and image data generators are primed. Once a valid start signal is received, the convolution layer begins execution. The required number of frames to be processed by the layer is determined as a function of the configured execution time:
 
-- $ frames = fclk / cpf \times time $
+- $ frames = f_{clk} / cpf \times time  $
 
-where $fclk$ is the layers operaitng frequency and $cpf$ the theoretical cycles per frame metric of the current configuration. The completion signal allow the measurement infrastructure to precisely determine the active computation phase, excluding idle or configuration overhead from power measurements.
+where $f_{clk}$ is the layers operaitng frequency and $cpf$ the theoretical cycles per frame metric of the current configuration. The completion signal allow the measurement infrastructure to precisely determine the active computation phase, excluding idle or configuration overhead from power measurements.
 
 A toplevel handles the boards network and monitoring as well as memory arbitration. It provisions an Ethernet/MAC interface for communication, a UDP control and monitoring protocol, handles the CCI interface and provides the necessary clock domains for the layer to operate in (including the multipumping and ethernet clock). The setup is able to adapt to different different hardware and network components and will change its configuration accordingly.
 
@@ -69,7 +69,7 @@ The duration of the active test phase is configured per layer in the JSON manife
 
 
 #### Hardware Setup
-- measurement framework configured to run on fpgas in cluster
+- measurement framework configured to run on fpgas in cluster 
 - available: 
 Intel Arria 10 GX 1150, 1518 DSP, 54.260 KB M20K memory
 (speed grade) allows for dsp freq up to: Mhz
