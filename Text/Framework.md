@@ -1,5 +1,6 @@
 #### Hardware Components
 The measurement framework employs a set of parametric hardware components implementing a convolution layer together with the required in-hardware support logic. All components are implemented in SpinalHDL and instantiated during the generation of individual layer configurations.
+
 ##### Convolution Layer Implementation
 The convolution layer serves as the primary computational unit under test. Within the bounds of available hardware resources, the design is fully parameterized, supporting variation in input image size, kernel dimensions ($k_h \times k_w$), stride, padding, input and output channel counts, and hardware parallelism factors. The design supports 2× DSP multipumping via a dedicated clock domain and an inference-only operating mode in which frame completion depends solely on forward outputs. Backward computations and their outputs are intentionally omitted; each test isolates forward inference to ensure deterministic measurement conditions. This level of parameterization enables a single hardware template to realize a wide range of convolution configurations without structural changes.
 
@@ -28,7 +29,7 @@ A toplevel handles the boards network and monitoring as well as memory arbitrati
 
 
 
-#### Framework Flow
+#### Framework Control
 The measurement framework runs on dedicated GitLab CI/CD infrastructure to offload computation and to enable the use of distributed hardware for parallel synthesis operations. A parent jobs generates hardware projects according to provided layer configurations, after which a child pipeline is triggered that synthesizes, flashes and measures individual permutations, with a focus on consistant conditions and comparability
 
 ##### External interfaces
@@ -41,7 +42,15 @@ Following the synthesis, a hardware test stage is triggered, processing the gene
 Hardware tests run on predetermined "good" FPGA boards and network interfaces selected via internal CI tags. These devices have been verified to produce reliable, consistent data, allowing for repucible and comparable measurements across various layer configurations and test runs.
 
 
-
+840 words 
 
 
 #### Measurment Infrastructure
+The foundation of the power measurement framework is the measurement client. It is responsible for sequencing tests, managing device connections, provisioning configuration and control signals, and collecting and storing measurement results in a reproducible manner. By centralizing these responsibilities, the framework decouples experiment control from specific board hardware and the underlying CI and framework management infrastructure.
+
+As outlined in the previous section, the hardware test stage is triggered once synthesis completes, with every individual layer configuration defined in the manifest generating its own measurement client instance. During testing, each instance establishes a connection to a designated FPGA device and subscribes to its accompanying telemetry data stream. Once a stable connection is established, two parallel subprocesses are started: one controls the hardware tests via the command/control interface, while the other continuously samples power and status data from the telemetry stream’s MQTT interface (at approximately 60 Hz). For each configuration, the corresponding bitstream generated in the synthesis pipeline is flashed onto the device, after which the measurement client uses the CCI to configure the layer for testing and synchronize the relevant start/stop with the MQTT listener. This tight coupling of control and telemetry ensures nuanced control over which computaion and idle phases are captured in the recorded power data. 
+
+
+
+
+#### Measurment Flow
