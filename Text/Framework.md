@@ -42,7 +42,6 @@ Following the synthesis, a hardware test stage is triggered, processing the gene
 Hardware tests run on predetermined "good" FPGA boards and network interfaces selected via internal CI tags. These devices have been verified to produce reliable, consistent data, allowing for repucible and comparable measurements across various layer configurations and test runs.
 
 
-840 words 
 
 
 #### Measurment Infrastructure
@@ -50,7 +49,23 @@ The foundation of the power measurement framework is the measurement client. It 
 
 As outlined in the previous section, the hardware test stage is triggered once synthesis completes, with every individual layer configuration defined in the manifest generating its own measurement client instance. During testing, each instance establishes a connection to a designated FPGA device and subscribes to its accompanying telemetry data stream. Once a stable connection is established, two parallel subprocesses are started: one controls the hardware tests via the command/control interface, while the other continuously samples power and status data from the telemetry stream’s MQTT interface (at approximately 60 Hz). For each configuration, the corresponding bitstream generated in the synthesis pipeline is flashed onto the device, after which the measurement client uses the CCI to configure the layer for testing and synchronize the relevant start/stop with the MQTT listener. This tight coupling of control and telemetry ensures nuanced control over which computaion and idle phases are captured in the recorded power data. 
 
+The following section details the measurement flow in more detail, including individual phases and considerations around testing and infrastructure limitations.
+
+<!-- TODO get more hardware specific here?!? finish signal listening etc, seed and strategy values? -->
+
 
 
 
 #### Measurment Flow
+The measurmeent framework is configured to test layer configurations sequentially, with each configured layer being assigned and locked into a single device. Multiple devices can perform testing in parallel should sufficeint hardware resources be available. For each device, the order of layer configurations is randomized and all tests are run with comparable durations and baseline conditions to enable meaningful comparisons across configurations.
+
+Each test is divided into distinct phases: flashing, warm‑up, baseline measurement and active measurement. Once the connection with an available device has been established, a configurations bitstream is flashed onto it via a JTAG programmer. Once flashed, an initial warm‑up phase is executed to bring the device into a thermally stable operating range and allow for limited heat-soak. The first warm‑up in a test sequernce is configured longer to account for the device potentially completely cooled down, thereby reducing drift in subsequent runs. For later configurations on the same device, shorter warm‑up periods are sufficient, as the device temperature remains closer to a steady state and pauses between tests are short enough to prevent complete heat transfer away from the device.
+
+Following warm‑up, a baseline (idle) measurement is taken. For each configuration, the device is kept idle for approximately 30 seconds while the measurement client records power values from the telemetry stream. This baseline is later used to calulate the impact different layer configrurations have on the power increase and to detect anomalous operating conditions. At the end of the baseline phase, the client sends a 32 bit seed value and sets the random number generation strategy via the CCI and issues a start signal to initiate the actual computation.
+
+The duration of the active test phase is configured per layer in the JSON manifest and is expressed in seconds. During this period, the client continuously records power and status data while monitoring the finish signal returned by the hardware. Once the finish signal is received, the client stops the measurement, terminates the connection for the current configuration, and proceeds to flash the next bitstream to the device. Testing usually usually rtanges from 120 seconds to 240 seconds. Longer test durations are generally preferred because they improve statistical robustness and allow the system to remain in a thermally stable region. This has to be balance with an increase in data volume and post‑processing time. For regular layer testing, only the last 30 seconds of each test are considered in the analysis. 
+
+
+
+
+#### Hardware Setup
