@@ -66,27 +66,29 @@ Following warm‑up, a baseline (idle) measurement is taken. For each configurat
 The duration of the active test phase is configured per layer in the JSON manifest and is expressed in seconds. During this period, the client continuously records power and status data while monitoring the finish signal returned by the hardware. Once the finish signal is received, the client stops the measurement, terminates the connection for the current configuration, and proceeds to flash the next bitstream to the device. Testing usually usually rtanges from 120 seconds to 240 seconds. Longer test durations are generally preferred because they improve statistical robustness and allow the system to remain in a thermally stable region. This has to be balance with an increase in data volume and post‑processing time. For regular layer testing, only the last 30 seconds of each test are considered in the analysis. 
 
 
-
-
 #### Hardware Setup
-available devices: 
+The measurement framework operates on a dedicated FPGA cluster with centralized infrastructure, cooling, and network connectivity. All devices are housed within a temperature-controlled server rack to maintain consistent thermal conditions during testing. The cluster comprises two distinct FPGA platforms, each offering different computational capabilities and resource allocations.
 
-- Intel Arria 10 GX 1150, 1515 DSP  allows for $f_{dsp}$ up to 383Mhz, 256bit
-150 base Mhz (300 mp), 40 Gbps networking
+##### Device Specifications
 
-- Bitware IA 840f  Intel Agilex 7, 8528 DSP  allows for $f_{dsp}$ up to 579Mhz, 512bit
-200 base Mhz (400 mp), 100 Gbps networking
+The framework utilizes two classes of FPGA boards: the *Intel Arria 10 GX 1150* development board and the *BittWare IA-840F* featuring the Intel Agilex 7 FPGA SoC. While a total of 12 boards are available across both platforms, only a subset has been certified for measurement purposes. Boards are classified as "good" based on their ability to produce consistent, reproducible power measurements across multiple test runs. This certification process identified 3 reliable Arria 10 boards (from 8 total) and 3 reliable Agilex 7 boards (from 4 total). All reported measurements are exclusively obtained from these certified devices to ensure data validity and comparability.
+#linebreak()
+#linebreak()
 
-"https://www.mouser.com/pdfDocs/intel-agilex-f-series-product-table.pdf"
-
-Devices setup as centralized cluster, all connected to switch, open communication
-
-FPGAs controlled via hardware sessions, runner requests device and network device by type and tag, 
-
-
-|| *Arria 10* | *Bitware 840f* |
+|| *GX 1150* | *Bittware 840f* |
 | :---: | :---: | :---: |
+| Available devices ($\#_"total" \| \#_"good"$) | 8 \| 3 | 4 \| 3 |
 |DSP (\#) | 1515 | 8528 |
 |$f_"max"$ (Mhz)| 383 | 579 |
 |$f_"test"$ (Mhz)| 150 | 200 |
-|networking (Gbit)| 40 | 100 |
+|Networking (Gbit)| 40 | 100 |
+|Connected switch (Gbit)| 100 | 400 |
+
+caption: [FPGA platform specifications]
+
+
+Here, the $f_"max"$ parameter denotes the theoretical maximum operating frequency for DSP blocks as specified by the manufacturer, while $f_"test"$ represents the base clock frequency configured during testing. The latter includes headroom to accommodate a 2× multipumping clock domain, effectively doubling the computational throughput without exceeding the physical limitations of the DSP blocks.
+
+##### Device Access and Control
+
+Hardware test processes gain exclusive access to individual boards through a session-based allocation mechanism. The CI runner initiates a hardware session by specifying the required FPGA and network device identifiers, along with optional tags that denote specific networking capabilities or certification status. This tagging system ensures that only validated devices are selected for measurement tasks, thereby maintaining consistency across all experimental runs. The centralized network topology enables simultaneous access to multiple boards, facilitating parallel synthesis operations while maintaining sequential testing on individual devices to eliminate cross-configuration interference.
