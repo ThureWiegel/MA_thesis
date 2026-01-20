@@ -61,7 +61,7 @@ The measurmeent framework is configured to test layer configurations sequentiall
 
 Each test is divided into distinct phases: flashing, warm‑up, baseline measurement and active measurement. Once the connection with an available device has been established, a configurations bitstream is flashed onto it. Once flashed, an initial warm‑up phase is executed to bring the device into a thermally stable operating range and allow for limited heat-soak. The first warm‑up in a test sequernce is configured longer to account for the device potentially completely cooled down, thereby reducing drift in subsequent runs. For later configurations on the same device, shorter warm‑up periods are sufficient, as the device temperature remains closer to a steady state and pauses between tests are short enough to prevent complete heat transfer away from the device.
 
-Following warm‑up, a baseline (idle) measurement is taken. For each configuration, the device is kept idle for approximately 30 seconds while the measurement client records power values from the telemetry stream. This baseline is later used to calulate the impact different layer configrurations have on the power increase and to detect anomalous operating conditions. At the end of the baseline phase, the client sends a 32 bit seed value and sets the random number generation strategy via the CCI and issues a start signal to initiate the actual computation.
+Following warm‑up, a baseline (idle) measurement is taken. For each configuration, the device is kept idle for approximately 60 seconds while the measurement client records power values from the telemetry stream. This baseline is later used to calulate the impact different layer configrurations have on the power increase and to detect anomalous operating conditions. At the end of the baseline phase, the client sends a 32 bit seed value and sets the random number generation strategy via the CCI and issues a start signal to initiate the actual computation.
 
 The duration of the active test phase is configured per layer in the JSON manifest and is expressed in seconds. During this period, the client continuously records power and status data while monitoring the finish signal returned by the hardware. Once the finish signal is received, the client stops the measurement, terminates the connection for the current configuration, and proceeds to flash the next bitstream to the device. Testing usually usually rtanges from 120 seconds to 240 seconds. Longer test durations are generally preferred because they improve statistical robustness and allow the system to remain in a thermally stable region. This has to be balance with an increase in data volume and post‑processing time. For regular layer testing, only the last 30 seconds of each test are considered in the analysis. 
 
@@ -69,17 +69,24 @@ The duration of the active test phase is configured per layer in the JSON manife
 
 
 #### Hardware Setup
-- measurement framework configured to run on fpgas in cluster 
-- available devices: 
+available devices: 
 
-Intel Arria 10 GX 1150, 1515 DSP  allows for dsp freq up to: 150 base Mhz (300 mp), 40MBit networking
+- Intel Arria 10 GX 1150, 1515 DSP  allows for $f_{dsp}$ up to 383Mhz, 256bit
+150 base Mhz (300 mp), 40 Gbps networking
 
-Bitware IA 840f -> Intel Agilex 7, 8528 DSP  allows for dsp freq up to: 200 base Mhz (400 mp), 100MBit networking
+- Bitware IA 840f  Intel Agilex 7, 8528 DSP  allows for $f_{dsp}$ up to 579Mhz, 512bit
+200 base Mhz (400 mp), 100 Gbps networking
 
-https://www.mouser.com/pdfDocs/intel-agilex-f-series-product-table.pdf
-
+"https://www.mouser.com/pdfDocs/intel-agilex-f-series-product-table.pdf"
 
 Devices setup as centralized cluster, all connected to switch, open communication
 
-Fpgas controleld via hardware sessions, runner requests device and network device by type and tag, 
+FPGAs controlled via hardware sessions, runner requests device and network device by type and tag, 
 
+
+|| *Arria 10* | *Bitware 840f* |
+| :---: | :---: | :---: |
+|DSP (\#) | 1515 | 8528 |
+|$f_"max"$ (Mhz)| 383 | 579 |
+|$f_"test"$ (Mhz)| 150 | 200 |
+|networking (Gbit)| 40 | 100 |
