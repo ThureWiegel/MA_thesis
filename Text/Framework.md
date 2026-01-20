@@ -72,8 +72,6 @@ The measurement framework operates on a dedicated FPGA cluster with centralized 
 ##### Device Specifications
 
 The framework utilizes two classes of FPGA boards: the *Intel Arria 10 GX 1150* development board and the *BittWare IA-840F* featuring the Intel Agilex 7 FPGA SoC. While a total of 12 boards are available across both platforms, only a subset has been certified for measurement purposes. Boards are classified as "good" based on their ability to produce consistent, reproducible power measurements across multiple test runs. This certification process identified 3 reliable Arria 10 boards (from 8 total) and 3 reliable Agilex 7 boards (from 4 total). All reported measurements are exclusively obtained from these certified devices to ensure data validity and comparability.
-#linebreak()
-#linebreak()
 
 || *GX 1150* | *Bittware 840f* |
 | :---: | :---: | :---: |
