@@ -1,0 +1,30 @@
+Bootstrap: docker
+# 12.5?
+From: nvcr.io/nvidia/cuda:12.1.0-cudnn8-devel-ubuntu22.04
+
+%files
+  # Copies over the source code for the ResNet50 training script
+  ./nada /opt/nada
+
+%environment
+  export PATH="/root/.local/bin:$PATH"
+  export CI=1
+
+%post
+  # Installs some general dependencies
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get -y update
+  apt-get -y install software-properties-common
+  add-apt-repository ppa:deadsnakes/ppa
+  apt-get -y update
+  apt-get -y install curl python3.12 python3.12-dev python-is-python3
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+  uv auth login https://gitlab-ee.fe.hhi.de/api/v4/groups/6/-/packages/pypi/simple --username $GITLAB_TOKEN_NAME --password $GITLAB_TOKEN
+  export PATH="/root/.local/bin:$PATH"
+  cd /opt/nada
+
+%runscript
+  # Starts the training of MobileNetV2 on the ImageNet dataset
+  cd /opt/nada
+  export FORCE_CUDA=true
+  uv run --locked --with cuda "$@"
