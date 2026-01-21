@@ -1,5 +1,12 @@
 ### Measurement Framework
 
+Characterizing the energy efficiency of FPGA based neural network implementations requires systematic evaluation across diverse architectural configurations and operating conditions. Manual synthesis, deployment, and measurement of individual layer variants is both time-intensive and prone to inconsistencies in experimental conditions. To address these challenges, this chapter presents an automated measurement framework that integrates hardware generation, synthesis, and power characterization into a unified CI/CD infrastructure.
+
+The framework automates the testing process. Layer specifications provided by the user are transformed into synthesizable hardware designs, compiled, and deployed to certified FPGA devices for measurement. This approach enables consistent and reproducible characterization of how architectural and algorithmic parameters influence energy efficiency during convolution.
+
+This chapter examines the framework's hardware components, control infrastructure, measurement protocols, and test execution flow. Fig 1 illustrates the end-to-end architecture and data flow within the framework.
+
+ -- Fig 1: Architecture Overview
 
 
 #### Hardware Components
