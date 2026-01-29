@@ -26,6 +26,7 @@ Measuring Methodology description
 - Tunable params:
     - Convolution parameters:
         - Kernel size: justify common sizes (e.g., 3×3) and upper bounds (e.g., 7×7).
+        - Input image size
         - Channels: device-specific constraints (SRAM budgets) with explicit memory formulas.
             - Example: mem = Ci × Co × Kw × Kh × 32.
             - Arria: ~6.9 MB SRAM (sans overhead), Agilex: ~33 MB SRAM.
@@ -35,6 +36,7 @@ Measuring Methodology description
         - Frequency, inference-only mode, multipumping.
 
 - Constrained params:
+    - output image size
     - Left/right channel parallelism and spatial parallelism (set by framework/hardware constraints).
 
 ##### 7. Experimental design and sample selection
