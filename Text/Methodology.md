@@ -1,18 +1,22 @@
 ### Measurement Methodology
 
-#### Measurement definition
+#### Overview / Intro
 
 
 
-#### Model architecture extraction
+#### Study design and experiment flow
 
 
 
-#### Model importance analysis
+#### Data sources / model extraction
 
 
 
-#### Parameter Space
+#### Layer importance analysis, sample rationale
+
+
+
+#### Parameter space
 
 
 
@@ -20,4 +24,12 @@
 
 
 
-#### Considerations
+#### Measurement procedure
+
+
+
+#### Data processing, metrics, cleaning etc. (collection script)
+
+
+
+#### Validity, Assumptions, Errors, limitations

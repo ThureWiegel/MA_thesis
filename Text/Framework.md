@@ -79,7 +79,7 @@ The duration of the active test phase is configured per layer in the JSON manife
 
 #### Hardware Setup
 
-The measurement framework operates on a dedicated FPGA cluster with centralized infrastructure, cooling, and network connectivity. All devices are housed within a temperature-controlled server rack to maintain consistent thermal conditions during testing. The cluster comprises two distinct FPGA platforms, each offering different computational capabilities and resource allocations.
+The measurement framework operates on a dedicated FPGA cluster with centralized infrastructure, cooling, and network connectivity. All devices are housed within a temperature-controlled server rack to maintain consistent thermal conditions during testing. The cluster comprises two distinct FPGA platforms, each offering different computational and resource capabilities.
 
 ##### Device Specifications
 
