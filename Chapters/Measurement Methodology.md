@@ -11,17 +11,6 @@ Measuring Methodology description
 - Definition of experimental units (layers, configurations, runs) and how they map to measurements.
 - Controls and baselines (warmup, idle/baseline measurements, stabilization period).
 
-##### 3. Data sources and model selection
-- Sources and versions (Keras, PyTorch), selection criteria, and scope.
-- Considerations (e.g., 224×224×3).
-- exclusion rules for layers (depthwise, grouped, pointwise, etc.).
-- Export path (framework → ONNX) and version details.
-
-##### 5. Layer importance analysis and sampling rationale
-- Statistical analysis of extracted layers to identify common and costly configurations.
-- Weighting factors (e.g., static DSP cost, memory footprint) and how they influence sampling.
-- Strategy to cover both typical and worst-case parameter regions. Selection of representative layers/category.
-
 ##### 6. Parameter space definitions
 - Tunable params:
     - Convolution parameters:
@@ -38,6 +27,17 @@ Measuring Methodology description
 - Constrained params:
     - output image size
     - Left/right channel parallelism and spatial parallelism (set by framework/hardware constraints).
+
+##### 3. Data sources and model selection
+- Sources and versions (Keras, PyTorch), selection criteria, and scope.
+- Considerations (e.g., 224×224×3).
+- exclusion rules for layers (depthwise, grouped, pointwise, etc.).
+- Export path (framework → ONNX) and version details.
+
+##### 5. Layer importance analysis and sampling rationale
+- Statistical analysis of extracted layers to identify common and costly configurations.
+- Weighting factors (e.g., static DSP cost, memory footprint) and how they influence sampling.
+- Strategy to cover both typical and worst-case parameter regions. Selection of representative layers/category.
 
 ##### 7. Experimental design and sample selection
 - Criteria for selecting layer configurations to test and reasons for omissions.
