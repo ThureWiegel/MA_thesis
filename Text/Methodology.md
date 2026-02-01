@@ -9,7 +9,20 @@
 
 
 #### Data sources / model extraction
-
+- measurmenets more general/applicable. tested layer configs taken from real world DNN architectures.
+- Two sources for pupular models to get better coverage: Torchvision/Pytorch and Keras.
+- These have built in models, with pretrained weights, flexible in terms of spatial etc.
+        - Keras: keras.applications package. Version 3.13       December 2025
+        - Pytorch: torchvision.models package. Version 0.24.1   December 2025
+- Since spatiality changes underlying layer geometry, all models generated for ImageNet Application (224x224x3)
+- Pytorch offers built in summary feature, but incomplete and difficult to parse, not available for keras. Omits padding etc
+- Export via ONNX format (explained in theory)
+    - torch to onnx built in (torch.export)
+    - keras used tf2onnx 1.16.1
+- Since ONNX gives node reresentation -> parsing to get layers with Conv type (attach image of nodetree)
+    - read out spatial dimensions, padding, kernel size etc. 
+        - infer channels from weights
+- removal of pointwise layers, 1x1 spatial layers
 
 
 #### Layer importance analysis, sample rationale
