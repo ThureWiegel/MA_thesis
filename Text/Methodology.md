@@ -9,20 +9,13 @@
 
 
 #### Data sources / model extraction
-- measurmenets more general/applicable. tested layer configs taken from real world DNN architectures.
-- Two sources for pupular models to get better coverage: Torchvision/Pytorch and Keras.
-- These have built in models, with pretrained weights, flexible in terms of spatial etc.
-        - Keras: keras.applications package. Version 3.13       December 2025
-        - Pytorch: torchvision.models package. Version 0.24.1   December 2025
-- Since spatiality changes underlying layer geometry, all models generated for ImageNet Application (224x224x3)
-- Pytorch offers built in summary feature, but incomplete and difficult to parse, not available for keras. Omits padding etc
-- Export via ONNX format (explained in theory)
-    - torch to onnx built in (torch.export)
-    - keras used tf2onnx 1.16.1
-- Since ONNX gives node reresentation -> parsing to get layers with Conv type (attach image of nodetree)
-    - read out spatial dimensions, padding, kernel size etc. 
-        - infer channels from weights
-- removal of pointwise layers, 1x1 spatial layers
+To make the measurements more general and applicable to real-world workloads, the tested convolution layer configurations are derived from widely used DNN architectures. Two widely used AI toolkits are used as source for these models to get the best real world coverage: Torchvision/PyTorch and Keras. Specifically, Keras models are taken from the keras.applications package (v3.13, accessed Dec 2025) and PyTorch models from torchvision.models (v0.24.1, accessed Dec 2025). Both sources provide standardized reference architectures with pretrained weights and flexible input handling. Gathering models this way captures both high effieciecy and older models such as AlexNet and Mobilenet as well as moder n high performance models like ConvNeXt.
+
+Because a models spatial input resolution directly affects convolution geometry inside it, all models are instantiated to fit the standardized ImageNet input of an (224x224x3) RGB image. Although PyTorch offers a built-in model summary, this output is not available for Keras and is not designed for machine parsing and omits or inconsistently reports attributes required for hardware configuration (e.g. padding and layer input shape).
+
+Instead, architectures are exported into the ONNX interchange format. As described in Chapter 3, it provides a unified graph representation across both frameworks. PyTorch exports are produced via the built-in ONNX export workflow (torch.export), while Keras exports are converted using the tf2onnx package (v1.16.1). The resulting ONNX graphs are parsed to identify Convolution nodes (attach image of node tree) and extract the layer parameters required for later statistical analysis and sampling, including kernel size, stride, padding, grouping, and input/output spatial dimensions.
+
+Channel counts are inferred from the shape of the convolution weight tensor stored in the ONNX initializers and the weight values are dropped as they are not used for further testing. Prior to analysis, the resulting layer specifications are filtered to remove pointwise convolutions (1×1 kernels) and spatially collapsed layers (1×1 feature maps), as these represent special cases.
 
 
 #### Layer importance analysis, sample rationale
