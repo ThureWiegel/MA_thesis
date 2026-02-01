@@ -9,16 +9,28 @@
 
 
 #### Data sources / model extraction
-To make the measurements more general and applicable to real-world workloads, the tested convolution layer configurations are derived from widely used DNN architectures. Two widely used AI toolkits are used as source for these models to get the best real world coverage: Torchvision/PyTorch and Keras. Specifically, Keras models are taken from the keras.applications package (v3.13, accessed Dec 2025) and PyTorch models from torchvision.models (v0.24.1, accessed Dec 2025). Both sources provide standardized reference architectures with pretrained weights and flexible input handling. Sampling models from these libraries covers both earlier, efficiency-oriented architectures (e.g. AlexNet and MobileNet) and more recent high-performance families (e.g. ConvNeXt).
+To make the measurements more general and applicable to real-world workloads, the tested convolution layer configurations are derived from widely used DNN architectures. Two widely used AI toolkits are used as source for these models to get the best real world coverage: Torchvision/PyTorch and Keras. Specifically, Keras models are taken from the keras.applications package (v3.13, accessed Dec 2025) and PyTorch models from torchvision.models (v0.24.1, accessed Dec 2025). Both sources provide standardized reference architectures with pretrained weights and flexible input handling. Sampling models from these libraries covers both earlier and efficiency-oriented architectures (e.g. AlexNet and MobileNet) and more recent high-performance families (e.g. ConvNeXt).
 
 Because a models spatial input resolution directly affects convolution geometry inside it, all models are instantiated to fit the standardized ImageNet input of an (224x224x3) RGB image. Although PyTorch offers a built-in model summary, this output is not available for Keras and is not designed for machine parsing and omits or inconsistently reports attributes required for hardware configuration (e.g. padding and layer input shape).
 
-Instead, architectures are exported into the ONNX interchange format. As described in Chapter 3, it provides a unified graph representation across both frameworks. PyTorch exports are produced via the built-in ONNX export workflow (torch.export), while Keras exports are converted using the tf2onnx package (v1.16.1). The resulting ONNX graphs are parsed to identify Convolution nodes (attach image of node tree) and extract the layer parameters required for later statistical analysis and sampling, including kernel size, stride, padding, grouping, and input/output spatial dimensions.
+Instead, architectures are exported into the ONNX interchange format. As described in Chapter 3, it provides a unified graph representation across both frameworks. PyTorch exports are produced via the built-in ONNX export workflow (torch.export), while Keras exports are converted using the tf2onnx package (v1.16.1). The resulting ONNX graphs are parsed to identify Convolution nodes (Netron node image) and extract the layer parameters required for later statistical analysis and sampling, including kernel size, stride, padding, grouping, and input/output spatial dimensions.
 
-Channel counts are inferred from the shape of the convolution weight tensor stored in the ONNX initializers and the weight values are dropped as they are not used for further testing. Prior to analysis, the resulting layer specifications are filtered to remove pointwise convolutions (1×1 kernels) and spatially collapsed layers (1×1 feature maps), as these represent special cases.
+Channel counts are inferred from the shape of the convolution weight tensor stored in the ONNX initializers and the weight values are dropped as they are not used for further testing. Prior to analysis, the resulting layer specifications are filtered to remove layers with missing data as well as those performing pointwise convolution (1x1 Kernel)
 
 
 #### Layer importance analysis, sample rationale
+To find most relevant layers, ordered by impact. Global normalization
+Two aspects considered: HW (DSP) cost and memory cost
+
+- Duplicate layers counted and combined into one
+- static MAC operations (hwcost) determined for each configuration
+    - k*k*C*C
+- Normalized by occurance of layer/models it occurs in, to get "global" hardware pressure irrespective of occurances
+
+- meory approximated by mac_cost * fp32 (32bit)
+- layers exceeding device memory limit including overhead factor are removed
+
+- ANalysis step results in list of unique, normalized, fitting layer configurations. 
 
 
 
