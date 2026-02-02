@@ -41,7 +41,7 @@ Measuring Methodology description
 
 ##### 7. Experimental design and sample selection
 - Criteria for selecting layer configurations to test and reasons for omissions.
-- Sampling approach (full factorial vs. stratified vs. targeted subsets).
+- Sampling approach.
 - Balancing coverage with hardware/time constraints; minimum sample sizes for statistical confidence.
 
 ##### 8. Measurement procedure
@@ -50,7 +50,7 @@ Measuring Methodology description
 - Number of runs per configuration.
 
 ##### 9. Metrics, computation, and data processing
-- Metrics
+- Metrics.
 - Data cleaning, outlier handling, normalization, and logging formats.
 - Computation methods and units; aggregation across runs.
 

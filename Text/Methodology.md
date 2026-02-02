@@ -76,10 +76,27 @@ Channels: Generally symmetric. Percentage symmetric/not symmetric
 
 - Sample rationale
     - per device, chose layer that is not too large, but common
-    - choose layer with max channel size that fit
+    - choose layer with max channel size that fits
 
 
 #### Experimental design and sample selection
+Two sets of tests, one per device
+
+Table: baseline layer config, high channel count, larger kernel
+
+Types of test rather than specific layers to represent and explore differen layer characteristics and get more generalized results applicable to most common layer params
+- To saturate devices, channel counts offset per device to get varied data. 
+
+- Focus on smaller spatial dimensions because large spatial not common, increase frame troughput
+- Focus on smaller kernel sizes -> K=3/5 most common, see above, also keeps memory pressure lower to allow for larger channel counts, reduces layer generation and synthesis time dramatically (larger channels somewheat common)
+- symmetric channel and kernel sizes
+
+Baseline tests to quickly measure and verify across devices, same layer configuration across all devices, multiple runs per device
+
+
+
+
+
 
 
 
