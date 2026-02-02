@@ -141,7 +141,7 @@ async def async_main(args, configs):
 
         print("Waiting for FPGA to heat up ...")
         # wait for FPGA to heat up after flashing, first time 2.5min, subsequent tests 90s
-        await asyncio.sleep(150 if config_counter == 0 else 90)
+        await asyncio.sleep(90 if config_counter == 0 else 30)
         print("Getting baseline measurements  ...")
         task = asyncio.create_task(monitor.start())
         await asyncio.sleep(baseline)

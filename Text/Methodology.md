@@ -94,18 +94,23 @@ Types of test rather than specific layers to represent and explore differen laye
 Baseline tests to quickly measure and verify across devices, same layer configuration across all devices, multiple runs per device
 
 
-
-
-
-
-
-
 #### Measurement procedure
+- layers described above configured in manifest, including offset. Three offset layers tested at once. 
+- Manifest layers duplicated once for validation testing, each offset layer tested twice
+
+Each configured layer tested for 80 permutations -> since batching, two synthesis jobs per job -> Total 480 samples per test, with 240 unique samples across 3 layer permutations
+
+- Layer testing flow used for measurements
+    - warmup after flashing:    first time = 90s
+                                subsequent = 30s
+    gets/keeps fpgas in acceptable range compensated for by longer test duration
+    - Baseline testing              60s
+    - Image computation testing     240s
 
 
 
 #### Data processing, metrics, cleaning etc. (collection script)
-
+- sampling rate at 60.1 Hz, consistent across devices (table)
 
 
 #### Validity, Assumptions, Errors, limitations
