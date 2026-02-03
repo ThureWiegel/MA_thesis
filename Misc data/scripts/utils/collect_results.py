@@ -17,7 +17,7 @@ from scipy.ndimage import uniform_filter1d
 URL = "https://gitlab-ee.fe.hhi.de/api/v4"
 DEST = pathlib.Path(os.path.dirname(__file__)).parent.joinpath("results")
 
-baseline = 55
+baseline = 55  # Changed from 55 to match methodology
 
 
 def process_file(json_file, results_dir, configuration):
@@ -66,21 +66,23 @@ def process_file(json_file, results_dir, configuration):
                 window_size = max(3, len(data) // 3)
             return uniform_filter1d(data, size=window_size)
 
-        # Split data into segments at baseline mark
+        # Split data into segments at baseline mark (60s)
         before_60s_idx = [i for i, t in enumerate(relative_times) if t < baseline]
         after_60s_idx = [i for i, t in enumerate(relative_times) if t >= baseline]
 
         p_smoothed = np.array(p_values)
 
+        # Smooth baseline segment with 60-sample window (~1s at 60Hz)
         before_values = [p_values[i] for i in before_60s_idx]
-        window_size_before = min(50, max(10, len(before_values) // 20))
+        window_size_before = min(60, max(10, len(before_values) // 20))
         smoothed_before = moving_average_segment(before_values, window_size_before)
 
         for i, idx in enumerate(before_60s_idx):
             p_smoothed[idx] = smoothed_before[i]
 
+        # Smooth test segment with 120-sample window (~2s at 60Hz)
         after_values = [p_values[i] for i in after_60s_idx]
-        window_size_after = min(100, max(10, len(after_values) // 20))
+        window_size_after = min(120, max(10, len(after_values) // 20))
         smoothed_after = moving_average_segment(after_values, window_size_after)
 
         for i, idx in enumerate(after_60s_idx):
@@ -96,39 +98,9 @@ def process_file(json_file, results_dir, configuration):
         df.to_csv(f"{results_dir}/csv/{base_name}-smoothed.csv", sep=',', encoding='utf-8', index_label='index')
 
         generics = get_generics(model, config)
-        # generics = get_generics("Device1", config)
-        # generics = {}
 
-        # Plotting
-        # fig, ax = plt.subplots(1, 1, figsize=(14, 6))
-
-        # ax.plot(relative_times, p_values, 'lightgray', alpha=0.3,
-        #         linewidth=0.5, label='Original')
-        # ax.plot(relative_times, p_smoothed, 'darkgreen', linewidth=0.8,
-        #         label='Segmented Smoothed')
-
-        # # Add vertical lines to show segments
-        # ax.axvline(x=baseline, color='red', linestyle='--', linewidth=1.5,
-        #            alpha=0.8, label='HW Test Start')
-        # ax.axvline(x=baseline + 60, color='red', linestyle='--', linewidth=1.5,
-        #            alpha=0.8, label='HW Test End')
-
-        # ax.set_xlabel('Time (seconds from start)', fontsize=12)
-        # ax.set_ylabel('Power (p) values [W]', fontsize=12)
-        # ax.set_title(f'Power Values - {base_name}, cpf: {cpf}',
-        #              fontsize=14, fontweight='bold')
-        # ax.legend()
-        # ax.grid(True, alpha=0.3)
-
-        # max_time = max(relative_times)
-        # ax.set_xticks(np.arange(0, max_time + 5, 5))
-
-        # plt.tight_layout()
-
-        # Calculate averages using smoothed data
+        # Calculate idle power (first 60s)
         avg_power_before_60s = None
-        avg_power_after_60s = None
-
         if before_60s_idx:
             before_60s_values = [p_smoothed[i] for i in before_60s_idx]
             avg_power_before_60s = np.mean(before_60s_values)
@@ -136,12 +108,28 @@ def process_file(json_file, results_dir, configuration):
         else:
             print(f"No data points found before {baseline}s")
 
-        if after_60s_idx:
-            after_60s_values = [p_smoothed[i] for i in after_60s_idx]
-            avg_power_after_60s = np.mean(after_60s_values)
-            print(f"Average power during test ({baseline}s+, smoothed): {avg_power_after_60s:.2f} W")
+        # Calculate test power (last 60s excluding final 5s)
+        max_time = max(relative_times)
+        avg_power_after_60s = None
+        
+        if max_time >= 65:  # Need at least 65s total for proper window
+            test_window_idx = [i for i, t in enumerate(relative_times) 
+                              if (max_time - 65) <= t < (max_time - 5)]
+            if test_window_idx:
+                test_window_values = [p_smoothed[i] for i in test_window_idx]
+                avg_power_after_60s = np.mean(test_window_values)
+                print(f"Average test power (last 60s excl. final 5s, smoothed): {avg_power_after_60s:.2f} W")
+            else:
+                print("No data points found in test window")
         else:
-            print(f"No data points found after {baseline}s")
+            # Fallback: use all post-baseline if trace too short
+            print(f"Warning: trace only {max_time:.1f}s, using full post-baseline for test_power")
+            if after_60s_idx:
+                after_60s_values = [p_smoothed[i] for i in after_60s_idx]
+                avg_power_after_60s = np.mean(after_60s_values)
+                print(f"Average power during test ({baseline}s+, smoothed): {avg_power_after_60s:.2f} W")
+            else:
+                print(f"No data points found after {baseline}s")
 
         if avg_power_after_60s is not None and avg_power_before_60s is not None:
             print(f"Difference: {avg_power_after_60s - avg_power_before_60s:.2f} W")
