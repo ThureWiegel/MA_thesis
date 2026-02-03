@@ -105,12 +105,31 @@ Each configured layer tested for 80 permutations -> since batching, two synthesi
                                 subsequent = 30s
     gets/keeps fpgas in acceptable range compensated for by longer test duration
     - Baseline testing              60s
-    - Image computation testing     240s
-
+    - Image computation testing     200s
 
 
 #### Data processing, metrics, cleaning etc. (collection script)
+- data returned by layer test job contains power values (W) and timestamps (UNIX)
 - sampling rate at 60.1 Hz, consistent across devices (table)
+- Raw data very noisy: show plot/stdev
+
+- after tests complete, measurement data for all relevant jobs donwloaded as artifact via API
+    - layer configurations/generics donloaded
+- only successful jobs downloaded, failed/stopped artifacts skipped
+
+- sample timestamps normalized to start at t=0
+
+- measurement data smoothed using sliding window
+    - for before data: 60 (1s) sample smoothing window -> less baseline data available, relatively stable
+    - for after data: 120 (2s) sample smoothing window -> more data available, drifts
+    - constrained adaptive window, smaller should data be missing
+- smoothing as independant blocks for before/after data to avoid overalpping on discrete phases (avoids blurring of data at intersection)
+
+-from smoothed data:    idle power = average of first 60s
+                        test power = average of last 60s (ommiting last 5 s of data due to layer behaviour anomalies when completing calculations)
+
+- final data returned as smoothed time series data
+- measurment summary returned contains only metrics such as idle power/poeer increase -> joined with layer configuration information for easier analysis
 
 
 #### Validity, Assumptions, Errors, limitations
