@@ -15,10 +15,10 @@
     - If ncesessary, do focussed tests with specific params to validate results
 
 - experimental units
-    - layer 
-    - configuration
-    - test run
-    - sample 
+    - layer (as defined in manifest)
+    - configuration (as emitted as generics)
+    - test run (as started in CI)
+    - sample (as returned by layer test)
 
 
 
