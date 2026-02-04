@@ -133,3 +133,34 @@ Each configured layer tested for 80 permutations -> since batching, two synthesi
 
 
 #### Validity, Assumptions, Errors, limitations
+- heat soak of device cooling components increases power usage substantially, have to test longer to get clear results
+    - graph power increase with temp
+        - min/max temperature duringtest
+    - no reliable way to measure temp across devices
+
+    - restistance in chip conductors increases with temperature
+    - greates effect: leakage current
+
+- measurement noise in raw data significant: plot/stdev
+- data jitter (smoothed) varies by device, table (stdev)
+
+- devices offset significantly 
+    - idle power varies up to ~1W
+
+- Measurments consistent across devices
+    - patterns (dsp doublings etc)
+    - power increases for same config
+        - ~0.01 variation for same config for average power increase
+
+- due to the jitter, increase configs under 0.5 W ommitted for analysis
+
+- Device size limit
+    - dsp count limits variation in parallelisms
+    - memory availability limits large kernel/channel geometries
+        - table model representation
+
+    - Arria: 57.3 % of popular layers can be represented (with factor 0.5 for mem size to allow for backwards pass)
+    - Agilex: 76.5 % of layers represented
+        - representation bias -> architectures relying on large layers (like Efficientnet) only reprresented limited (50% agilex, 30% Arria)
+
+-normalization according to theoretical hardware utilization, not actual hardware utilization

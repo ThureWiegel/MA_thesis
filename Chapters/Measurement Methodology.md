@@ -9,7 +9,6 @@ Measuring Methodology description
 ##### 2. Study design and experiment flow
 - End-to-end flow: model selection → layer extraction → parameter sampling → hardware tests → data processing.
 - Definition of experimental units (layers, configurations, runs) and how they map to measurements.
-- Controls and baselines (warmup, idle/baseline measurements, stabilization period).
 
 ##### 6. Parameter space definitions
 - Tunable params:
