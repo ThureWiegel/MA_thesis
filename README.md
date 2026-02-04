@@ -23,39 +23,38 @@
 - NADA
 
 5. Measurement Framework Description
-- Software Stack
-    - CI setup
-- Layer testing (layer generation, hardware RNG)
-- Measuring
-    - Measuring Client Hardware Setup
-        - Measurement Validation
-            - Arria: prev Work (Jan)
-            - Agilex: On-chip diagnostics (Intel)
-
-- Hardware Setup
-    - Arria10, Agilex7
+- Intro / Overview
+- Hardware Components
+     - Conv layer
+     - Aux components (rng, toplevel)
+     - Config / CCI interface
+- Framework control
+    - external interfaces
+    - internal control
+- Measurement infrastructure
+- Measurement Flow
+- Hardware setup
+    - devices
+    - device access and control
 
 6. Measurement Methodology
-- Workload Definition
-    - Extraction of models
-    - Keras Applications ONNX export (for ImageNet (224x224x3))
-    - Torchvision model ONNX export (for ImageNet (224x224x3))
-    - State-of-the-art models (?)
-
-- Range of Measurements
-    - Kernel Size
-    - Input/Output Channels
-    - Frequency
-    - Inference
-    - Multipumping
-    - Skipcenter (?)
-
-- Statistical Analysis
+- Overview and Study design
+- Parameter space
+    - Tunable params
+        - Conv / hardware params
+    - Constraint params
+- Model extraction
+- Layer importance Analysis
     - Statistical analysis to find most important models
-
 - Experimental Design
     - Generics Variations → parallelizations
-    - "Layer hardware test" workflow
+- Measurement Procedure
+- Data processing
+    - Metrics
+    - Cleaning
+- Data validity
+    - limitations
+    - errors
 
 7. Measurement Results
 - Data Results
