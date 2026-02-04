@@ -1,10 +1,9 @@
 ### Measurement Methodology
 
-#### Overview / Intro
+#### Overview and strudy design
+- purpose and scope of measurements
+- justification for measurement procedure/approach
 
-
-
-#### Study design and experiment flow
 - measurement flow
     - extract popular/important/interesting conv layer configurations from popular frameworks
     - Based on popular layers -> determine ranges for configs to test, for both device types
@@ -16,7 +15,10 @@
     - If ncesessary, do focussed tests with specific params to validate results
 
 - experimental units
-
+    - layer 
+    - configuration
+    - test run
+    - sample 
 
 
 
