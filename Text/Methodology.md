@@ -5,6 +5,18 @@
 
 
 #### Study design and experiment flow
+- measurement flow
+    - extract popular/important/interesting conv layer configurations from popular frameworks
+    - Based on popular layers -> determine ranges for configs to test, for both device types
+    - test configs for both device types, dither params to span wider range of configs
+    - collect and process resulting time series power data
+    - find trends in data that correlate configuratin specifics with pwoer draw
+    - crosscheck tests on different devices, see if behaviour consistant
+    - see if behaviour persists on different device type
+    - If ncesessary, do focussed tests with specific params to validate results
+
+- experimental units
+
 
 
 
