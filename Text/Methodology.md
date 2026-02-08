@@ -1,26 +1,14 @@
 ### Measurement Methodology
 
-#### Overview and strudy design
-- purpose and scope of measurements
-- justification for measurement procedure/approach
+#### Overview and study design
 
-- measurement flow
-    - extract popular/important/interesting conv layer configurations from popular frameworks
-    - Based on popular layers -> determine ranges for configs to test, for both device types
-    - test configs for both device types, dither params to span wider range of configs
-    - collect and process resulting time series power data
-    - find trends in data that correlate configuratin specifics with pwoer draw
-    - crosscheck tests on different devices, see if behaviour consistant
-    - see if behaviour persists on different device type
-    - If ncesessary, do focussed tests with specific params to validate results
+This chapter describes the experimental methodology used to characterize the energy behavior of @fpga\-based convolution layers. The goal is to obtain repeatable and comparable measurements across a broad range of convolution layer configurations while balancing experiment time and hardware constraints. The methodology therefore combines systematic layer extraction from real-world models, constrained sampling of layer parameters, and automated deployment and measurement on two @fpga platforms.
 
-- experimental units
-    - layer (as defined in manifest)
-    - configuration (as emitted as generics)
-    - test run (as started in CI)
-    - sample (as returned by layer test)
+The study follows an end-to-end flow: model *selection → layer extraction → parameter sampling → hardware tests → data processing*. Convolution layer configurations are first extracted from widely used model libraries to ensure realism. Representative parameter ranges are then derived from these layers, and additional configurations are generated within device constraints to improve coverage. Each selected configuration is synthesized and evaluated on hardware under controlled conditions using the automated framework described in the previous chapter. Finally, raw telemetry is collected, cleaned, and summarized into consistent metrics for analysis.
 
+To ensure comparability and statistical validity, measurements are organized across multiple abstraction levels. A *layer* refers to the abstract convolution description, including kernel size, channel counts, and spatial dimensions. A *configuration* denotes the concrete hardware instance generated for a specific device, incorporating parallelism factors and implementation constraints. Each configuration is evaluated through multiple *test runs*, where a single run corresponds to one execution using test input data and produces a *sample* in the form of time-series telemetry data.
 
+To support reproducibility, the study uses fixed tooling versions, standardized input dimensions, and consistent test phases (warm-up, baseline, and active measurement). Randomization of test order and repeated/validation runs are employed to reduce systematic bias and drift in device operating conditions. The subsequent sections detail the data sources, parameter space definitions, sampling rationale, measurement procedure, and measurement result processing steps.
 
 #### Parameter space
 This section defines the parameter space explored in the convolution layer measurements. Parameters are divided into two groups, tunable parameters which can be defined by hand and are varied during exploration, and constraint parameters, which are derived from the set test conditions during configuration generation described in Chapter 5.
@@ -58,7 +46,7 @@ where $DSP_{device}$ is the available DSP budget on the target FPGA (see table X
 Parallelism is treated as an observed property of each generated configuration and later analyzed as a driver of performance and energy efficiency. Only configurations that satisfy device feasibility constraints (DSP availability, on-chip memory capacity, and framework overhead) are emitted for synthesis and measurement.
 
 #### Data sources / model extraction
-To make the measurements more general and applicable to real-world workloads, the tested convolution layer configurations are derived from widely used DNN architectures. Two widely used AI toolkits are used as source for these models to get the best real world coverage: Torchvision/PyTorch and Keras. Specifically, Keras models are taken from the keras.applications package (v3.13, accessed Dec 2025) and PyTorch models from torchvision.models (v0.24.1, accessed Dec 2025). Both sources provide standardized reference architectures with pretrained weights and flexible input handling. Sampling models from these libraries covers both earlier and efficiency-oriented architectures (e.g. AlexNet and MobileNet) and more recent high-performance families (e.g. ConvNeXt).
+To make the measurements more general and applicable to real-world workloads, the tested convolution layer configurations are derived from widely used DNN architectures. Two widely used AI toolkits are used as source for these models to get the best real world coverage: Torchvision/PyTorch and Keras. Specifically, Keras models are taken from the keras.applications package (v3.13, accessed Dec. 2025) and PyTorch models from torchvision.models (v0.24.1, accessed Dec. 2025). Both sources provide standardized reference architectures with pretrained weights and flexible input handling. Sampling models from these libraries covers both earlier and efficiency-oriented architectures (e.g. AlexNet and MobileNet) and more recent high-performance families (e.g. ConvNeXt).
 
 Because a models spatial input resolution directly affects convolution geometry inside it, all models are instantiated to fit the standardized ImageNet input of an (224x224x3) RGB image. Although PyTorch offers a built-in model summary, this output is not available for Keras and is not designed for machine parsing and omits or inconsistently reports attributes required for hardware configuration (e.g. padding and layer input shape).
 
