@@ -134,35 +134,21 @@ Each configured layer tested for 80 permutations -> since batching, two synthesi
 - measurment summary returned contains only metrics such as idle power/poeer increase -> joined with layer configuration information for easier analysis
 
 
-#### Validity, Assumptions, Errors, limitations
-- heat soak of device cooling components increases power usage substantially, have to test longer to get clear results
-    - graph power increase with temp
-        - min/max temperature duringtest
-    - no reliable way to measure temp across devices
+#### Measurement validity and limitations
+Several factors affect the internal and external validity of the measurements. The following poins summarize the main issues and assumptions regarding the measurmenet data and procedure, with mitigation stepts taken to ensure data integrity and reliability.
 
-    - restistance in chip conductors increases with temperature
-    - greates effect: leakage current
+- *Thermal effects and drift.* Device power increases with temperature due to higher leakage and conductor resistance. Prolonged runs are therefore required to reach a stable operating regime (“heat soak”). Because on‑die temperature telemetry is not consistently available across devices, temperature cannot be explicitly controlled or reported; instead, longer warm‑up and measurement windows are used to reduce drift and reach a stable tmperature regime. Run order is randomized to avoid coupling specific configurations with early/late thermal states. The observed temperature‑related power rise is reported per device (plot thermal rise).
 
-- measurement noise in raw data significant: plot/stdev
-- data jitter (smoothed) varies by device, table (stdev)
+- *Measurement noise and jitter.* Raw power telemetry is relatively noisy and shows device‑specific jitter (plot jitter/noise). Global smoothing reduces variance but does not remove all fluctuations. Residual jitter For each device class, as averaged over all runs, can be quantized as: (table std dev). Therefore, configurations with small power deltas (delta P_config < 0.5 W) are excluded from analysis to avoid noise‑dominated results. Relatively long measurement periods of 60s ($approx$ 3600 samples) are used to average out transient spikes in measured device power draw.
 
-- devices offset significantly 
-    - idle power varies up to ~1W
+- *Device offsets and board‑to‑board variance.* Baseline (idle) power differs between devices by up to ~1 W, and minor variance in cooling can shift power increase values. This is handled by subtracting per‑run baseline power to report $delta\_power$, but it limits comparability of absolute power across boards and configurations. Cross‑device comparisons are therefore presented primarily in relative terms and trends rather than absolute efficiency changes.
 
-- Measurments consistent across devices
-    - patterns (dsp doublings etc)
-    - power increases for same config
-        - ~0.01 variation for same config for average power increase
+- *Synchronization and phase separation.* The telemetry stream is continuous while the experiment is phase‑based (warm‑up, baseline, active). Errors in phase alignment can bias averages. To mitigate this, phase transitions are controlled via explicit start/stop signals and timestamps, and baseline/active windows are computed from stabilized regions (e.g., excluding the last seconds of the active phase where completion artifacts occur). Phase alignment and window stability are illustrated on example traces (plot phase alignment).
 
-- due to the jitter, increase configs under 0.5 W ommitted for analysis
+- *Resource‑bounded representativeness.* Device size greatly limits the feasible parameter space. DSP availability restricts parallelism choices, and on‑chip memory limits large convolutional geometries. As a result, the measured set represents only a subset of popular layers (e.g., Arria ≈ 57.3%, Agilex ≈ 76.5% under the chosen memory overhead factor). Architectures that rely heavily on large layers (e.g., EfficientNet) are therefore under‑represented (table fitment rates; plot excluded layers) and conclusions potentially less applicable to them.
 
-- Device size limit
-    - dsp count limits variation in parallelisms
-    - memory availability limits large kernel/channel geometries
-        - table model representation
+- *Normalization assumptions.* Layer importance and sampling are based on theoretical hardware utilization proxies (static MAC/DSP estimates), not on measured dynamic utilization as this directly depends on implementation specifics. This introduces approximation error but provides a consistent, model‑agnostic basis for prioritizing configurations across libraries and model families (plot MAC proxy vs. frequency).
 
-    - Arria: 57.3 % of popular layers can be represented (with factor 0.5 for mem size to allow for backwards pass)
-    - Agilex: 76.5 % of layers represented
-        - representation bias -> architectures relying on large layers (like Efficientnet) only reprresented limited (50% agilex, 30% Arria)
+- *Toolchain and platform dependence.* Synthesis results and energy profiles can be sensitive to compiler versions, synthesis flags, and hardware revisions. To support reproducibility, all tool versions and platform identifiers are fixed and logged; however, the results remain most valid for the tested versions and board revisions (table toolchain versions).
 
--normalization according to theoretical hardware utilization, not actual hardware utilization
+Despite these limitations, repeated runs show consistent qualitative trends (e.g., scaling with DSP parallelism), and per‑configuration power deltas are stable within ~0.01 W (table repeatability), supporting the reliability of comparative analysis within the feasible configuration space.
