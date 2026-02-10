@@ -57,28 +57,38 @@ Channel counts are inferred from the shape of the convolution weight tensor stor
 
 #### Layer importance analysis, sample rationale
 To find most relevant layers, ordered by impact. Global normalization
-Two aspects considered: HW (DSP) cost and memory cost
 
-- Duplicate layers counted and combined into one
+basic filtering of raw extracted onnx layers:
+    - drop layers containing null values to filter out potential extraction errors
+    - filter out pointwise layers (spatial 1x1) as outside of study scope
+
+- Analysis step results in list of unique, normalized, fitting layer configurations. 
+511 total unique layers, 417 if removing layers occuring in more than one model
+
+
+Two aspects considered: HW cost and memory cost
+
+- Duplicate layers (same conv geometry in same architecture) counted (occurance count) and combined into one
 - static MAC operations (mac_cost) determined for each configuration
     - k*k*C*C
 - Normalized by occurance of *(models/layers) it occurs in, to get "global" hardware pressure irrespective of occurances
 (plot of hw cost?/layer)
+ 
 
-- meory approximated by mac_cost * fp32 (32bit)
+- static memory approximated by mac_cost * 4  <- fp32 (32bit)
 - layers exceeding device memory limit including overhead factor are removed
+memory overhead factor chosen for both devices: 0.5 -> limits amount of feasable layes bu provides good balance between coverage vs time for sysnthesis / measurmeents / hardware utilization
 
-- Analysis step results in list of unique, normalized, fitting layer configurations. 
-511 total unique layers
-Per device fitting percentage stats: XX% of layers per model fit assuming memory overhead factor of XX. Outlier -> can only fit XX% layers of model Y
-
-Kernel Plot: XX% of layer kernel sizes 3x3
-Img size Plot: most prominent spatial geometries present are 14->14, 7->7, spatial reductions by 1/2
-Channels: Generally symmetric. Percentage symmetric/not symmetric
+Kernel size: 65% of layer kernel sizes 3x3 (kernel size dist plot),
+Img size: most prominent spatial geometries present are 14->14, 7->7, spatial reductions by 1/2 (img size dist plot?),
+Channels: Most common channel configurations generally symmetric. Percentage symmetric/not symmetric (72.2%/28.8%) -> (channel size dist plot)
 
 - Sample rationale
     - per device, chose layer that is not too large, but common
     - choose layer with max channel size that fits
+
+Table chosen layers by device:
+    ...
 
 
 #### Experimental design and sample selection
@@ -137,18 +147,24 @@ Each configured layer tested for 80 permutations -> since batching, two synthesi
 #### Measurement validity and limitations
 Several factors affect the internal and external validity of the measurements. The following poins summarize the main issues and assumptions regarding the measurmenet data and procedure, with mitigation stepts taken to ensure data integrity and reliability.
 
-- *Thermal effects and drift.* Device power increases with temperature due to higher leakage and conductor resistance. Prolonged runs are therefore required to reach a stable operating regime (“heat soak”). Because on‑die temperature telemetry is not consistently available across devices, temperature cannot be explicitly controlled or reported; instead, longer warm‑up and measurement windows are used to reduce drift and reach a stable tmperature regime. Run order is randomized to avoid coupling specific configurations with early/late thermal states. The observed temperature‑related power rise is reported per device (plot thermal rise).
+- *Thermal effects and drift.* During testing, the devices power draw increases significantly with temperature due to rising leakage current and conductor resistance in the @fpga @soc. Prolonged runs are therefore required to reach thermal equilibrium by heat soaking the devices heatsink. Because on‑die temperature telemetry is not consistently available across devices, temperature cannot be explicitly controlled or reported; instead, longer warm‑up and measurement windows are used to reduce drift and reach a stable tmperature regime. Run order is randomized to avoid coupling specific configurations with early/late thermal states.
 
-- *Measurement noise and jitter.* Raw power telemetry is relatively noisy and shows device‑specific jitter (plot jitter/noise). Global smoothing reduces variance but does not remove all fluctuations. Residual jitter For each device class, as averaged over all runs, can be quantized as: (table std dev). Therefore, configurations with small power deltas (delta P_config < 0.5 W) are excluded from analysis to avoid noise‑dominated results. Relatively long measurement periods of 60s ($approx$ 3600 samples) are used to average out transient spikes in measured device power draw.
+- *Measurement noise and jitter.* Raw power telemetry is relatively noisy and shows device‑specific jitter (plot jitter/noise). Global smoothing reduces variance but does not remove all fluctuations. Table (jitter) shows the quantized residual deviations per device for Arria and Agilex boards, with (p2p) denoting the maximum measured deviation for the measurement window. Hence, configurations with small power deltas (delta P_config < 0.5 W) are excluded from analysis to avoid noise‑dominated results. Relatively long measurement periods of 60s ($approx$ 3600 samples) are used to average out transient spikes in measured device power draw.
+table: Arria / Agilex : std:dev | peak to peak
 
 - *Device offsets and board‑to‑board variance.* Baseline (idle) power differs between devices by up to ~1 W, and minor variance in cooling can shift power increase values. This is handled by subtracting per‑run baseline power to report $delta\_power$, but it limits comparability of absolute power across boards and configurations. Cross‑device comparisons are therefore presented primarily in relative terms and trends rather than absolute efficiency changes.
 
-- *Synchronization and phase separation.* The telemetry stream is continuous while the experiment is phase‑based (warm‑up, baseline, active). Errors in phase alignment can bias averages. To mitigate this, phase transitions are controlled via explicit start/stop signals and timestamps, and baseline/active windows are computed from stabilized regions (e.g., excluding the last seconds of the active phase where completion artifacts occur). Phase alignment and window stability are illustrated on example traces (plot phase alignment).
+- *Synchronization and phase separation.* The telemetry stream is continuous while the experiment is phase‑based (warm‑up, baseline, active). Errors in phase alignment can bias averages. To mitigate this, phase transitions are controlled via explicit start/stop signals, and baseline/active windows are computed from stabilized regions, by avoiding data too close to the idle/active transition phase and omitting last 5 active seconds to avoid layer winddown artifacts.
 
-- *Resource‑bounded representativeness.* Device size greatly limits the feasible parameter space. DSP availability restricts parallelism choices, and on‑chip memory limits large convolutional geometries. As a result, the measured set represents only a subset of popular layers (e.g., Arria ≈ 57.3%, Agilex ≈ 76.5% under the chosen memory overhead factor). Architectures that rely heavily on large layers (e.g., EfficientNet) are therefore under‑represented (table fitment rates; plot excluded layers) and conclusions potentially less applicable to them.
+- *Resource‑bounded representativeness.* Device size greatly limits the feasible parameter space. @dsp availability restricts parallelism choices, and on‑chip memory limits large convolutional geometries. Table (fitting) illustrates the share of layers prepresentable on the tested device classes using various overhead factors. Architectures that rely heavily on large layers (e.g., EfficientNet) are therefore under‑represented (table fitment rates; plot excluded layers) and conclusions potentially less applicable to them.
 
-- *Normalization assumptions.* Layer importance and sampling are based on theoretical hardware utilization proxies (static MAC/DSP estimates), not on measured dynamic utilization as this directly depends on implementation specifics. This introduces approximation error but provides a consistent, model‑agnostic basis for prioritizing configurations across libraries and model families (plot MAC proxy vs. frequency).
+Table (fitting)     0.5         0.8
+        Arria  |    123%        231%
+        Agilex |    12%         45%
 
-- *Toolchain and platform dependence.* Synthesis results and energy profiles can be sensitive to compiler versions, synthesis flags, and hardware revisions. To support reproducibility, all tool versions and platform identifiers are fixed and logged; however, the results remain most valid for the tested versions and board revisions (table toolchain versions).
+- *Normalization assumptions.* Layer importance and sampling are based on theoretical hardware utilization (static MAC/DSP estimates), not on measured dynamic utilization as this directly depends on implementation specifics. This introduces approximation error but provides a consistent, model‑agnostic basis for prioritizing configurations across frameworks and model architectures.
+
+- *Toolchain and platform dependence.* Synthesis results (hardware utilization) and energy profiles can be sensitive to compiler versions and hardware configuration changes. The tests were performed with a fixed compiler version (Intel Quartus 25.3), and the hardware setup was unchanged throughout the measurement period. While the framework and results are generally robust, future reproducibility may be slightly affected by toolchain or platform changes.
+
 
 Despite these limitations, repeated runs show consistent qualitative trends (e.g., scaling with DSP parallelism), and per‑configuration power deltas are stable within ~0.01 W (table repeatability), supporting the reliability of comparative analysis within the feasible configuration space.
