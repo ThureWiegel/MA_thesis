@@ -56,40 +56,45 @@ Channel counts are inferred from the shape of the convolution weight tensor stor
 
 
 #### Layer importance analysis, sample rationale
-To find most relevant layers, ordered by impact. Global normalization
+This section identifies the convolutional layers that are most relevant for hardware-based measurement and motivates the final selection of representative sample configurations. The analysis is based on the ONNX-extracted layer set described in the previous section and employs two hardware-oriented proxy metrics: *compute cost* and *memory cost*. These proxies are chosen to reflect the dominant constraints encountered on the target devices while remaining independent of framework-specific execution details.
 
-basic filtering of raw extracted onnx layers:
-    - drop layers containing null values to filter out potential extraction errors
-    - filter out pointwise layers (spatial 1x1) as outside of study scope
+=== Layer Set Preprocessing
 
-- Analysis step results in list of unique, normalized, fitting layer configurations. 
-511 total unique layers, 417 if removing layers occuring in more than one model
+As a first step, the raw list of extracted convolution layers is cleaned and consolidated. Layers with missing or incomplete attributes are removed to ensure the correctness of subsequent analysis. In addition, pointwise (1×1) convolutions are excluded, as they are outside the scope of this study. While such layers play an important role in modern architectures, their computational characteristics differ fundamentally from spatial convolutions and are therefore not considered in the present measurement campaign.
 
+To avoid bias introduced by architectures that repeatedly instantiate identical convolutional blocks, duplicate layers—defined as layers with identical convolution geometry within the same model—are merged. For each unique layer configuration, the number of occurrences across the full model set is recorded. This approach preserves information about how frequently a layer appears in practice, while preventing overrepresentation of repeated blocks within a single architecture.
 
-Two aspects considered: HW cost and memory cost
+=== Compute Cost Proxy
 
-- Duplicate layers (same conv geometry in same architecture) counted (occurance count) and combined into one
-- static MAC operations (mac_cost) determined for each configuration
-    - k*k*C*C
-- Normalized by occurance of *(models/layers) it occurs in, to get "global" hardware pressure irrespective of occurances
-(plot of hw cost?/layer)
- 
+For each unique convolution layer, a static compute cost proxy is derived in terms of the number of multiply–accumulate operations (MAcc's), defined as
 
-- static memory approximated by mac_cost * 4  <- fp32 (32bit)
-- layers exceeding device memory limit including overhead factor are removed
-memory overhead factor chosen for both devices: 0.5 -> limits amount of feasable layes bu provides good balance between coverage vs time for sysnthesis / measurmeents / hardware utilization
+$"MAcc"_"cost" = k_h \cdot k_w \cdot C_"in" \cdot C_"out"$
 
-Kernel size: 65% of layer kernel sizes 3x3 (kernel size dist plot),
-Img size: most prominent spatial geometries present are 14->14, 7->7, spatial reductions by 1/2 (img size dist plot?),
-Channels: Most common channel configurations generally symmetric. Percentage symmetric/not symmetric (72.2%/28.8%) -> (channel size dist plot)
+where $k_h$ and $k_w$ denote the kernel height and width, and $C_"in"$ and $C_"out"$ denote the number of input and output channels, respectively. This formulation captures the dominant arithmetic cost of a convolution independently of batch size and spatial resolution, which are treated separately in the distributional analysis.
 
-- Sample rationale
-    - per device, chose layer that is not too large, but common
-    - choose layer with max channel size that fits
+To prevent layers that appear many times within a small number of models from dominating the analysis, the raw MAcc cost is normalized by the number of models (and corresponding layer instances) in which the configuration occurs. The resulting normalized score can be interpreted as a *global compute pressure*, reflecting both the intrinsic cost of the layer and its prevalence across the analyzed model set. The distribution of this score is visualized in the hardware cost per layer plot.
 
-Table chosen layers by device:
-    ...
+=== Memory Cost Proxy and Feasibility Filtering
 
+In addition to compute cost, memory capacity represents a critical constraint for on-device execution. A conservative lower-bound proxy for memory consumption is therefore derived from the compute cost under fp32 storage assumptions:
+
+$"Mem"_"cost" approx "MAcc"_"cost" times 4$
+
+where the factor of 4 corresponds to the number of bytes per fp32 value. While this approximation neglects activation reuse and tiling strategies, it provides a consistent and architecture-agnostic estimate suitable for feasibility screening.
+
+Layers whose estimated memory requirements exceed the available device memory are excluded from further consideration. To account for framework overheads, intermediate buffers, and potential replication, an additional overhead factor is applied. An overhead factor of 0.5 is used for both target devices, representing a balanced compromise between strict feasibility and coverage of realistically deployable layers. The resulting fitment rates are summarized in the corresponding table.
+
+=== Distributional Analysis of Feasible Layers
+
+The remaining feasible layer set is analyzed to identify dominant real-world convolution patterns. The analysis focuses on three primary hyperparameter groups:
+
+- kernel size ($k_h times k_w$),
+- input and output spatial resolution, and
+- input and output channel configurations ($C_"in", C_"out"$).
+
+The kernel size distribution is heavily concentrated around 3×3 convolutions, which account for approximately 65% of all feasible layers, confirming their continued dominance in modern CNN architectures. Spatial resolutions cluster primarily around 14×14 and 7×7 feature maps, with frequent factors-of-two reductions between stages. Channel configurations are predominantly symmetric, with approximately 72.2% of layers exhibiting equal input and output channel counts, while 28.8% correspond to asymmetric expansions or reductions.
+
+These characteristics are summarized using distribution plots for kernel size, spatial resolution, and channel symmetry, providing a compact overview of typical convolutional workloads encountered in practice.
 
 #### Experimental design and sample selection
 Two sets of tests, one per device
