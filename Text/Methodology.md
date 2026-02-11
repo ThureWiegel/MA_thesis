@@ -10,6 +10,8 @@ To ensure comparability and statistical validity, measurements are organized acr
 
 To support reproducibility, the study uses fixed tooling versions, standardized input dimensions, and consistent test phases (warm-up, baseline, and active measurement). Randomization of test order and repeated/validation runs are employed to reduce systematic bias and drift in device operating conditions. The subsequent sections detail the data sources, parameter space definitions, sampling rationale, measurement procedure, and measurement result processing steps.
 
+
+
 #### Parameter space
 This section defines the parameter space explored in the convolution layer measurements. Parameters are divided into two groups, tunable parameters which can be defined by hand and are varied during exploration, and constraint parameters, which are derived from the set test conditions during configuration generation described in Chapter 5.
 
@@ -45,6 +47,9 @@ where $DSP_{device}$ is the available DSP budget on the target FPGA (see table X
 
 Parallelism is treated as an observed property of each generated configuration and later analyzed as a driver of performance and energy efficiency. Only configurations that satisfy device feasibility constraints (DSP availability, on-chip memory capacity, and framework overhead) are emitted for synthesis and measurement.
 
+
+
+
 #### Data sources / model extraction
 To make the measurements more general and applicable to real-world workloads, the tested convolution layer configurations are derived from widely used DNN architectures. Two widely used AI toolkits are used as source for these models to get the best real world coverage: Torchvision/PyTorch and Keras. Specifically, Keras models are taken from the keras.applications package (v3.13, accessed Dec. 2025) and PyTorch models from torchvision.models (v0.24.1, accessed Dec. 2025). Both sources provide standardized reference architectures with pretrained weights and flexible input handling. Sampling models from these libraries covers both earlier and efficiency-oriented architectures (e.g. AlexNet and MobileNet) and more recent high-performance families (e.g. ConvNeXt).
 
@@ -55,34 +60,40 @@ Instead, architectures are exported into the ONNX interchange format. As describ
 Channel counts are inferred from the shape of the convolution weight tensor stored in the ONNX initializers and the weight values are dropped as they are not used for further testing. Prior to analysis, the resulting layer specifications are filtered to remove layers with missing data as well as those performing pointwise convolution (1x1 Kernel)
 
 
+
+
+
 #### Layer importance analysis, sample rationale
-This section identifies the convolutional layers that are most relevant for hardware-based measurement and motivates the final selection of representative sample configurations. The analysis is based on the ONNX-extracted layer set described in the previous section and employs two hardware-oriented proxy metrics: *compute cost* and *memory cost*. These proxies are chosen to reflect the dominant constraints encountered on the target devices while remaining independent of framework-specific execution details.
+This section identifies the convolutional layers that are most relevant for hardware-based measurement and motivates the final selection of representative sample configurations. The analysis is based on the ONNX-extracted layer set described in the previous section and employs two hardware-oriented proxy metrics: approximate *compute cost* and approximate *memory cost*. These proxies are chosen to reflect the dominant constraints encountered on the target devices while remaining independent of framework-specific execution details.
 
 === Layer Set Preprocessing
 
-As a first step, the raw list of extracted convolution layers is cleaned and consolidated. Layers with missing or incomplete attributes are removed to ensure the correctness of subsequent analysis. In addition, pointwise (1×1) convolutions are excluded, as they are outside the scope of this study. While such layers play an important role in modern architectures, their computational characteristics differ fundamentally from spatial convolutions and are therefore not considered in the present measurement campaign.
+First, the raw list of extracted convolution layers is cleaned and consolidated. Layers with missing or incomplete attributes arising from failed @onnx conversion are removed. In addition, pointwise (H_W|H = 1) convolutions are excluded, as they are outside the scope of this study. While such layers play an important role in modern architectures, their computational characteristics differ fundamentally from spatial convolutions and are therefore not considered in the measuremnents.
 
-To avoid bias introduced by architectures that repeatedly instantiate identical convolutional blocks, duplicate layers—defined as layers with identical convolution geometry within the same model—are merged. For each unique layer configuration, the number of occurrences across the full model set is recorded. This approach preserves information about how frequently a layer appears in practice, while preventing overrepresentation of repeated blocks within a single architecture.
+To avoid bias introduced by architectures that instantiate identical convolutional layers multiple times, duplicate layers with identical convolution geometry within the same architecture are merged and the number of identical layers is recorded. This approach preserves information about how frequently a layer appears in practice, while preventing overrepresentation of repeated blocks within a single architecture trough normalization. After preprocessing, *511* unique layer configurations remain. Of these, 94 configurations are shared across multiple architectures and are omitted for later analysis, leaving *417* total unique layer configurations.
 
 === Compute Cost Proxy
 
-For each unique convolution layer, a static compute cost proxy is derived in terms of the number of multiply–accumulate operations (MAcc's), defined as
+To gauge the importance of individual convolution layer configurations, a static compute cost proxy is derived by approximating the number of the layers ($l$) static spatial dimensity independant multiply–accumulate operations (*MacOp*), defined as
 
-$"MAcc"_"cost" = k_h \cdot k_w \cdot C_"in" \cdot C_"out"$
+$
+"MacOp"_"l" = k_h \cdot k_w \cdot C_"in" times C_"out"
+$
 
-where $k_h$ and $k_w$ denote the kernel height and width, and $C_"in"$ and $C_"out"$ denote the number of input and output channels, respectively. This formulation captures the dominant arithmetic cost of a convolution independently of batch size and spatial resolution, which are treated separately in the distributional analysis.
+where $k_h$ and $k_w$ denote the kernel height and width, and $C_"in"$ and $C_"out"$ denote the number of input and output channels, respectively. This captures the dominant arithmetic cost of a convolution independently of batch size and spatial resolution. This approach also seperates the compute cost from the layers operating mode, i.e. wether it is deployed in inference-only or full training mode including backwards pass and gradient updates.
 
-To prevent layers that appear many times within a small number of models from dominating the analysis, the raw MAcc cost is normalized by the number of models (and corresponding layer instances) in which the configuration occurs. The resulting normalized score can be interpreted as a *global compute pressure*, reflecting both the intrinsic cost of the layer and its prevalence across the analyzed model set. The distribution of this score is visualized in the hardware cost per layer plot.
+To prevent layers that appear many times within a small number of models from dominating the analysis, the raw $MacOp$ cost is normalized by the number of models (and corresponding layer instances) in which the configuration occurs. The resulting normalized score represents a *global compute pressure*, reflecting both the intrinsic cost of the layer and its prevalence across the extracted model set.
 
 === Memory Cost Proxy and Feasibility Filtering
 
 In addition to compute cost, memory capacity represents a critical constraint for on-device execution. A conservative lower-bound proxy for memory consumption is therefore derived from the compute cost under fp32 storage assumptions:
 
-$"Mem"_"cost" approx "MAcc"_"cost" times 4$
+$"Mem"_"l" approx "MacOp"_"l" times 4$
 
 where the factor of 4 corresponds to the number of bytes per fp32 value. While this approximation neglects activation reuse and tiling strategies, it provides a consistent and architecture-agnostic estimate suitable for feasibility screening.
 
-Layers whose estimated memory requirements exceed the available device memory are excluded from further consideration. To account for framework overheads, intermediate buffers, and potential replication, an additional overhead factor is applied. An overhead factor of 0.5 is used for both target devices, representing a balanced compromise between strict feasibility and coverage of realistically deployable layers. The resulting fitment rates are summarized in the corresponding table.
+Layers whose estimated memory requirements exceed the available device memory are excluded from further consideration. To account for framework overheads, intermediate buffers, and potential replication, an additional overhead factor is applied. An overhead factor of 0.5 is used for both target devices, representing a balanced compromise between strict feasibility and coverage of realistically deployable layers.
+
 
 === Distributional Analysis of Feasible Layers
 
@@ -92,9 +103,13 @@ The remaining feasible layer set is analyzed to identify dominant real-world con
 - input and output spatial resolution, and
 - input and output channel configurations ($C_"in", C_"out"$).
 
-The kernel size distribution is heavily concentrated around 3×3 convolutions, which account for approximately 65% of all feasible layers, confirming their continued dominance in modern CNN architectures. Spatial resolutions cluster primarily around 14×14 and 7×7 feature maps, with frequent factors-of-two reductions between stages. Channel configurations are predominantly symmetric, with approximately 72.2% of layers exhibiting equal input and output channel counts, while 28.8% correspond to asymmetric expansions or reductions.
+(img 1 kernel distribution barchart)
+(img 2 spatial distribution plot)
+(img 3 channel count distribution plot)
 
-These characteristics are summarized using distribution plots for kernel size, spatial resolution, and channel symmetry, providing a compact overview of typical convolutional workloads encountered in practice.
+The kernel size distribution for the extracted unique layers is shown in (img 1 kernel). It shows that they are heavily concentrated around 3×3 convolutions, which account for $ approx 65%$ of all feasible layers. Spatial resolutions as shown in (img 2 spatial) cluster primarily around lower-dimensionality feature maps, with 14×14 being the most prevalent, closely followed by 7×7 and 28×28. The analysis also shows that spatial reductions by factor 0.5 appear commonly in lower spatiality ranges. Channel configurations are predominantly symmetric, with approximately 72.2% of layers exhibiting equal input and output channel counts, while 28.8% correspond to asymmetric expansions or reductions. (img 3 channel) shows the 30 most common channel configuration pairs and their relative occurrence frequencies. This clearly shows the prevalent symmetry and weighting towards $C_"in"/C_"out" geq 350$ for most layer channels.
+
+
 
 #### Experimental design and sample selection
 Two sets of tests, one per device
@@ -109,6 +124,9 @@ Types of test rather than specific layers to represent and explore differen laye
 - symmetric channel and kernel sizes
 
 Baseline tests to quickly measure and verify across devices, same layer configuration across all devices, multiple runs per device
+
+
+
 
 
 #### Measurement procedure
@@ -147,6 +165,9 @@ Each configured layer tested for 80 permutations -> since batching, two synthesi
 
 - final data returned as smoothed time series data
 - measurment summary returned contains only metrics such as idle power/poeer increase -> joined with layer configuration information for easier analysis
+
+
+
 
 
 #### Measurement validity and limitations
