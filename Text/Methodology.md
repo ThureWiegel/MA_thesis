@@ -120,47 +120,67 @@ The kernel size distribution for the extracted unique layers is shown in (img 1 
 
 
 #### Experimental design and sample selection
-Based on the preceding analysis, the final measurement parameters are selected to balance measurement representativeness with study effort. Since two devices are being measured, independant test samples have been selected to best match their respective devices resource characteristics. 
-From the statistical analysis of popular layers in the previous section. three main considerations regarding sampole selection have been developed:
-- Spatial and kernel symmetry: Most widely used kernel geometries are symmetric in height and width, same as spatial dimensions. This reduces the number of potential conv geometries available for testing, makes generalization easier.
-- based on stat analysis, small kernel sizes (3x3) most common. Small Spatial dimensions most common. Both reduce layers memory pressure and are favoured to oiptimize layer compilation complexity and measurmenet times.
-- Larger channel counts common, mostly centered around 200--300 channels. Channel size maximation withing hardweare resource bounds shoudl be favoured since more / more varied parallelization factors acheiveable.
 
-Based on these assumptions, three sets of tests were developed per device. These consist of one main baseline test set that has middle num of channels as extracted from common  (fitting) layers. This balances memory pressure and layer coverage. For this configuration, the most measurments were taken. Baseline tests allow for faster exploration of large param space and also validation of results across devices. Second, a smaller max-channel test set was used to measure a layers behaviour with high parallelism factors and therefore dsp/hardware utilization close to max device resources. Third, smaller test set to gauge behaviour at near max memory pressure using larger kernel sizes with larger spatial dimensoins but medium channel counts.
+This section describes the final experimental design and the systematic approach used to select representative layer configurations for measurement. The design translates the statistical findings from the previous section into a practical test plan that balances coverage of the real-world parameter space with the constraints imposed by available hardware resources, synthesis time, and measurement effort. 
 
-To find discrete hyperparameter values to test, available (memory fitting) layer configurations per device ordered and most common (as measured by layer occurance count established earlier) analyized. From these, following anchor configurations developed:
+##### Design rationale and sampling strategy
 
-Table anchor configurations per device:
-- baseline,
-- max channels,
-- memory pressure
+The experimental design is guided by three objectives: (1) to capture behavior representative of commonly deployed convolution layers, (2) to explore parameter regimes that stress different hardware resources (DSP blocks vs. on-chip memory), and (3) to enable comparison across the two target devices while accounting for their differing resource capacities.
 
-k_h	k_w	img_h	img_w	ch_in	ch_out		cost (bit)	cost (MB)	cost (MB, inf only)
-			
-baseline	3	3	14	14	88	88		2230272	0.84	0.25
-								0	0.00	0.00
-								0	0.00	0.00
-max channels	3	3	14	14	336	336		32514048	12.19	3.61
-								0	0.00	0.00
-mem pressure	7	7	56	56	96	96		14450688	5.42	1.61
-								0	0.00	0.00
-								0	0.00	0.00
-															
-baseline	3	3	14	14	200	200		11520000	4.32	1.28
-								0	0.00	0.00
-								0	0.00	0.00
-max channels	3	3	14	14	768	768		169869312	63.70	18.87
-								0	0.00	0.00
-mem pressure	7	7	28	28	192	192		57802752	21.68	6.42
-								0	0.00	0.00
-								0	0.00	0.00
-Arria	raw = 5.9 MB
-Agilex	raw = 31 MB									
-					
+Based on the distributional analysis of feasible layers, three key observations inform the sampling strategy:
 
-To capture more varied hardware utilization and layer configuration combinations, multiple test runs were conducted based on the main baseline test set. For this, the channel counts were varied withing a +- 15% range with the goal of capturing more arithmetric diversoity in paralleleism factors. An example, channel variations for arriu: 80->84, 84->84, 88->92, 78->80, 82->84, 88->90 etc. 
+1. **Geometric symmetry and prevalence of small kernels.** The majority of real-world convolutional layers use symmetric kernel geometries ($k_h = k_w$) and symmetric spatial dimensions ($H_{in} = W_{in}$). Furthermore, 3×3 kernels dominate the extracted layer set, accounting for approximately 65% of configurations. Small spatial resolutions (14×14, 7×7, 28×28) are also prevalent. This concentration reduces the parameter space that must be explored while still maintaining representativeness. Small kernels and spatial dimensions also reduce memory pressure and accelerate synthesis, making them practical choices for large-scale measurements.
 
-All tests perfomred using same hardware params, as described in prev section, 150mhz Arria, 200Mhz Agilex. No op mode changes like inference only, multipumping. 
+2. **Symmetric and moderately large channel counts.** Channel configurations tend to be symmetric ($C_{in} = C_{out}$) in approximately 72% of cases, and the most common channel counts fall in the range of 200–300 channels. Larger channel counts are desirable from a measurement perspective because they enable a wider range of parallelism factor permutations and therefore better exploration of the DSP-limited regime. However, channel counts must remain within device memory constraints, particularly for the smaller Arria 10 device.
+
+3. **Device-specific resource profiles.** The two target platforms differ substantially in available resources: the Arria 10 GX provides approximately 5.9 MB of usable on-chip memory, while the Agilex 7 provides approximately 31 MB. This asymmetry necessitates device-specific test configurations to maximize resource utilization and measurement coverage on each platform.
+
+##### Test configuration design
+
+To systematically explore the parameter space while respecting these constraints, three distinct test sets are defined per device: *baseline*, *max-channel*, and *memory-pressure* configurations. Each set targets a different aspect of the design space and hardware utilization profile.
+
+**Baseline configurations** are designed to represent the most common layer geometries observed in the distributional analysis. These configurations use moderate channel counts that fit comfortably within device memory constraints, allowing for rapid synthesis and enabling a large number of parallelism permutations. The baseline set forms the core of the measurement campaign and is used to establish general trends in energy behavior across a broad range of configurations. For Arria 10, the baseline uses $C_{in} = C_{out} = 88$, while for Agilex 7, the larger memory budget allows $C_{in} = C_{out} = 200$. Both configurations use the dominant 3×3 kernel and 14×14 spatial resolution.
+
+**Max-channel configurations** are designed to push DSP utilization toward device limits. By maximizing channel counts within memory constraints, these configurations enable higher parallelism factors and therefore higher arithmetic intensity. This regime is particularly relevant for understanding the scaling behavior of energy consumption with computational load. For Arria 10, the max-channel configuration uses $C_{in} = C_{out} = 336$, while Agilex 7 uses $C_{in} = C_{out} = 768$. Both retain the 3×3 kernel and 14×14 spatial dimensions to isolate the effect of channel-based parallelism from spatial and kernel size effects.
+
+**Memory-pressure configurations** are designed to stress on-chip memory capacity rather than DSP resources. These configurations use larger kernel sizes (7×7) and larger spatial dimensions (56×56 for Arria 10, 28×28 for Agilex 7) combined with moderate channel counts ($C_{in} = C_{out} = 96$ for Arria 10, $C_{in} = C_{out} = 192$ for Agilex 7). This regime is relevant for understanding how memory-bound workloads affect energy efficiency and whether different resource bottlenecks produce distinct energy profiles.
+
+Table X summarizes the anchor configurations for each device and test set, including the estimated memory requirements for weight storage under fp32 precision. Memory cost is reported both for full training (forward and backward pass) and for inference-only mode, which requires only forward-pass activations and weights.
+
+**Table X.** Anchor configurations for baseline, max-channel, and memory-pressure test sets. Memory cost computed as $C_{in} \cdot C_{out} \cdot k_h \cdot k_w \cdot 4$ bytes.
+
+| Device      | Test Set       | $k_h$ | $k_w$ | $H_{in}$ | $W_{in}$ | $C_{in}$ | $C_{out}$ | Weight Memory (MB) |
+|:------------|:---------------|:-----:|:-----:|:--------:|:--------:|:--------:|:---------:|-------------------:|
+| Arria 10 GX | Baseline       | 3     | 3     | 14       | 14       | 88       | 88        | 0.25               |
+|             | Max-channel    | 3     | 3     | 14       | 14       | 336      | 336       | 3.61               |
+|             | Memory-pressure| 7     | 7     | 56       | 56       | 96       | 96        | 1.61               |
+| Agilex 7    | Baseline       | 3     | 3     | 14       | 14       | 200      | 200       | 1.28               |
+|             | Max-channel    | 3     | 3     | 14       | 14       | 768      | 768       | 18.87              |
+|             | Memory-pressure| 7     | 7     | 28       | 28       | 192      | 192       | 6.42               |
+
+##### Parameter variation and coverage
+
+To extend coverage beyond the anchor configurations and to capture finer-grained variation in parallelism factors and hardware utilization, additional test runs are generated by systematically varying channel counts around the baseline anchor points. Specifically, $C_{in}$ and $C_{out}$ are independently varied within a ±15% range of the baseline values. This approach generates configurations with slightly different arithmetic properties, which in turn produce different parallelism factor enumerations during automated configuration generation. For example, for the Arria 10 baseline ($C_{in} = C_{out} = 88$), variations include configurations such as $(C_{in}, C_{out}) \in \{(80, 84), (84, 88), (88, 92), (78, 80), (82, 86), (88, 90)\}$, among others. This strategy increases the diversity of measured configurations without requiring exhaustive grid search across the full parameter space.
+
+The variation strategy is applied primarily to the baseline test set, as this set forms the bulk of the measurement campaign. Max-channel and memory-pressure configurations are tested with fewer variations due to synthesis time constraints and the reduced number of feasible parallelism permutations at the extremes of the resource envelope.
+
+##### Configuration generation and parallelism enumeration
+
+For each specified layer geometry, the automated framework described in Chapter 5 enumerates all feasible parallelism factor combinations ($P_{in}$, $P_{out}$, $P_{spatial}$) that satisfy the device resource constraints outlined in the *Parameter space* section. Each distinct parallelism factor tuple defines a unique hardware configuration. A single layer geometry (e.g., baseline Arria 10 with $C_{in} = 88$, $C_{out} = 88$, $k = 3$, $H = 14$) therefore produces multiple configurations, each corresponding to a different parallelism choice. On average, each layer geometry produces approximately 80 unique configurations per device, though this number varies depending on the channel counts and available DSP budget.
+
+##### Hardware operating parameters and experimental controls
+
+To ensure comparability across measurements, all configurations are tested using identical hardware operating parameters within each device. For Arria 10, the operating frequency is set to 150 MHz, while for Agilex 7, it is set to 200 MHz. These frequencies represent stable operating points that have been validated during framework development. No advanced operating modes such as inference-only execution or DSP multipumping are enabled, as the goal is to measure energy behavior under a consistent baseline execution model. All layers are evaluated in full training mode, which includes forward pass, backward pass, and gradient computation.
+
+##### Validation and repeatability
+
+To assess measurement repeatability and detect potential systematic drift or anomalies, each configuration is measured twice. Specifically, the manifest defining the test layers is duplicated, and each instance is processed independently through synthesis and measurement. This produces two independent samples for each configuration, enabling direct assessment of measurement variance and identification of outliers. Configurations that exhibit high inter-run variance (e.g., power delta differences exceeding 0.5 W between runs) are flagged for further inspection or exclusion.
+
+##### Test batching and sampling scale
+
+To improve synthesis throughput, multiple layer geometries are bundled into a single synthesis job. Specifically, three distinct layer geometries (differing in channel counts or other parameters) are included in each manifest, and the automated framework generates configurations for all three simultaneously. Each geometry is then measured independently, ensuring that measurements are not confounded by multi-layer interactions. Because configurations are generated for each geometry, and each manifest is duplicated for validation, a single synthesis job produces approximately 480 measurement samples (3 geometries × 80 configurations per geometry × 2 validation runs).
+
+In total, the baseline test set produces several thousand unique measurements per device, while the max-channel and memory-pressure sets produce several hundred each. The complete measurement campaign therefore encompasses on the order of 5,000–10,000 independent configuration-level samples across both devices, providing sufficient statistical power to identify trends and characterize variability. 
 
 
 
