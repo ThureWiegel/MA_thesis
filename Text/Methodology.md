@@ -195,11 +195,8 @@ table: Arria / Agilex : std:dev | peak to peak
 
 - *Synchronization and phase separation.* The telemetry stream is continuous while the experiment is phase‑based (warm‑up, baseline, active). Errors in phase alignment can bias averages. To mitigate this, phase transitions are controlled via explicit start/stop signals, and baseline/active windows are computed from stabilized regions, by avoiding data too close to the idle/active transition phase and omitting last 5 active seconds to avoid layer winddown artifacts.
 
-- *Resource‑bounded representativeness.* Device size greatly limits the feasible parameter space. @dsp availability restricts parallelism choices, and on‑chip memory limits large convolutional geometries. Table (fitting) illustrates the share of layers prepresentable on the tested device classes using various overhead factors. Architectures that rely heavily on large layers (e.g., EfficientNet) are therefore under‑represented (table fitment rates; plot excluded layers) and conclusions potentially less applicable to them.
+- *Resource‑bounded representativeness.* Device size greatly limits the feasible parameter space. @dsp availability restricts parallelism choices, and on‑chip memory limits large convolutional geometries. Table (fitting) illustrates the share of layers prepresentable on the tested device classes using various overhead factors. Architectures that rely heavily on large layers (e.g., EfficientNet) are therefore under‑represented and conclusions potentially less applicable to them.
 
-Table (fitting)     0.5         0.8
-        Arria  |    123%        231%
-        Agilex |    12%         45%
 
 - *Normalization assumptions.* Layer importance and sampling are based on theoretical hardware utilization (static MAC/DSP estimates), not on measured dynamic utilization as this directly depends on implementation specifics. This introduces approximation error but provides a consistent, model‑agnostic basis for prioritizing configurations across frameworks and model architectures.
 
