@@ -135,10 +135,32 @@ Table anchor configurations per device:
 - max channels,
 - memory pressure
 
+k_h	k_w	img_h	img_w	ch_in	ch_out		cost (bit)	cost (MB)	cost (MB, inf only)
+			
+baseline	3	3	14	14	88	88		2230272	0.84	0.25
+								0	0.00	0.00
+								0	0.00	0.00
+max channels	3	3	14	14	336	336		32514048	12.19	3.61
+								0	0.00	0.00
+mem pressure	7	7	56	56	96	96		14450688	5.42	1.61
+								0	0.00	0.00
+								0	0.00	0.00
+															
+baseline	3	3	14	14	200	200		11520000	4.32	1.28
+								0	0.00	0.00
+								0	0.00	0.00
+max channels	3	3	14	14	768	768		169869312	63.70	18.87
+								0	0.00	0.00
+mem pressure	7	7	28	28	192	192		57802752	21.68	6.42
+								0	0.00	0.00
+								0	0.00	0.00
+Arria	raw = 5.9 MB
+Agilex	raw = 31 MB									
+					
 
+To capture more varied hardware utilization and layer configuration combinations, multiple test runs were conducted based on the main baseline test set. For this, the channel counts were varied withing a +- 15% range with the goal of capturing more arithmetric diversoity in paralleleism factors. An example, channel variations for arriu: 80->84, 84->84, 88->92, 78->80, 82->84, 88->90 etc. 
 
-
-
+All tests perfomred using same hardware params, as described in prev section, 150mhz Arria, 200Mhz Agilex. No op mode changes like inference only, multipumping. 
 
 
 
