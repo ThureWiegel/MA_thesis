@@ -90,9 +90,17 @@ In addition to compute cost, memory capacity represents a critical constraint fo
 
 $"Mem"_"l" approx "MacOp"_"l" times 4$
 
-where the factor of 4 corresponds to the number of bytes per fp32 value. While this approximation neglects activation reuse and tiling strategies, it provides a consistent and architecture-agnostic estimate suitable for feasibility screening.
+where the factor 4 corresponds to the number of bytes per fp32 value. While this approximation neglects memory overhead in the design as well as dynamic memory utilization fluctuations from different layer operating modes, it nevertheless provides a consistent and architecture-agnostic estimate suitable for feasibility screening.
 
-Layers whose estimated memory requirements exceed the available device memory are excluded from further consideration. To account for framework overheads, intermediate buffers, and potential replication, an additional overhead factor is applied. An overhead factor of 0.5 is used for both target devices, representing a balanced compromise between strict feasibility and coverage of realistically deployable layers.
+Layers whose estimated memory requirements exceed the available device memory are excluded from further consideration. To account for framework overheads, intermediate buffers, and potential replication, as well as to reduce compile time during configuration generation, an additional overhead factor is applied. (Table overhead) shows the proportion of layers that fit into each device's SRAM under two overhead factors: 0.8, representing the default factor used throughout the NADA framework, and 0.5, representing a more conservative factor that trades reduced resource utilization for increased test throughput.
+
+The comparison reveals at most a $5.5%$ difference in layer coverage between the two factors, suggesting that the overhead constraint is not the primary limiting factor for most architectures. However, a small subset of model families, primarily EfficientNet and ConvNeXt, cannot be adequately covered using the available devices, with at most 61.5% (EfficeintNet) and 72.0% (ConNeXt) of their layers satisfying the memory constraints on Agilex boards even under the more lenient 0.8 overhead factor.
+
+(table overhead)
+| Device | 0.5 overhead | 0.8 overhead |
+| :--- | :---: | :---: |
+| Arria 10 GX | 57.3% | 62.8% |
+| Agilex 7 | 76.5% | 81.6% |
 
 
 === Distributional Analysis of Feasible Layers
@@ -107,23 +115,28 @@ The remaining feasible layer set is analyzed to identify dominant real-world con
 (img 2 spatial distribution plot)
 (img 3 channel count distribution plot)
 
-The kernel size distribution for the extracted unique layers is shown in (img 1 kernel). It shows that they are heavily concentrated around 3×3 convolutions, which account for $ approx 65%$ of all feasible layers. Spatial resolutions as shown in (img 2 spatial) cluster primarily around lower-dimensionality feature maps, with 14×14 being the most prevalent, closely followed by 7×7 and 28×28. The analysis also shows that spatial reductions by factor 0.5 appear commonly in lower spatiality ranges. Channel configurations are predominantly symmetric, with approximately 72.2% of layers exhibiting equal input and output channel counts, while 28.8% correspond to asymmetric expansions or reductions. (img 3 channel) shows the 30 most common channel configuration pairs and their relative occurrence frequencies. This clearly shows the prevalent symmetry and weighting towards $C_"in"/C_"out" geq 350$ for most layer channels.
+The kernel size distribution for the extracted unique layers is shown in (img 1 kernel). It shows that they are heavily concentrated around 3×3 convolutions, which account for $ approx 65%$ of all feasible layers. Spatial resolutions as shown in (img 2 spatial) cluster primarily around lower-dimensionality feature maps, with 14×14 being the most prevalent, closely followed by 7×7 and 28×28. The analysis also shows that spatial reductions by factor 0.5 appear commonly in lower spatiality ranges. Channel configurations are predominantly symmetric, with approximately 72.2% of layers exhibiting equal input and output channel counts, while 28.8% correspond to asymmetric expansions or reductions. (img 3 channel) shows the 30 most common channel configuration pairs and their relative occurrence frequencies. This clearly shows the prevalent symmetry and weighting towards $C_"in"/C_"out" geq 250$ for most layers channels.
 
 
 
 #### Experimental design and sample selection
-Two sets of tests, one per device
+Based on the preceding analysis, the final measurement parameters are selected to balance measurement representativeness with study effort. Since two devices are being measured, independant test samples have been selected to best match their respective devices resource characteristics. 
+From the statistical analysis of popular layers in the previous section. three main considerations regarding sampole selection have been developed:
+- Spatial and kernel symmetry: Most widely used kernel geometries are symmetric in height and width, same as spatial dimensions. This reduces the number of potential conv geometries available for testing, makes generalization easier.
+- based on stat analysis, small kernel sizes (3x3) most common. Small Spatial dimensions most common. Both reduce layers memory pressure and are favoured to oiptimize layer compilation complexity and measurmenet times.
+- Larger channel counts common, mostly centered around 200--300 channels. Channel size maximation withing hardweare resource bounds shoudl be favoured since more / more varied parallelization factors acheiveable.
 
-Table: baseline layer config, high channel count, larger kernel
+Based on these assumptions, three sets of tests were developed per device. These consist of one main baseline test set that has middle num of channels as extracted from common  (fitting) layers. This balances memory pressure and layer coverage. For this configuration, the most measurments were taken. Baseline tests allow for faster exploration of large param space and also validation of results across devices. Second, a smaller max-channel test set was used to measure a layers behaviour with high parallelism factors and therefore dsp/hardware utilization close to max device resources. Third, smaller test set to gauge behaviour at near max memory pressure using larger kernel sizes with larger spatial dimensoins but medium channel counts.
 
-Types of test rather than specific layers to represent and explore differen layer characteristics and get more generalized results applicable to most common layer params
-- To saturate devices, channel counts offset per device to get varied data. 
+To find discrete hyperparameter values to test, available (memory fitting) layer configurations per device ordered and most common (as measured by layer occurance count established earlier) analyized. From these, following anchor configurations developed:
 
-- Focus on smaller spatial dimensions because large spatial not common, increase frame troughput
-- Focus on smaller kernel sizes -> K=3/5 most common, see above, also keeps memory pressure lower to allow for larger channel counts, reduces layer generation and synthesis time dramatically (larger channels somewheat common)
-- symmetric channel and kernel sizes
+Table anchor configurations per device:
+- baseline,
+- max channels,
+- memory pressure
 
-Baseline tests to quickly measure and verify across devices, same layer configuration across all devices, multiple runs per device
+
+
 
 
 
