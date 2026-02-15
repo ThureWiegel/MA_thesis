@@ -252,21 +252,14 @@ for some threshold $\tau_"min" > 2$. This avoids channel counts that are prime o
 
 
 
-##### Hardware operating parameters and experimental controls
+##### Hardware operating parameters and experimental controls and validation
 
-To ensure comparability across measurements, all configurations that are part of the main study (baseline, max-channel, and memory-pressure sets) are tested using identical hardware operating parameters within each device. For Arria 10, the operating frequency is set to 150 MHz, while for Agilex 7, it is set to 200 MHz. These frequencies represent stable operating points that have been validated during framework development. Under these baseline conditions, no advanced operating modes such as inference-only execution, DSP multipumping, or skipcenter behavior are enabled, as the goal is to measure energy behavior under a consistent full-training execution model. All layers in the main study are therefore evaluated in full training mode, which includes forward pass, backward pass, and gradient computation.
+To ensure comparability across measurements, all configurations that are part of the main study (baseline, max-channel and memory-pressure sets) are tested using identical hardware operating parameters for each device. For Arria 10, the operating frequency is set to 150 MHz, while for Agilex 7, it is set to 200 MHz. These frequencies represent stable operating points that have been validated during framework development. They balance increased power usage during testing with enough overhead for special operating modes such as @dsp\--multipumping.
 
-In separate auxiliary experiments, a subset of the baseline configurations on each device is re-run with alternative operating modes enabled. Specifically, these auxiliary runs are performed in inference-only mode, with DSP multipumping, and with skipcenter behavior where supported by the framework. The same clock frequencies are used as in the main study, but the execution style is modified to study its impact on power draw and energy efficiency at fixed layer geometry and parallelism. Because these modes change the effective workload and execution semantics, the resulting measurements are reported separately and do not enter the main dataset used for parallelization optimization.
+In separate auxiliary experiments, a subset of the baseline configurations on each device is re-run with alternative operating modes enabled. Specifically, these auxiliary runs are performed in inference-only mode, with DSP multipumping, and with skipcenter behavior where supported by the framework. The same clock frequencies are used as in the main study, but the execution style is modified to study its impact on power draw and energy efficiency at fixed layer geometry and parallelism. Because these modes change the effective workload and execution semantics, the resulting measurements are reported separately and do not enter the main dataset used for parallelization exploration.
 
-##### Validation and repeatability
+To assess measurement repeatability and stability and detect potential systematic drift, a subset of baseline configurations is measured twice on each device. This is achieved by executing the same measuring pipeline twice, using the identical manifest to avoid any changes in operating modes. These measurements are exclusively used to determine the quality of the main measurements and are not used for final analysis.
 
-To assess measurement repeatability and detect potential systematic drift or anomalies, each configuration is measured twice. Specifically, the manifest defining the test layers is duplicated, and each instance is processed independently through synthesis and measurement. This produces two independent samples for each configuration, enabling direct assessment of measurement variance and identification of outliers. Configurations that exhibit high inter-run variance (e.g., power delta differences exceeding 0.5 W between runs) are flagged for further inspection or exclusion.
-
-##### Test batching and sampling scale
-
-To improve synthesis throughput, multiple layer geometries are bundled into a single synthesis job. Specifically, three distinct layer geometries (differing in channel counts or other parameters) are included in each manifest, and the automated framework generates configurations for all three simultaneously. Each geometry is then measured independently, ensuring that measurements are not confounded by multi-layer interactions. Because configurations are generated for each geometry, and each manifest is duplicated for validation, a single synthesis job produces approximately 480 measurement samples (3 geometries × 80 configurations per geometry × 2 validation runs).
-
-In total, the main baseline test set comprises 320 unique configuration-level test runs per device. The max-channel and memory-pressure sets contribute additional measurements at the extremes of the resource envelope, while the auxiliary operating-mode experiments (inference-only, multipumping, skipcenter) add a smaller number of comparative runs on the baseline geometry. Overall, the complete measurement campaign yields several hundred configuration-level samples per device, which is sufficient to identify trends and characterize variability in the targeted parameter regimes.
 
 
 
@@ -295,10 +288,11 @@ Each configured layer tested for 80 permutations -> since batching, two synthesi
                                 subsequent = 30s
     gets/keeps fpgas in acceptable range compensated for by longer test duration
     - Baseline testing              60s
-    - Image computation testing     200s
+    - Image computation testing     240s
 
 
-
+All tests follow a unified measurmeent procedure. Each measurement run executed as a single @ci\-job cointains a layer definition for each avalable device. These are offsets based on the tests anchor layer as described above. All layers are synthesized and tested together via batched child-jobs to ensure similar testing conditions for all configurations. As mentioned, 80 configurations were tested per layer/device for each measurement run.
+Three measurements runs were performed based on the baseline anchor layer, equalling 720 configuration measurements for the baseline layer of each device. Hardware-pressure, memory-pressure and operting mode measurements, as well as baseline validation runs follow the same procedure as the baseline tests, with a single measurement run performed for each per device, equalling 240 configuration measurements each. 
 
 
 
