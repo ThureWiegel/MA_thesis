@@ -315,12 +315,13 @@ For the baseline phase, a 60-sample moving-average window is used. At a sampling
 
 Smoothing is applied independently to the baseline and active phases as discrete blocks. This approach avoids blurring at the phase transition and accommodates the differing window sizes.
 
-Based on the smoothed power measurements, average power usage values are calculated for the idle and active phases. Idle/baseline power is calculated by averaging over $P = [T_0 ... T_60]$. The average power usage for the active phase is calculated as $P = [T_("max"-65) ... T_("max"-5)]$. Offsetting the testing window back by 5 seconds avoids measurement anomalies that occur when the layer finishes calculations.
-
+Based on the smoothed power measurements, average power usage values are calculated for the idle and active phases. Baseline (idle) power usage is calculated by averaging the samples in the interval $[T_0, T_60]$. The average power usage for the active phase is calculated from $[T_("max"-65), T_("max"-5)]$. Offsetting the testing window back by 5 seconds avoids measurement anomalies that occur when the layer finishes calculations.
+The average idle power is defined as
 $
 P_"idle" = 1/N_"idle" sum_(T_"60") ^ T_"0" P_t
 $
-where: $N_"idle"$ denotes the number of samples collected for the baseline phase and
+where: $N_"idle"$ denotes the number of samples collected for the baseline phase.
+Analogously, the average active power is given by
 $
 P_"active" = 1/N_"active" sum_(T_"max-65") ^ T_"max-5" P_t
 $
