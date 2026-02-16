@@ -249,9 +249,6 @@ $
 for some threshold $\tau_"min" > 2$. This avoids channel counts that are prime or nearly prime and improves the likelihood of obtaining rich factorization patterns for $C_"in"$ and $C_"out"$, thereby enabling a broader and more informative exploration of feasible parallelism configurations.
 
 
-
-
-
 ##### Hardware operating parameters and experimental controls and validation
 
 To ensure comparability across measurements, all configurations that are part of the main study (baseline, max-channel and memory-pressure sets) are tested using identical hardware operating parameters for each device. For Arria 10, the operating frequency is set to 150 MHz, while for Agilex 7, it is set to 250 MHz. These frequencies represent stable operating points that have been validated during framework development. They balance increased power usage during testing with enough overhead for special operating modes such as @dsp\--multipumping.
@@ -295,57 +292,44 @@ Power measurement is triggered after baseline measurements complete by sending t
 
 
 
-#### Data processing, metrics, cleaning etc. (collection script)
-- data returned by layer test job contains power values (W) and timestamps (UNIX)
-- sampling rate at 60.1 Hz, consistent across devices (table)
-- Raw data very noisy: show plot/stdev
+#### Data processing and metric derivation
 
-- after tests complete, measurement data for all relevant jobs donwloaded as artifact via API
-    - layer configurations/generics donloaded
-- only successful jobs downloaded, failed/stopped artifacts skipped
+Raw measurement data are returned from each test job in @json format via the @mqtt telemetry interface. Power samples are recorded at an average sampling frequency of 60.1 Hz, consistent across all devices and measurement runs (table: sampling rates). Each data point contains the following fields:
 
-- sample timestamps normalized to start at t=0
+1. The device identifier (mnemonic),
+2. The device voltage $ V $ in volts,
+3. The device current $ I $ in amperes,
+4. The instantaneous power $ P = V dot I $ in watts,
+5. The cumulative energy $ E $ in joules (running total),
+6. A timestamp $ T $ in UNIX format (seconds since January 1, 1970 UTC).
 
-- measurement data smoothed using sliding window
-    - for before data: 60 (1s) sample smoothing window -> less baseline data available, relatively stable
-    - for after data: 120 (2s) sample smoothing window -> more data available, drifts
-    - constrained adaptive window, smaller if should data be missing
-- smoothing as independant blocks for before/after data to avoid overalpping on discrete phases (avoids blurring of data at intersection)
+Of these, the device identifier, instantaneous power $ P $, and cumulative energy $ E $ are most relevant for subsequent analysis.
 
--from smoothed data:    idle power = average of first 60s
-                        test power = average of last 60s (ommiting last 5 s of data due to layer behaviour anomalies when completing calculations)
+Once measurements are completed, raw telemetry data and layer configuration metadata (generics) are downloaded via the GitLab @api. This process automatically skips jobs that failed during synthesis or measurement, ensuring that only successfully completed runs are included in further analysis.
 
-- final data returned as smoothed time series data
-- measurment summary returned contains only metrics such as idle power/poeer increase -> joined with layer configuration information for easier analysis
+*Timestamp normalization.* To enable temporal comparison across measurements, all timestamps $ T $ are offset such that each measurement begins at $ T = 0 $. Given that phase durations (baseline, active measurement) remain constant across tests, this normalization simplifies the identification and extraction of measurement windows for baseline and active phases.
 
+*Noise characteristics and smoothing.* Raw power values exhibit significant noise and device-specific jitter, with peak-to-peak deviations reaching up to 1.2 W in some cases, even during the relatively stable final measurement period. To remove outliers and excessive jitter while preserving fundamental trends, adaptive moving-average smoothing is applied to the raw power trace $ P(t) $.
 
+For the baseline phase, a 60-sample moving-average window is used. At a sampling rate of 60.1 Hz, this corresponds to approximately 1 second of data and provides sufficient smoothing given the low computational load and minimal drift during idle operation. For the active measurement phase, a 120 sample window (≈ 2 seconds) is applied to account for slightly elevated jitter observed during computation and to bias the smoothed trace toward longer-term thermal trends. In cases where insufficient data are available, i.e. due to delayed @cci interaction or premature test termination, the moving-average window is reduced dynamically to fit the available samples while maintaining smoothing quality.
 
+Smoothing is applied independently to the baseline and active phases as discrete blocks. This approach avoids blurring at the phase transition and accommodates the differing window sizes.
 
+Based on the smoothed power measurements, average power usage values are calculated for the idle and active phases. Idle/baseline power is calculated by averaging over $P = [T_0 ... T_60]$. The average power usage for the active phase is calculated as $P = [T_("max"-65) ... T_("max"-5)]$. Offsetting the testing window back by 5 seconds avoids measurement anomalies that occur when the layer finishes calculations.
 
-Measurements return raw @mqtt\- returned data containing individual power-measurement samples in @json format. They are recorded at an average sampling frequency of 60.1 Hz across all measurement runs. Each data point contains:
-
-1. The mnemonic (identifier) of the measured @fpga device
-2. The devices voltage $V$ in Volt
-3. The devices current $I$ in Ampere
-4. The devices power $P$ in Watts as a funtion of $V dot I$
-5. The energy $E$ of the device in joules as a running total
-6. A timestamp $T$ in UNIX format (time in seconds since January 1st, 1970 UTC)
-
-Of these, the devices identifier, current wattage and total used energy is most relevant for further processing.
-Once menasurements are completed, the raw measurement data along the tested layers generics are downloaded via the Gitlab @API. This process skips unsuccessful synthesis jobs and measurements runs, ensuring only finished processes are included in further analysis. 
-
-To make individual measurements comparable in a temporal domain, the timestamps $T$ of all measurements are offset to begin at $T = 0$. Given that the durations for each measurement stages stay the same across measurments, this allows for easy comparison and extraction of measurement slots.
-
-Raw power values as reported by the @mqtt listener are very noisy, with strong peak-to-peak deviations. The amplitude of measuremnet errors also differs greatly by device, with some experiencing up to 1.2 W of peak-to-peak variation, even during the mostly stable measuring period at the end of the measurement.
-To remove outliers and exessive jitter from the measurmeents while preserving fundamental measurement values and trends, adaptive moving average smoothing is applied to the raw power data $P$. For the data collected during the baseline phase, a 1 second moving average smoothing window is used. At 60.1 Hz sampling rate, this captures $approx 60$ samples which is enough to achieve the required data quality due to the lower load and little/none drift in the baseline-sections power data. During exploration it was foind that computation slightly increases the jitter in the power usage data. To account for this, a 2 second ($approx 120 "samples"$) sliding window is used for the main measurement period. This allows for greater data quality while biasing the smoothed data towards the overall drift trend of the emasurmenets.
-In cases where not enough measurmenet data is avaible, i.e. because of delayed @cci interaction, the moving average window is resized dynamically to better fit the available samples and retain data and smoothing quality.
-The smoothing is applied in discrete blocks to the baseline and computation measurements. This allows for the aforementioned difference in smoothing window size and avoids blurrying of the data at the intersection when computation is triggered.
-
-
-
-
-
-
+$
+P_"idle" = 1/N_"idle" sum_(T_"60") ^ T_"0" P_t
+$
+where: $N_"idle"$ denotes the number of samples collected for the baseline phase and
+$
+P_"active" = 1/N_"active" sum_(T_"max-65") ^ T_"max-5" P_t
+$
+where $N_"active"$ denotes the number of samples collected for the active phase
+\
+\
+The collection process returns two sets of data for analysis:
+- *smoothed time series data* for each test as a @json
+- *measurement summaries* for all tests as a .csv that contains the main measurement parameter values for each test: averaged power values for the baseline and active phases and the total energy usage in joules for the active phase. In addition, to help layer analysis, the summary file also contains the identifier of the measured device, as well as the detailed layer configuration permutations including convolutional geometries, the tested parallelism factors and operating mode flags.
 
 
 
