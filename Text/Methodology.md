@@ -254,7 +254,7 @@ for some threshold $\tau_"min" > 2$. This avoids channel counts that are prime o
 
 ##### Hardware operating parameters and experimental controls and validation
 
-To ensure comparability across measurements, all configurations that are part of the main study (baseline, max-channel and memory-pressure sets) are tested using identical hardware operating parameters for each device. For Arria 10, the operating frequency is set to 150 MHz, while for Agilex 7, it is set to 200 MHz. These frequencies represent stable operating points that have been validated during framework development. They balance increased power usage during testing with enough overhead for special operating modes such as @dsp\--multipumping.
+To ensure comparability across measurements, all configurations that are part of the main study (baseline, max-channel and memory-pressure sets) are tested using identical hardware operating parameters for each device. For Arria 10, the operating frequency is set to 150 MHz, while for Agilex 7, it is set to 250 MHz. These frequencies represent stable operating points that have been validated during framework development. They balance increased power usage during testing with enough overhead for special operating modes such as @dsp\--multipumping.
 
 In separate auxiliary experiments, a subset of the baseline configurations on each device is re-run with alternative operating modes enabled. Specifically, these auxiliary runs are performed in inference-only mode, with DSP multipumping, and with skipcenter behavior where supported by the framework. The same clock frequencies are used as in the main study, but the execution style is modified to study its impact on power draw and energy efficiency at fixed layer geometry and parallelism. Because these modes change the effective workload and execution semantics, the resulting measurements are reported separately and do not enter the main dataset used for parallelization exploration.
 
@@ -309,7 +309,7 @@ Power measurement is triggered after baseline measurements complete by sending t
 - measurement data smoothed using sliding window
     - for before data: 60 (1s) sample smoothing window -> less baseline data available, relatively stable
     - for after data: 120 (2s) sample smoothing window -> more data available, drifts
-    - constrained adaptive window, smaller should data be missing
+    - constrained adaptive window, smaller if should data be missing
 - smoothing as independant blocks for before/after data to avoid overalpping on discrete phases (avoids blurring of data at intersection)
 
 -from smoothed data:    idle power = average of first 60s
@@ -321,6 +321,25 @@ Power measurement is triggered after baseline measurements complete by sending t
 
 
 
+
+Measurements return raw @mqtt\- returned data containing individual power-measurement samples in @json format. They are recorded at an average sampling frequency of 60.1 Hz across all measurement runs. Each data point contains:
+
+1. The mnemonic (identifier) of the measured @fpga device
+2. The devices voltage $V$ in Volt
+3. The devices current $I$ in Ampere
+4. The devices power $P$ in Watts as a funtion of $V dot I$
+5. The energy $E$ of the device in joules as a running total
+6. A timestamp $T$ in UNIX format (time in seconds since January 1st, 1970 UTC)
+
+Of these, the devices identifier, current wattage and total used energy is most relevant for further processing.
+Once menasurements are completed, the raw measurement data along the tested layers generics are downloaded via the Gitlab @API. This process skips unsuccessful synthesis jobs and measurements runs, ensuring only finished processes are included in further analysis. 
+
+To make individual measurements comparable in a temporal domain, the timestamps $T$ of all measurements are offset to begin at $T = 0$. Given that the durations for each measurement stages stay the same across measurments, this allows for easy comparison and extraction of measurement slots.
+
+Raw power values as reported by the @mqtt listener are very noisy, with strong peak-to-peak deviations. The amplitude of measuremnet errors also differs greatly by device, with some experiencing up to 1.2 W of peak-to-peak variation, even during the mostly stable measuring period at the end of the measurement.
+To remove outliers and exessive jitter from the measurmeents while preserving fundamental measurement values and trends, adaptive moving average smoothing is applied to the raw power data $P$. For the data collected during the baseline phase, a 1 second moving average smoothing window is used. At 60.1 Hz sampling rate, this captures $approx 60$ samples which is enough to achieve the required data quality due to the lower load and little/none drift in the baseline-sections power data. During exploration it was foind that computation slightly increases the jitter in the power usage data. To account for this, a 2 second ($approx 120 "samples"$) sliding window is used for the main measurement period. This allows for greater data quality while biasing the smoothed data towards the overall drift trend of the emasurmenets.
+In cases where not enough measurmenet data is avaible, i.e. because of delayed @cci interaction, the moving average window is resized dynamically to better fit the available samples and retain data and smoothing quality.
+The smoothing is applied in discrete blocks to the baseline and computation measurements. This allows for the aforementioned difference in smoothing window size and avoids blurrying of the data at the intersection when computation is triggered.
 
 
 
