@@ -222,7 +222,7 @@ Table X summarizes the geometric anchor configurations for each device and test 
 |             | Hardware-pressure    | 3     | 3     | 14       | 14       | 768      | 768       | 18.87              |
 |             | Memory-pressure| 7     | 7     | 28       | 28       | 192      | 192       | 6.42               |
 
-In addition to these main test sets, auxiliary experiments are conducted on both devices using the respective baseline parameters to investigate specific operating modes. These tests evaluate the multipumping and skip-center operating modes described in (Chapter X). Using baseline parameters allows for direct comparison between each special operating mode with the existing measurements and allows for faster measurement turnaround.
+In addition to these main test sets, auxiliary experiments are conducted on both devices using the respective baseline parameters to investigate special operating modes. These tests evaluate the multipumping and skip-center operating modes described in (Chapter X). Using baseline parameters allows for direct comparison between each special operating mode with the existing measurements and allows for faster measurement turnaround.
 
 
 ##### Parameter variation and coverage
@@ -278,30 +278,12 @@ To assess measurement repeatability and stability and detect potential systemati
 
 
 #### Measurement procedure
-- layers described above configured in manifest, including offset. Three offset layers tested at once. 
-- Manifest layers duplicated once for validation testing, each offset layer tested twice
+All tests follow a unified measurmeent procedure. Each measurement run executed as a single Gitlab @ci\-job cointains a layer definition for each avalable device. These are offsets based on the tests anchor layer as described above. All layers are synthesized and tested together via batched Gitlab @ci child-jobs to ensure similar testing conditions for all configurations. As mentioned, 80 configurations were tested per layer/device for each measurement run.
 
-Each configured layer tested for 80 permutations -> since batching, two synthesis jobs per job -> Total 480 samples per test, with 240 unique samples across 3 layer permutations
+Three measurements runs are performed based on the baseline anchor layer, equalling 720 configuration measurements for the baseline layer of each device. Hardware-pressure, memory-pressure and operting mode measurements, as well as baseline validation runs follow the same procedure as the baseline tests, with just a single measurement run performed for each per device, equalling 240 configuration measurements each. 
 
-- Layer testing flow used for measurements
-    - warmup after flashing:    first time = 90s
-                                subsequent = 30s
-    gets/keeps fpgas in acceptable range compensated for by longer test duration
-    - Baseline testing              60s
-    - Image computation testing     240s
-
-
-All tests follow a unified measurmeent procedure. Each measurement run executed as a single @ci\-job cointains a layer definition for each avalable device. These are offsets based on the tests anchor layer as described above. All layers are synthesized and tested together via batched child-jobs to ensure similar testing conditions for all configurations. As mentioned, 80 configurations were tested per layer/device for each measurement run.
-Three measurements runs were performed based on the baseline anchor layer, equalling 720 configuration measurements for the baseline layer of each device. Hardware-pressure, memory-pressure and operting mode measurements, as well as baseline validation runs follow the same procedure as the baseline tests, with a single measurement run performed for each per device, equalling 240 configuration measurements each. 
-
-
-
-
-
-
-
-
-
+The testing control flow is consistent across all measurements. For each synthesizes layer permutation, the assigned device is flashed by the control script. Once flashing succeeds, a pause is introduced to allow the device to warm up from cold and for idle temperatures to stabilize. To account for residual heat in the devices heat-sinks for subsequent measurements, the warmup time is reduced from 90 seconds for the first test to 30 seconds for all later tests. After the allotted warmup time completes, baseline measurements are taken for 60 seconds.
+Power measurement is triggered after baseline measurements complete by sending the tests random seed and strategy values via the @cci and a listening agent starts recording the test-finished flag of the device. For this study, all tests were configured to calculate exactly 240 seconds worth of frames.
 
 
 
