@@ -2,11 +2,11 @@
 
 #### Overview and study design
 
-This chapter describes the experimental methodology used to characterize the energy behavior of @fpga\-based convolution layers. The goal is to obtain repeatable and comparable measurements across a broad range of convolution layer configurations while balancing experiment time and hardware constraints. The methodology therefore combines systematic layer extraction from real-world models, constrained sampling of layer parameters, and automated deployment and measurement on two @fpga platforms.
+This chapter describes the experimental methodology used to characterize the energy behavior of @fpga\-based convolution layers. The goal is to obtain repeatable and comparable measurements across a broad range of convolution layer variations while balancing experiment time and hardware constraints. The methodology therefore combines systematic layer extraction from real-world models, constrained sampling of layer parameters, and automated deployment and measurement on two @fpga platforms.
 
 The study follows an end-to-end flow: model *selection → layer extraction → parameter sampling → hardware tests → data processing*. Convolution layer configurations are first extracted from widely used model libraries to ensure realism. Representative parameter ranges are then derived from these layers, and additional configurations are generated within device constraints to improve coverage. Each selected configuration is synthesized and evaluated on hardware under controlled conditions using the automated framework described in the previous chapter. Finally, raw telemetry is collected, cleaned, and summarized into consistent metrics for analysis.
 
-To ensure comparability and statistical validity, measurements are organized across multiple abstraction levels. A *layer* refers to the abstract convolution description, including kernel size, channel counts, and spatial dimensions. A *configuration* denotes the concrete hardware instance generated for a specific device, incorporating parallelism factors and implementation constraints. Each configuration is evaluated through multiple *test runs*, where a single run corresponds to one execution using test input data and produces a *sample* in the form of time-series telemetry data.
+To ensure comparability and statistical validity, this chapter organizes measuremnts across multiple abstraction levels. A *layer configuration* refers to the basic convolution gemoetry, including kernel size, channel counts, and spatial dimensions. A *layer permutation* denotes the concrete hardware instance generated for a specific device, incorporating parallelism factors, implementation constraints and operating flags. Each configuration is evaluated through multiple *measurement runs*, where a single run corresponds to a one time execution of the measurement pipeline. This includes multiple *measurements* across multiple permutations on multiple @fpga *devices*. In this study, a *sample* represents the raw power usage telemetry data that is returned as a time series by the @fpga.
 
 To support reproducibility, the study uses fixed tooling versions, standardized input dimensions, and consistent test phases (warm-up, baseline, and active measurement). Randomization of test order and repeated/validation runs are employed to reduce systematic bias and drift in device operating conditions. The subsequent sections detail the data sources, parameter space definitions, sampling rationale, measurement procedure, and measurement result processing steps.
 
@@ -38,7 +38,7 @@ This section defines the parameter space explored in the convolution layer measu
 All tunable parameters are specified in the @json manifest provided before each measurment run. They define the convolution layer instance and the operating conditions, as well as set bounds within which the framework generates feasible configuration permutations. Tunable parameters are split into convolution hyperparameters, which define the layer geometry, and hardware parameters, which influence how the computation are mapped to the @fpga:pl.
 
 ###### Convolution params
-The convolution parameters describe the tensor and kernel geometry used for a measurement. Kernel height/width ($k_h$, $k_w$) define the size of the sliding window. The input spatial dimensions ($H_{in}$, $W_{in}$) define the size of the input feature map. The input and output channel counts ($C_{in}$, $C_{out}$) determine the number of feature maps processed by the layer.
+The convolution parameters describe the tensor and kernel geometry used for a measurement. Kernel height/width ($k_h$, $k_w$) define the size of the sliding window. The input spatial dimensions ($H_"in"$, $W_"in"$) define the size of the input feature map. The input and output channel counts ($C_"in"$, $C_"out"$) determine the number of feature maps processed by the layer.
 
 Although $C_{in}$ and $C_{out}$ are tunable, they are practically limited by on-chip memory capacity. As a lower bound on required storage, the kernel weights for the present fp32 convolution implementation alone require
 
@@ -243,7 +243,7 @@ $
 denote the set of positive divisors of $n$, and let $\tau(n) = |D(n)|$ denote the corresponding divisor count. Channel counts are then chosen such that
 
 $
-    	au(C_"in") \ge \tau_"min", \quad \tau(C_"out") \ge \tau_"min",
+    au(C_"in") \ge \tau_"min", \quad \tau(C_"out") \ge \tau_"min",
 $
 
 for some threshold $\tau_"min" > 2$. This avoids channel counts that are prime or nearly prime and improves the likelihood of obtaining rich factorization patterns for $C_"in"$ and $C_"out"$, thereby enabling a broader and more informative exploration of feasible parallelism configurations.
@@ -275,13 +275,13 @@ To assess measurement repeatability and stability and detect potential systemati
 
 
 #### Measurement procedure
-All tests follow a unified measurmeent procedure. Each measurement run executed as a single Gitlab @ci\-job cointains a layer definition for each avalable device. These are offsets based on the tests anchor layer as described above. All layers are synthesized and tested together via batched Gitlab @ci child-jobs to ensure similar testing conditions for all configurations. As mentioned, 80 configurations were tested per layer/device for each measurement run.
+All tests follow a unified measurement procedure. Each measurement run executed as a single @ci\-job contains a layer definition for each available device. These are offsets based on the tests anchor layer as described above. All layers are synthesized and tested together via batched child-jobs to ensure similar testing conditions for all configurations. As stated, 80 configurations were tested per layer configuration and device for each measurement run.
 
-Three measurements runs are performed based on the baseline anchor layer, equalling 720 configuration measurements for the baseline layer of each device. Hardware-pressure, memory-pressure and operting mode measurements, as well as baseline validation runs follow the same procedure as the baseline tests, with just a single measurement run performed for each per device, equalling 240 configuration measurements each. 
+Three measurements runs were performed based on the baseline anchor layer, equalling 720 permutation measurements for the baseline layer of each device. Hardware-pressure, memory-pressure and operating mode measurements, as well as baseline validation runs follow the same procedure as the baseline tests, with a single measurement run performed for each per device, equalling 240 permutation measurements each. 
 
 The testing control flow is consistent across all measurements. For each synthesizes layer permutation, the assigned device is flashed by the control script. Once flashing succeeds, a pause is introduced to allow the device to warm up from cold and for idle temperatures to stabilize. To account for residual heat in the devices heat-sinks for subsequent measurements, the warmup time is reduced from 90 seconds for the first test to 30 seconds for all later tests. After the allotted warmup time completes, baseline measurements are taken for 60 seconds.
-Power measurement is triggered after baseline measurements complete by sending the tests random seed and strategy values via the @cci and a listening agent starts recording the test-finished flag of the device. For this study, all tests were configured to calculate exactly 240 seconds worth of frames.
 
+Power measurement is triggered after baseline measurements complete by sending the tests random seed and strategy values via the @cci and a listening agent starts recording the test-finished flag of the device. For this study, all tests were configured to calculate 240 seconds worth of frames.
 
 
 
@@ -305,18 +305,18 @@ Raw measurement data are returned from each test job in @json format via the @mq
 
 Of these, the device identifier, instantaneous power $ P $, and cumulative energy $ E $ are most relevant for subsequent analysis.
 
-Once measurements are completed, raw telemetry data and layer configuration metadata (generics) are downloaded via the GitLab @api. This process automatically skips jobs that failed during synthesis or measurement, ensuring that only successfully completed runs are included in further analysis.
+Once measurements are completed, raw telemetry data and layer permutation metadata (parallelism factors, convolutional geometries) are downloaded via the GitLab @api. This process automatically skips jobs that failed during synthesis or measurement, ensuring that only successfully completed tests are included in the analysis.
 
 *Timestamp normalization.* To enable temporal comparison across measurements, all timestamps $ T $ are offset such that each measurement begins at $ T = 0 $. Given that phase durations (baseline, active measurement) remain constant across tests, this normalization simplifies the identification and extraction of measurement windows for baseline and active phases.
 
 *Noise characteristics and smoothing.* Raw power values exhibit significant noise and device-specific jitter, with peak-to-peak deviations reaching up to 1.2 W in some cases, even during the relatively stable final measurement period. To remove outliers and excessive jitter while preserving fundamental trends, adaptive moving-average smoothing is applied to the raw power trace $ P(t) $.
 
-For the baseline phase, a 60-sample moving-average window is used. At a sampling rate of 60.1 Hz, this corresponds to approximately 1 second of data and provides sufficient smoothing given the low computational load and minimal drift during idle operation. For the active measurement phase, a 120 sample window (≈ 2 seconds) is applied to account for slightly elevated jitter observed during computation and to bias the smoothed trace toward longer-term thermal trends. In cases where insufficient data are available, i.e. due to delayed @cci interaction or premature test termination, the moving-average window is reduced dynamically to fit the available samples while maintaining smoothing quality.
+For the baseline phase, a 60-sample moving-average window is used. At a sampling rate of 60.1 Hz, this corresponds to $approx 1$ second of data and provides sufficient smoothing given the low computational load and minimal drift during idle operation. For the active measurement phase, a 120 sample window ($approx$ 2 seconds) is applied to account for slightly elevated jitter observed during computation and to bias the smoothed trace toward longer-term thermal trends. In cases where insufficient data are available, i.e. due to delayed @cci interaction or premature test termination, the moving-average window is reduced dynamically to fit the available samples while maintaining smoothing quality.
 
 Smoothing is applied independently to the baseline and active phases as discrete blocks. This approach avoids blurring at the phase transition and accommodates the differing window sizes.
 
-Based on the smoothed power measurements, average power usage values are calculated for the idle and active phases. Baseline (idle) power usage is calculated by averaging the samples in the interval $[T_0, T_60]$. The average power usage for the active phase is calculated from $[T_("max"-65), T_("max"-5)]$. Offsetting the testing window back by 5 seconds avoids measurement anomalies that occur when the layer finishes calculations.
-The average idle power is defined as
+Based on the smoothed power measurements, average power usage values are calculated separately for the idle and active phases. Baseline (idle) power usage is calculated by averaging the samples in the interval $[T_0, T_60]$. The average power usage for the active phase is calculated from the interval $[T_("max"-65), T_("max"-5)]$. Offsetting the active testing window back by 5 seconds avoids measurement anomalies that occur when the layer finishes calculations.
+The average baseline power is defined as
 $
 P_"idle" = 1/N_"idle" sum_(T_"60") ^ T_"0" P_t
 $
