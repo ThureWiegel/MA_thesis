@@ -2,13 +2,13 @@
 
 #### Overview and study design
 
-This chapter describes the experimental methodology used to characterize the energy behavior of @fpga\-based convolution layers. The goal is to obtain repeatable and comparable measurements across a broad range of convolution layer variations while balancing experiment time and hardware constraints. The methodology therefore combines systematic layer extraction from real-world models, constrained sampling of layer parameters, and automated deployment and measurement on two @fpga platforms.
+This chapter describes the experimental methodology used to characterize the energy behavior of @fpga\-based convolution layers. The goal is to obtain repeatable and comparable measurements across a broad range of convolution layer variations while balancing measurement execution time and hardware constraints. The methodology therefore combines systematic layer extraction from real-world models, constrained sampling of layer parameters, and automated deployment and measurement on two @fpga platforms.
 
-The study follows an end-to-end flow: model *selection → layer extraction → parameter sampling → hardware tests → data processing*. Convolution layer configurations are first extracted from widely used model libraries to ensure realism. Representative parameter ranges are then derived from these layers, and additional configurations are generated within device constraints to improve coverage. Each selected configuration is synthesized and evaluated on hardware under controlled conditions using the automated framework described in the previous chapter. Finally, raw telemetry is collected, cleaned, and summarized into consistent metrics for analysis.
+The study follows an end-to-end flow: *model selection $->$ layer extraction $->$ parameter sampling $->$ hardware tests $->$ data processing*. Convolution layer configurations are first extracted from widely used model libraries to ensure measurement realism. Representative parameter ranges are then derived from these layers, and additional permutations are generated within device constraints to improve testing coverage. Each selected configuration is synthesized and evaluated on real @fpga hardware under controlled conditions using the automated framework described in the previous chapter. Finally, raw telemetry is collected, cleaned, and summarized into consistent and comparable metrics for analysis.
 
-To ensure comparability and statistical validity, this chapter organizes measuremnts across multiple abstraction levels. A *layer configuration* refers to the basic convolution gemoetry, including kernel size, channel counts, and spatial dimensions. A *layer permutation* denotes the concrete hardware instance generated for a specific device, incorporating parallelism factors, implementation constraints and operating flags. Each configuration is evaluated through multiple *measurement runs*, where a single run corresponds to a one time execution of the measurement pipeline. This includes multiple *measurements* across multiple permutations on multiple @fpga *devices*. In this study, a *sample* represents the raw power usage telemetry data that is returned as a time series by the @fpga.
+To ensure comparability and statistical validity, this chapter organizes measuremnts across multiple abstraction levels. A *layer configuration* refers to the basic convolutional gemoetry, including kernel size, channel counts, and spatial dimensions. A *layer permutation* describes the concrete hardware instance generated for a specific device, including parallelism factors, implementation constraints and operating flags. Each configuration is evaluated through multiple *measurement runs*, where a single run corresponds to one execution of the measurement pipeline. This includes multiple *measurements* across multiple permutations on multiple @fpga *devices*. In this study, a *sample* represents the raw power usage telemetry data that is returned as a time series by the @fpga measurement client and used in the analysis.
 
-To support reproducibility, the study uses fixed tooling versions, standardized input dimensions, and consistent test phases (warm-up, baseline, and active measurement). Randomization of test order and repeated/validation runs are employed to reduce systematic bias and drift in device operating conditions. The subsequent sections detail the data sources, parameter space definitions, sampling rationale, measurement procedure, and measurement result processing steps.
+To support reproducibility, the study uses fixed tooling versions, standardized input dimensions, and consistent test phases (warm-up, baseline, and active measurement). Randomization of test order and validation runs are employed to assess and account for varying device operating conditions, systematic bias and measurement drift. The subsequent sections detail the data sources, parameter space definitions, sampling rationale, measurement procedure, and result processing steps.
 
 
 
@@ -32,39 +32,24 @@ To support reproducibility, the study uses fixed tooling versions, standardized 
 
 
 #### Parameter space
-This section defines the parameter space explored in the convolution layer measurements. Parameters are divided into two groups, tunable parameters which can be defined by hand and are varied during exploration, and constraint parameters, which are derived from the set test conditions during configuration generation described in Chapter 5.
+This section defines the parameter space explored in the convolution layer measurements. Parameters are divided into two groups, *tunable parameters* which can be defined by hand and are varied across measurment runs, and *constraint parameters*, which are derived from the test conditions set during the permutation generation as described in Chapter 5.
 
 ##### Tunable params
-All tunable parameters are specified in the @json manifest provided before each measurment run. They define the convolution layer instance and the operating conditions, as well as set bounds within which the framework generates feasible configuration permutations. Tunable parameters are split into convolution hyperparameters, which define the layer geometry, and hardware parameters, which influence how the computation are mapped to the @fpga:pl.
+All tunable parameters are specified in the @json manifest provided with each measurment run. They define the basic convolution layer configuration and operating conditions, and set bounds in which the framework generates feasible configuration permutations. Tunable parameters are split into convolutional hyperparameters, which define the layer geometry, and hardware parameters, which influence how the computations are mapped to the @fpga:pl.
 
 ###### Convolution params
-The convolution parameters describe the tensor and kernel geometry used for a measurement. Kernel height/width ($k_h$, $k_w$) define the size of the sliding window. The input spatial dimensions ($H_"in"$, $W_"in"$) define the size of the input feature map. The input and output channel counts ($C_"in"$, $C_"out"$) determine the number of feature maps processed by the layer.
-
-Although $C_{in}$ and $C_{out}$ are tunable, they are practically limited by on-chip memory capacity. As a lower bound on required storage, the kernel weights for the present fp32 convolution implementation alone require
-
-$$
-	mem{Byte}_{conv} = C_{in} \cdot C_{out} \cdot k_h \cdot k_w \cdot 4
-$$bytes of memory for a forward pass.  Additional memory is required for potential replication and framework overhead. The concrete channel ranges used in the experiments are selected to remain within device-specific SRAM budgets.
+The convolution parameters describe the tensor and kernel geometry of a configuration. Kernel height/width (*$k_h$, $k_w$*) define the size of the convolutions sliding window. The input spatial dimensions (*$H|W_"in"$*) and (*$H|W_"out"$*) define the size of the layers input and output feature maps. The input and output channel counts (*$C_"in"$, $C_"out"$*) determine the number of feature maps processed by the layer.
 
 ###### Hardware params
-In addition to the convolution geometry, the framework allows specifying device-level operating parameters. This includes the main operating frequencey $f_{clk}$, which can be used adapt measurements to different target devices and to evaluate sensitivity to operating conditions. The layer can be set to run in inference-only mode, which disables the backward pass and gradient updates. This can reduce memory usage and reflects common deployment usage of accelerators. Finally, 2× DSP multipumping can be enabled, assigning DSP blocks to a dedicated clock domain running at  $2 \times f_{clk}$ to increase effective troughput.
+In addition to the convolution geometry, the framework allows specifying device-level operating parameters. This includes the main operating frequencey *$f_{clk}$*, which can be used to adapt measurements to different target devices and to evaluate sensitivity to varying operating conditions. The layer can be set to run in *inference-only* mode, which disables the backward pass and gradient updates. This can reduce memory usage and reflects the common deployment usage of such accelerators. @dsp *multipumping* can be enabled, assigning DSP blocks to a dedicated clock domain running at  $2 \times f_{clk}$ to increase effective computation troughput. Finally, the *skipcenter* operating mode omits the multiply-accumulate operation for the center pixel of each kernel, reducing @dsp and memory utilization for the convolution.
 
 ##### Constrained params
-Constrained parameters are derived from the tunable parameters during project generation and are limited by device resources. The layers output spatial dimensions are derived from the input size ($H/W$) and the selected kernel ($k$), padding ($P$), and stride ($S$) trough: 
-$$H/W_{out} = (H/W_{in}-k_{H/W}+2P_{H/W}) / S$$
+Constrained parameters are derived from the tunable parameters during project generation and are limited by device resources. The layers output spatial dimensions are derived from the input size (*$H/W$*) and the selected kernel (*$k$*), padding (*$P$*), and stride (*$S$*) trough: 
+$$H/W_"out" = (H/W_"in"-k_"H/W"+2P_"H/W") / S$$
 
-The most relevant constrained parameters for performance are the framework-specific parallelism factors of the convolution implementation, denoted here as $P_{in}$, $P_{out}$, and $P_{spatial}$. Channel parallelism determines how many input and/or output channels are processed concurrently, while spatial parallelism determines how many independent spatial positions are computed in parallel. While these values can be fixed for targeted tests, during large-scale measurements they are generated automatically by enumerating all feasible parallelism choices under the platform’s resource constraints.
+The most relevant constrained parameters for performance are the framework-specific parallelism factors of the convolution implementation, denoted here as *$P_"in"$*, *$P_"out"$*, and *$P_"spatial"$*. The channel parallelism value denotes how many input and output channels are processed concurrently, while spatial parallelism denotes how many spatial positions are computed in parallel. While these values can be fixed for targeted tests, during large-scale measurements they are generated automatically by enumerating all feasible parallelism choices under the platform’s resource constraints. 
 
-In particular, configurations are filtered by a DSP fitment condition. Broadly, a configuration is only considered if
-
-$$
-DSP_{device} > P_{in} \cdot P_{out} \cdot P_{spatial},
-$$
-
-where $DSP_{device}$ is the available DSP budget on the target FPGA (see table XXX ) and the product term approximates the static DSP cost induced by the chosen parallelism factors (excluding fixed overhead and auxiliary logic).
-
-
-Parallelism is treated as an observed property of each generated configuration and later analyzed as a driver of performance and energy efficiency. Only configurations that satisfy device feasibility constraints (DSP availability, on-chip memory capacity, and framework overhead) are emitted for synthesis and measurement.
+Parallelism is treated as a main observed property of each generated configuration and later analyzed as a driver of performance and energy efficiency. Only configurations that satisfy device feasibility constraints (@dsp availability, on-chip memory capacity, and framework overhead) are emitted for synthesis and measurement.
 
 
 
@@ -83,13 +68,13 @@ Parallelism is treated as an observed property of each generated configuration a
 
 
 #### Data sources / model extraction
-To make the measurements more general and applicable to real-world workloads, the tested convolution layer configurations are derived from widely used DNN architectures. Two widely used AI toolkits are used as source for these models to get the best real world coverage: Torchvision/PyTorch and Keras. Specifically, Keras models are taken from the keras.applications package (v3.13, accessed Dec. 2025) and PyTorch models from torchvision.models (v0.24.1, accessed Dec. 2025). Both sources provide standardized reference architectures with pretrained weights and flexible input handling. Sampling models from these libraries covers both earlier and efficiency-oriented architectures (e.g. AlexNet and MobileNet) and more recent high-performance families (e.g. ConvNeXt).
+To ensure measurments stay applicable and relevant to real-world workloads, the tested layer configurations are derived from popular existing DNN architectures. Models were extracted from two widely used AI toolkits: PyTorch and Keras. Specifically, Keras models are taken from the keras.applications package (v3.13, accessed Dec. 2025) and PyTorch models from torchvision.models (v0.24.1, accessed Dec. 2025). Both sources provide standardized reference architectures with pretrained weights and flexible input handling. Sampling models from these libraries covers both older and efficiency-oriented architectures (e.g. AlexNet and MobileNet) and more recent high-performance families (e.g. ConvNeXt). (Table models) provides an overview of all main model families available trough the two toolkits, and the number of their repective available variations. A full model overview, grouped by toolkit, is provided in (Appendix full_model_list).
 
-Because a models spatial input resolution directly affects convolution geometry inside it, all models are instantiated to fit the standardized ImageNet input of an (224x224x3) RGB image. Although PyTorch offers a built-in model summary, this output is not available for Keras and is not designed for machine parsing and omits or inconsistently reports attributes required for hardware configuration (e.g. padding and layer input shape).
+Because a models spatial input resolution directly affects the convolutional geometry of layers contained inside it, all models are instantiated to fit the standardized ImageNet input RGB image (224x224 pixel spatial, 3 input channels) during extraction. 
 
-Instead, architectures are exported into the ONNX interchange format. As described in Chapter 3, it provides a unified graph representation across both frameworks. PyTorch exports are produced via the built-in ONNX export workflow (torch.export), while Keras exports are converted using the tf2onnx package (v1.16.1). The resulting ONNX graphs are parsed to identify Convolution nodes (Netron node image) and extract the layer parameters required for later statistical analysis and sampling, including kernel size, stride, padding, grouping, and input/output spatial dimensions.
+Although PyTorch offers a built-in model summary feature, this output is not available for Keras and is not designed for machine parsing. It omits and inconsistently reports attributes required for hardware configuration (e.g. padding and layer input shape). Instead, architectures are exported into the @onnx interchange format. As described in Chapter 3, @onnx provides a unified graph representation of neural networks that is framework agnostic and allows for training, storing and inference of models across a wide range of supported frameworks. PyTorch models are exported to @onnx via the built-in @onnx\-export workflow (torch.export), while Keras exports are converted using the tf2onnx package (v1.16.1). The resulting @onnx graphs are parsed to identify Convolution nodes (Netron node image) and extract the layer parameters required for later statistical analysis and sampling, including kernel size, stride, padding, and input/output spatial dimensions.
 
-Channel counts are inferred from the shape of the convolution weight tensor stored in the ONNX initializers and the weight values are dropped as they are not used for further testing. Prior to analysis, the resulting layer specifications are filtered to remove layers with missing data as well as those performing pointwise convolution (1x1 Kernel)
+Channel counts are inferred from the shape of the convolution weight tensor stored in the @onnx initializers and parameter weights are dropped as they are not used furhter in this study. Prior to analysis, the resulting layer specifications are filtered to remove pointwise convolutions (1×1 kernels) and spatially collapsed layers (1×1 feature maps), as these represent special cases.
 
 
 
@@ -112,23 +97,21 @@ Channel counts are inferred from the shape of the convolution weight tensor stor
 
 
 #### Layer importance analysis, sample rationale
-This section identifies the convolutional layers that are most relevant for hardware-based measurement and motivates the final selection of representative sample configurations. The analysis is based on the ONNX-extracted layer set described in the previous section and employs two hardware-oriented proxy metrics: approximate *compute cost* and approximate *memory cost*. These proxies are chosen to reflect the dominant constraints encountered on the target devices while remaining independent of framework-specific execution details.
+This section identifies the convolutional layers that are most relevant for hardware-based measurements and motivates the final selection of representative layer configurations for measuring. The analysis is based on the @onnx\-extracted layer set described in the previous section and employs two hardware-oriented proxy metrics: approximate *compute cost* and approximate *memory cost*. These proxies are chosen to reflect the dominant constraints encountered on the target devices while remaining independent of framework-specific execution details.
 
 === Layer Set Preprocessing
 
-First, the raw list of extracted convolution layers is cleaned and consolidated. Layers with missing or incomplete attributes arising from failed @onnx conversion are removed. In addition, pointwise (H_W|H = 1) convolutions are excluded, as they are outside the scope of this study. While such layers play an important role in modern architectures, their computational characteristics differ fundamentally from spatial convolutions and are therefore not considered in the measuremnents.
-
-To avoid bias introduced by architectures that instantiate identical convolutional layers multiple times, duplicate layers with identical convolution geometry within the same architecture are merged and the number of identical layers is recorded. This approach preserves information about how frequently a layer appears in practice, while preventing overrepresentation of repeated blocks within a single architecture trough normalization. After preprocessing, *511* unique layer configurations remain. Of these, 94 configurations are shared across multiple architectures and are omitted for later analysis, leaving *417* total unique layer configurations.
+Building on the filtered layer set defined in the previous section (i.e., after removing invalid ONNX entries, pointwise 1×1 convolutions, and spatially collapsed 1×1 feature maps), preprocessing focuses on consolidation for unbiased analysis. Duplicate layers with identical convolution geometry within the same architecture are merged, while their occurrence count is retained to preserve prevalence information. This prevents repeated blocks from over-dominating the sample while maintaining architecture-level frequency. After preprocessing, *511* unique layer configurations remain. Of these, 94 configurations are shared across multiple architectures. Combining layers present more than once leaves *417* total unique layer configurations. 
 
 === Compute Cost Proxy
 
-To gauge the importance of individual convolution layer configurations, a static compute cost proxy is derived by approximating the number of the layers ($l$) static spatial dimensity independant multiply–accumulate operations (*MacOp*), defined as
+To gauge the global importance of individual convolution layer configurations, a static compute cost proxy is derived by approximating the number of a layers ($l$) static spatial, dimensity independant multiply–accumulate operations (*MacOp*), defined as
 
 $
-"MacOp"_"l" = k_h \cdot k_w \cdot C_"in" times C_"out"
+"MacOp"(l) = k_h(l) dot k_w(l) dot C_"in"(l) dot C_"out"(l)
 $
 
-where $k_h$ and $k_w$ denote the kernel height and width, and $C_"in"$ and $C_"out"$ denote the number of input and output channels, respectively. This captures the dominant arithmetic cost of a convolution independently of batch size and spatial resolution. This approach also seperates the compute cost from the layers operating mode, i.e. wether it is deployed in inference-only or full training mode including backwards pass and gradient updates.
+where $k_h$ and $k_w$ denote the layers kernel height and width, and $C_"in"$ and $C_"out"$ denote the number of input and output channels, respectively. This captures the dominant arithmetic cost of a convolution independently of batch size and spatial resolution. This approach also seperates the compute cost from the layers operating mode, i.e. wether it is deployed in inference-only or full training mode including backwards pass and gradient updates.
 
 To prevent layers that appear many times within a small number of models from dominating the analysis, the raw $MacOp$ cost is normalized by the number of models (and corresponding layer instances) in which the configuration occurs. The resulting normalized score represents a *global compute pressure*, reflecting both the intrinsic cost of the layer and its prevalence across the extracted model set.
 
@@ -144,7 +127,7 @@ Layers whose estimated memory requirements exceed the available device memory ar
 
 The comparison reveals at most a $5.5%$ difference in layer coverage between the two factors, suggesting that the overhead constraint is not the primary limiting factor for most architectures. However, a small subset of model families, primarily EfficientNet and ConvNeXt, cannot be adequately covered using the available devices, with at most 61.5% (EfficeintNet) and 72.0% (ConNeXt) of their layers satisfying the memory constraints on Agilex boards even under the more lenient 0.8 overhead factor.
 
-(table overhead)
+(table overhead) Layers representable by FPGA
 | Device | 0.5 overhead | 0.8 overhead |
 | :--- | :---: | :---: |
 | Arria 10 GX | 57.3% | 62.8% |
@@ -279,7 +262,7 @@ All tests follow a unified measurement procedure. Each measurement run executed 
 
 Three measurements runs were performed based on the baseline anchor layer, equalling 720 permutation measurements for the baseline layer of each device. Hardware-pressure, memory-pressure and operating mode measurements, as well as baseline validation runs follow the same procedure as the baseline tests, with a single measurement run performed for each per device, equalling 240 permutation measurements each. 
 
-The testing control flow is consistent across all measurements. For each synthesizes layer permutation, the assigned device is flashed by the control script. Once flashing succeeds, a pause is introduced to allow the device to warm up from cold and for idle temperatures to stabilize. To account for residual heat in the devices heat-sinks for subsequent measurements, the warmup time is reduced from 90 seconds for the first test to 30 seconds for all later tests. After the allotted warmup time completes, baseline measurements are taken for 60 seconds.
+The testing control flow is consistent across all measurements. For each synthesizes layer permutation, the assigned device is flashed by the control script. Once flashing succeeds, a pause is introduced to allow the device to warm up from cold and for idle temperatures to stabilize. To account for residual heat in the devices heat-sinks for subsequent measurements, the warmup time is reduced from 120 seconds for the first test to 90 seconds for all later tests. After the allotted warmup time completes, baseline measurements are taken for 60 seconds.
 
 Power measurement is triggered after baseline measurements complete by sending the tests random seed and strategy values via the @cci and a listening agent starts recording the test-finished flag of the device. For this study, all tests were configured to calculate 240 seconds worth of frames.
 
