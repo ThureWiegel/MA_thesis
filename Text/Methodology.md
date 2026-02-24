@@ -271,7 +271,7 @@ Power measurement is triggered after baseline measurements complete by sending e
 
 #### Data processing and metric derivation
 
-Raw measurement data are returned from each test job in @json format via the @mqtt telemetry interface. Power samples are recorded at an average sampling frequency of 60.1 Hz, consistent across all devices and measurement runs (table: sampling rates). Each data point contains the following fields:
+Raw measurement results are returned from each test job in @json format via the @mqtt telemetry interface. Power samples are recorded at an average sampling frequency of 60.1 Hz, consistent across all devices and measurement runs. Each measurment sample contains the following data fields:
 
 1. The device identifier (mnemonic),
 2. The device voltage $ V $ in volts,
@@ -280,15 +280,15 @@ Raw measurement data are returned from each test job in @json format via the @mq
 5. The cumulative energy $ E $ in joules (running total),
 6. A timestamp $ T $ in UNIX format (seconds since January 1, 1970 UTC).
 
-Of these, the device identifier, instantaneous power $ P $, and cumulative energy $ E $ are most relevant for subsequent analysis.
+Of these, the device identifier, timestamp, instantaneous power $ P $, and cumulative energy $ E $ are relevant for subsequent analysis with other fields being discarded.
 
-Once measurements are completed, raw telemetry data and layer permutation metadata (parallelism factors, convolutional geometries) are downloaded via the GitLab @api. This process automatically skips jobs that failed during synthesis or measurement, ensuring that only successfully completed tests are included in the analysis.
+Once measurements are completed, the raw telemetry data and layer permutation metadata (parallelism factors, convolutional geometries) for all generated layer permutations within a single test run is downloaded via the GitLab @api. This process automatically skips jobs that failed during synthesis or measurement, ensuring that only successfully completed tests are included in the analysis.
 
 *Timestamp normalization.* To enable temporal comparison across measurements, all timestamps $ T $ are offset such that each measurement begins at $ T = 0 $. Given that phase durations (baseline, active measurement) remain constant across tests, this normalization simplifies the identification and extraction of measurement windows for baseline and active phases.
 
 *Noise characteristics and smoothing.* Raw power values exhibit significant noise and device-specific jitter, with peak-to-peak deviations reaching up to 1.2 W in some cases, even during the relatively stable final measurement period. To remove outliers and excessive jitter while preserving fundamental trends, adaptive moving-average smoothing is applied to the raw power trace $ P(t) $.
 
-For the baseline phase, a 60-sample moving-average window is used. At a sampling rate of 60.1 Hz, this corresponds to $approx 1$ second of data and provides sufficient smoothing given the low computational load and minimal drift during idle operation. For the active measurement phase, a 120 sample window ($approx$ 2 seconds) is applied to account for slightly elevated jitter observed during computation and to bias the smoothed trace toward longer-term thermal trends. In cases where insufficient data are available, i.e. due to delayed @cci interaction or premature test termination, the moving-average window is reduced dynamically to fit the available samples while maintaining smoothing quality.
+For the baseline phase, a 60-sample moving-average window is used. At a sampling rate of 60.1 Hz, this corresponds to $approx 1$ second of data and provides sufficient smoothing given the low computational load and minimal drift during idle operations. For the active measurement phase, a 120 sample window ($approx$ 2 seconds) is applied to account for slightly elevated jitter observed during computation and to bias the smoothed trace toward longer-term thermal trends. In rare cases where insufficient data points are available, i.e. due to data gaps, delayed @cci interaction or premature test termination, the moving-average window is reduced dynamically to fit the available samples while maintaining smoothing quality.
 
 Smoothing is applied independently to the baseline and active phases as discrete blocks. This approach avoids blurring at the phase transition and accommodates the differing window sizes.
 
@@ -305,9 +305,12 @@ $
 where $N_"active"$ denotes the number of samples collected for the active phase
 \
 \
-The collection process returns two sets of data for analysis:
-- *smoothed time series data* for each test as a @json
-- *measurement summaries* for all tests as a .csv that contains the main measurement parameter values for each test: averaged power values for the baseline and active phases and the total energy usage in joules for the active phase. In addition, to help layer analysis, the summary file also contains the identifier of the measured device, as well as the detailed layer configuration permutations including convolutional geometries, the tested parallelism factors and operating mode flags.
+Image (plot smoothed vs raw data and measurment windows) shows the effect smoothing has on raw measurment data from an Arria @fpga, with active measurment phases marked in green
+(image)
+
+The collection process returns two datasets for analysis:
+- *smoothed time series data* for each permutation as a @json
+- *measurement summaries* for all measurements within a test run as a .csv that contains the main measurement parameter values for each test: averaged power values for the baseline and active phases and the total energy usage in joules for the active phase. In addition, to help layer analysis, the summary file also contains the identifier of the measured device, as well as the detailed layer configuration permutations including convolutional geometries, the tested parallelism factors and operating mode flags.
 
 
 
@@ -320,21 +323,20 @@ Several factors affect the internal and external validity of the measurements. T
 
 - *Thermal effects and drift.* During testing, the devices power draw increases significantly with temperature due to rising leakage current and conductor resistance in the @fpga @soc. Prolonged runs are therefore required to reach thermal equilibrium by heat soaking the devices heatsink. Because on‑die temperature telemetry is not consistently available across devices, temperature cannot be explicitly controlled or reported; instead, longer warm‑up and measurement windows are used to reduce drift and reach a stable tmperature regime. Run order is randomized to avoid coupling specific configurations with early/late thermal states.
 
-- *Scope of geometries and operating modes.* The main study focuses on three convolution regimes per device (baseline, max-channel, and memory-pressure) that all use small kernels and relatively low spatial resolutions and are executed in full training mode without multipumping or skipcenter behavior. Auxiliary operating modes (inference-only, multipumping, skipcenter) are evaluated only on the baseline geometry and are reported separately. As a consequence, the quantitative parallelization results are most directly applicable to prevalent 3×3, 14×14 convolution layers under full-training execution, while the auxiliary experiments provide qualitative insight into how alternative operating modes affect energy behavior at fixed geometry.
+- *Scope of geometries and operating modes.* The main study focuses on convolution geometries that use small kernels and relatively low spatial resolutions and are executed in full training mode. Auxiliary tests (hardware-pressure, multipumping, skipcenter) are evaluated only on the baseline geometry and are reported separately. As a consequence, the quantitative parallelization results are most directly applicable to prevalent 3×3, 14×14 convolution layers under full-training execution, while the auxiliary experiments provide qualitative insight into how alternative, less common operating conditions affect energy behavior at fixed geometry.
 
-- *Measurement noise and jitter.* Raw power telemetry is relatively noisy and shows device‑specific jitter (plot jitter/noise). Global smoothing reduces variance but does not remove all fluctuations. Table (jitter) shows the quantized residual deviations per device for Arria and Agilex boards, with (p2p) denoting the maximum measured deviation for the measurement window. Hence, configurations with small power deltas (delta P_config < 0.5 W) are excluded from analysis to avoid noise‑dominated results. Relatively long measurement periods of 60s ($approx$ 3600 samples) are used to average out transient spikes in measured device power draw.
-table: Arria / Agilex : std:dev | peak to peak
+- *Measurement noise and jitter.* Raw power telemetry is noisy and shows device‑specific jitter. Global smoothing reduces variance but does not remove all fluctuations. (Table jitter) shows the quantized residual (post-smoothing) deviations per device for Arria and Agilex boards, with (p2p) denoting the maximum measured deviation for the measurement window. Hence, configurations with small power deltas (delta P_config < 0.5 W) are excluded from analysis to avoid noise‑dominated results. Relatively long measurement periods of 60s ($approx$ 3600 samples) are used to average out transient spikes in measured device power draw.
+(table: Arria / Agilex : std:dev | peak to peak)
 
-- *Device offsets and board‑to‑board variance.* Baseline (idle) power differs between devices by up to ~1 W, and minor variance in cooling can shift power increase values. This is handled by subtracting per‑run baseline power to report $delta\_power$, but it limits comparability of absolute power across boards and configurations. Cross‑device comparisons are therefore presented primarily in relative terms and trends rather than absolute efficiency changes.
+- *Device offsets and board‑to‑board variance.* Baseline (idle) power differs between devices by up to ~1 W, and minor variance in cooling can shift power values. This is handled by subtracting per‑run baseline power to report $delta\_power$, but it limits comparability of absolute power across boards and configurations. Cross‑device comparisons are therefore presented primarily in relative terms and trends rather than absolute efficiency changes.
 
 - *Synchronization and phase separation.* The telemetry stream is continuous while the experiment is phase‑based (warm‑up, baseline, active). Errors in phase alignment can bias averages. To mitigate this, phase transitions are controlled via explicit start/stop signals, and baseline/active windows are computed from stabilized regions, by avoiding data too close to the idle/active transition phase and omitting last 5 active seconds to avoid layer winddown artifacts.
 
 - *Resource‑bounded representativeness.* Device size greatly limits the feasible parameter space. @dsp availability restricts parallelism choices, and on‑chip memory limits large convolutional geometries. Table (fitting) illustrates the share of layers prepresentable on the tested device classes using various overhead factors. Architectures that rely heavily on large layers (e.g., EfficientNet) are therefore under‑represented and conclusions potentially less applicable to them.
 
+- *Normalization assumptions.* Layer importance and sampling are based on theoretical hardware utilization (static MAC/SRAM estimates), not on measured dynamic utilization as this directly depends on implementation specifics. This introduces approximation errors and overheads but provides a consistent, model‑agnostic basis for prioritizing configurations across frameworks and model architectures for testing.
 
-- *Normalization assumptions.* Layer importance and sampling are based on theoretical hardware utilization (static MAC/DSP estimates), not on measured dynamic utilization as this directly depends on implementation specifics. This introduces approximation error but provides a consistent, model‑agnostic basis for prioritizing configurations across frameworks and model architectures.
-
-- *Toolchain and platform dependence.* Synthesis results (hardware utilization) and energy profiles can be sensitive to compiler versions and hardware configuration changes. The tests were performed with a fixed compiler version (Intel Quartus 25.3), and the hardware setup was unchanged throughout the measurement period. While the framework and results are generally robust, future reproducibility may be slightly affected by toolchain or platform changes.
+- *Toolchain and platform dependence.* Synthesis results (hardware utilization) and energy profiles can be sensitive to compiler versions and hardware configuration changes. The tests were performed with a fixed compiler version (Intel Quartus 25.3), and the hardware setup was unchanged throughout the measurement period. While the framework and results are generally robust, future reproducibility may be affected by toolchain or platform changes.
 
 
-Despite these limitations, repeated runs show consistent qualitative trends (e.g., scaling with DSP parallelism), and per‑configuration power deltas are stable within ~0.01 W (table repeatability), supporting the reliability of comparative analysis within the feasible configuration space.
+Despite these limitations, repeated runs show consistent qualitative trends (e.g., scaling with DSP parallelism), and per‑configuration power deltas are stable within ~0.XX W (table repeatability), supporting the reliability of comparative analysis within the feasible configuration space.
