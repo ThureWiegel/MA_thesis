@@ -101,7 +101,7 @@ This section identifies the convolutional layers that are most relevant for hard
 
 === Layer Set Preprocessing
 
-Building on the filtered layer set defined in the previous section (i.e., after removing invalid ONNX entries, pointwise 1×1 convolutions, and spatially collapsed 1×1 feature maps), preprocessing focuses on consolidation for unbiased analysis. Duplicate layers with identical convolution geometry within the same architecture are merged, while their occurrence count is retained to preserve prevalence information. This prevents repeated blocks from over-dominating the sample while maintaining architecture-level frequency. After preprocessing, *511* unique layer configurations remain. Of these, 94 configurations are shared across multiple architectures. Combining layers present more than once leaves *417* total unique layer configurations. 
+Building on the filtered layer set defined in the previous section (i.e., after removing invalid ONNX entries, pointwise 1×1 convolutions, and spatially collapsed 1×1 feature maps), preprocessing focuses on consolidation for unbiased analysis. Duplicate layers with identical convolution geometry within the same architecture are merged, while their occurrence count $n_l$ is retained to preserve prevalence information. This prevents repeated blocks from over-dominating the sample while maintaining architecture-level frequency. After preprocessing, *511* unique layer configurations remain. Of these, 94 configurations are shared across multiple architectures. Combining layers present more than once leaves *417* total unique layer configurations. 
 
 === Compute Cost Proxy
 
@@ -111,21 +111,21 @@ $
 "MacOp"(l) = k_h(l) dot k_w(l) dot C_"in"(l) dot C_"out"(l)
 $
 
-where $k_h$ and $k_w$ denote the layers kernel height and width, and $C_"in"$ and $C_"out"$ denote the number of input and output channels, respectively. This captures the dominant arithmetic cost of a convolution independently of batch size and spatial resolution. This approach also seperates the compute cost from the layers operating mode, i.e. wether it is deployed in inference-only or full training mode including backwards pass and gradient updates.
+where $k_h$ and $k_w$ denote the layers kernel height and width, and $C_"in"$ and $C_"out"$ denote the number of input and output channels, respectively. This captures the dominant arithmetic cost of a convolution independently of batch size and spatial resolution. This approach also seperates the compute cost from the layers operating mode, i.e. wether it is deployed in inference-only or full training mode including backwards pass and gradient updates. 
 
-To prevent layers that appear many times within a small number of models from dominating the analysis, the raw $MacOp$ cost is normalized by the number of models (and corresponding layer instances) in which the configuration occurs. The resulting normalized score represents a *global compute pressure*, reflecting both the intrinsic cost of the layer and its prevalence across the extracted model set.
+To prevent layers that appear many times within a small number of models from dominating the analysis, the raw $MacOp$ cost is normalized by the number of submodels for a given architecture $n_m$ and the duplicate layer count as $"MacOp"_"normalized" = "MacOp" dot n_l / n_m$. The resulting score represents a *global compute pressure*, reflecting both the intrinsic cost of the layer and its prevalence across the extracted model set.
 
 === Memory Cost Proxy and Feasibility Filtering
 
-In addition to compute cost, memory capacity represents a critical constraint for on-device execution. A conservative lower-bound proxy for memory consumption is therefore derived from the compute cost under fp32 storage assumptions:
+In addition to compute cost, memory capacity represents a critical constraint for on-device execution. A conservative lower-bound proxy for memory consumption is therefore derived from the compute cost under 32-bit floating point parameter storage assumptions:
 
 $"Mem"_"l" approx "MacOp"_"l" times 4$
 
-where the factor 4 corresponds to the number of bytes per fp32 value. While this approximation neglects memory overhead in the design as well as dynamic memory utilization fluctuations from different layer operating modes, it nevertheless provides a consistent and architecture-agnostic estimate suitable for feasibility screening.
+where the factor 4 corresponds to the number of bytes per fp32 value. While this approximation neglects auxiliary memory overhead in the design as well as dynamic memory utilization fluctuations from different layer operating modes, it nevertheless provides a consistent and architecture-agnostic estimate suitable for feasibility screening.
 
 Layers whose estimated memory requirements exceed the available device memory are excluded from further consideration. To account for framework overheads, intermediate buffers, and potential replication, as well as to reduce compile time during configuration generation, an additional overhead factor is applied. (Table overhead) shows the proportion of layers that fit into each device's SRAM under two overhead factors: 0.8, representing the default factor used throughout the NADA framework, and 0.5, representing a more conservative factor that trades reduced resource utilization for increased test throughput.
 
-The comparison reveals at most a $5.5%$ difference in layer coverage between the two factors, suggesting that the overhead constraint is not the primary limiting factor for most architectures. However, a small subset of model families, primarily EfficientNet and ConvNeXt, cannot be adequately covered using the available devices, with at most 61.5% (EfficeintNet) and 72.0% (ConNeXt) of their layers satisfying the memory constraints on Agilex boards even under the more lenient 0.8 overhead factor.
+The comparison reveals at most a $5.5%$ difference in layer coverage between the two factors, suggesting that the overhead constraint is not the primary limiting factor for most architectures. However, a small subset of model families, primarily EfficientNet and ConvNeXt, cannot be adequately covered using the available devices, with at most 61.5% (EfficeintNet) and 72.0% (ConNeXt) of their layers satisfying the memory constraints on Agilex boards even under the more lenient 0.8 overhead factor. For this study, the 0.5 overhead factor was chosen as a soft upper limit in sample selection, with selected configurations satisfying $"Mem"_"l" <= "Memory"_"device" dot 0.5$.
 
 (table overhead) Layers representable by FPGA
 | Device | 0.5 overhead | 0.8 overhead |
@@ -136,7 +136,7 @@ The comparison reveals at most a $5.5%$ difference in layer coverage between the
 
 === Distributional Analysis of Feasible Layers
 
-The remaining feasible layer set is analyzed to identify dominant real-world convolution patterns. The analysis focuses on three primary hyperparameter groups:
+The remaining set of constraint layers is further analyzed to identify dominant real-world convolution patterns. The analysis focuses on three primary hyperparameter groups:
 
 - kernel size ($k_h times k_w$),
 - input and output spatial resolution, and
@@ -146,7 +146,11 @@ The remaining feasible layer set is analyzed to identify dominant real-world con
 (img 2 spatial distribution plot)
 (img 3 channel count distribution plot)
 
-The kernel size distribution for the extracted unique layers is shown in (img 1 kernel). It shows that they are heavily concentrated around 3×3 convolutions, which account for $ approx 65%$ of all feasible layers. Spatial resolutions as shown in (img 2 spatial) cluster primarily around lower-dimensionality feature maps, with 14×14 being the most prevalent, closely followed by 7×7 and 28×28. The analysis also shows that spatial reductions by factor 0.5 appear commonly in lower spatiality ranges. Channel configurations are predominantly symmetric, with approximately 72.2% of layers exhibiting equal input and output channel counts, while 28.8% correspond to asymmetric expansions or reductions. (img 3 channel) shows the 30 most common channel configuration pairs and their relative occurrence frequencies. This clearly shows the prevalent symmetry and weighting towards $C_"in"/C_"out" geq 250$ for most layers channels.
+The kernel size distribution for the extracted unique layers is shown in (img 1 kernel). It highlights that kernel geometries are heavily concentrated around 3x3 kernels, which account for $ approx 65%$ of all feasible layers. Larger kernel sizes are increasingly less common, and top oout at 11x11 for regular, non Transformer based convolutional layers. 
+Spatial resolutions as shown in (img 2 spatial) cluster primarily around lower-dimensionality feature maps, with 14x14 being the most prevalent, closely followed by 7x7 and 28x28. The analysis also shows that spatial reductions by factor 0.5 between input and output appear commonly in lower spatiality ranges. 
+Channel configurations are predominantly symmetric, with $approx 72.2%$ of layers exhibiting equal input and output channel counts, while $approx 28.8%$ correspond to asymmetric expansions or reductions. (img 3 channel) shows the 30 most common channel configuration pairs and their relative occurrence frequencies. This clearly shows the prevalent symmetry and weighting towards $C_"in"/C_"out" geq 250$ for most layers.
+
+
 
 
 
