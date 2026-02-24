@@ -97,7 +97,7 @@ Channel counts are inferred from the shape of the convolution weight tensor stor
 
 
 #### Layer importance analysis, sample rationale
-This section identifies the convolutional layers that are most relevant for hardware-based measurements and motivates the final selection of representative layer configurations for measuring. The analysis is based on the @onnx\-extracted layer set described in the previous section and employs two hardware-oriented proxy metrics: approximate *compute cost* and approximate *memory cost*. These proxies are chosen to reflect the dominant constraints encountered on the target devices while remaining independent of framework-specific execution details.
+This section identifies the convolutional layers that are most relevant for hardware-based measurements and motivates the final selection of representative layer configurations for measuring. The analysis is based on the @onnx\-extracted layer set described in the previous section and employs two hardware-oriented proxy metrics: approximate *compute cost* and approximate *memory cost*. These proxies are chosen to reflect the dominant constraints encountered on the target devices while remaining independent of framework-specific execution details. 
 
 === Layer Set Preprocessing
 
@@ -105,8 +105,7 @@ Building on the filtered layer set defined in the previous section (i.e., after 
 
 === Compute Cost Proxy
 
-To gauge the global importance of individual convolution layer configurations, a static compute cost proxy is derived by approximating the number of a layers ($l$) static spatial, dimensity independant multiply–accumulate operations (*MacOp*), defined as
-
+To better gauge the global importance of individual convolution layer configurations for test parameter selection, a static compute cost proxy is derived. This approximates the number of each layer ($l\pl$) static spatial, dimensity independant multiply–accumulate operations (*MacOp*) and is defined as
 $
 "MacOp"(l) = k_h(l) dot k_w(l) dot C_"in"(l) dot C_"out"(l)
 $
@@ -117,15 +116,15 @@ To prevent layers that appear many times within a small number of models from do
 
 === Memory Cost Proxy and Feasibility Filtering
 
-In addition to compute cost, memory capacity represents a critical constraint for on-device execution. A conservative lower-bound proxy for memory consumption is therefore derived from the compute cost under 32-bit floating point parameter storage assumptions:
+In addition to compute cost, memory capacity represents a critical constraint for on-device computation. A conservative lower-bound proxy for memory consumption is therefore derived from the compute cost proxy under 32-bit floating point parameter storage assumptions:
 
 $"Mem"_"l" approx "MacOp"_"l" times 4$
 
-where the factor 4 corresponds to the number of bytes per fp32 value. While this approximation neglects auxiliary memory overhead in the design as well as dynamic memory utilization fluctuations from different layer operating modes, it nevertheless provides a consistent and architecture-agnostic estimate suitable for feasibility screening.
+where the factor 4 corresponds to the number of bytes per fp32 parameter value. While this approximation neglects auxiliary memory overhead in the design as well as dynamic memory utilization fluctuations from different layer operating modes, it nevertheless provides a consistent and architecture-agnostic estimate suitable for feasibility screening.
 
-Layers whose estimated memory requirements exceed the available device memory are excluded from further consideration. To account for framework overheads, intermediate buffers, and potential replication, as well as to reduce compile time during configuration generation, an additional overhead factor is applied. (Table overhead) shows the proportion of layers that fit into each device's SRAM under two overhead factors: 0.8, representing the default factor used throughout the NADA framework, and 0.5, representing a more conservative factor that trades reduced resource utilization for increased test throughput.
+Layers whose estimated memory requirements $"Mem"_"l"$ exceed the available device memory are excluded from further consideration and sample selection. To account for framework overheads, intermediate buffers, and potential replication, as well as to reduce compile time during configuration generation, an additional overhead factor is applied. (Table overhead) shows the proportion of layers that fit into each device's SRAM under two overhead factors: 0.8, representing the default factor used throughout the NADA framework, and 0.5, representing a more conservative factor that trades reduced resource utilization for increased test throughput.
 
-The comparison reveals at most a $5.5%$ difference in layer coverage between the two factors, suggesting that the overhead constraint is not the primary limiting factor for most architectures. However, a small subset of model families, primarily EfficientNet and ConvNeXt, cannot be adequately covered using the available devices, with at most 61.5% (EfficeintNet) and 72.0% (ConNeXt) of their layers satisfying the memory constraints on Agilex boards even under the more lenient 0.8 overhead factor. For this study, the 0.5 overhead factor was chosen as a soft upper limit in sample selection, with selected configurations satisfying $"Mem"_"l" <= "Memory"_"device" dot 0.5$.
+The comparison reveals at most a $5.5%$ difference in layer coverage between the two factors, suggesting that the overhead constraint is not the primary limiting factor for most architectures. However, this analysis shows that a small subset of model families, primarily EfficientNet and ConvNeXt, cannot be adequately covered using the available device classes, with at most 61.5% (EfficeintNet) and 72.0% (ConNeXt) of their layers satisfying the memory constraints on the larger Agilex boards even under the more lenient 0.8 overhead factor.  For this study, the 0.5 overhead factor was chosen as a soft upper limit in sample selection, with selected configurations satisfying $"Mem"_"l" <= "Memory"_"device" dot 0.5$.
 
 (table overhead) Layers representable by FPGA
 | Device | 0.5 overhead | 0.8 overhead |
@@ -136,7 +135,7 @@ The comparison reveals at most a $5.5%$ difference in layer coverage between the
 
 === Distributional Analysis of Feasible Layers
 
-The remaining set of constraint layers is further analyzed to identify dominant real-world convolution patterns. The analysis focuses on three primary hyperparameter groups:
+The remaining set of constraint layers is further analyzed to identify the most dominant real-world convolutional patterns. The analysis focuses on three primary hyperparameter groups:
 
 - kernel size ($k_h times k_w$),
 - input and output spatial resolution, and
@@ -167,32 +166,29 @@ Channel configurations are predominantly symmetric, with $approx 72.2%$ of layer
 
 
 
-
-
-
 #### Experimental design and sample selection
 
 This section describes the experimental design and the systematic approach used to select representative layer configurations for measurement. The design translates the statistical findings from the previous section into a practical test plan that balances coverage of the extracted real-world parameter space with the constraints imposed by available hardware resources, synthesis time, and measurement effort. 
 
 ##### Design rationale and sampling strategy
 
-The experimental design is guided by three objectives: (1) to capture behavior representative of commonly deployed convolution layers, (2) to explore parameter regimes that stress different hardware resources (DSP blocks and on-chip memory), and (3) to enable comparison across the two target devices while accounting for their differing resource capacities.
+The experimental design is guided by three objectives: (1) to capture behavior representative of commonly deployed convolution layers, (2) to explore parameter regimes that stress different hardware resources and configurations (DSP blocks and various operating modes), and (3) to enable comparison across the two target devices while accounting for their differing resource capacities.
 
-Based on the distributional analysis of feasible layers, three key observations inform the sampling strategy:
+Based on the distributional analysis of feasible layers performed in (Section above), three key observations inform the sampling strategy:
 
 1. **Geometric symmetry and prevalence of small kernels.** The majority of real-world convolutional layers use symmetric kernel geometries ($k_h = k_w$) and symmetric spatial dimensions ($H_{in} = W_{in}$). Furthermore, 3×3 kernels dominate the extracted layer set, accounting for approximately 65% of configurations. Small spatial resolutions (14×14, 7×7, 28×28) are also prevalent. This concentration reduces the parameter space that must be explored while still maintaining representativeness. Small kernels and spatial dimensions also reduce memory pressure and accelerate synthesis, making them practical choices for large-scale measurements.
 
-2. **Symmetric and moderately large channel counts.** Channel configurations tend to be symmetric ($C_{in} = C_{out}$) in approximately 72% of layers extracted, and the most common channel counts fall in the range of 200–300 channels. Larger channel counts are desirable from a measurement perspective because they enable a wider range of parallelism factor permutations and therefore better exploration of varying devices hardware utilizations. However, channel counts must remain within device memory constraints, particularly for the smaller Arria 10 device.
+2. **Symmetric and moderately large channel counts.** Channel configurations tend to be symmetric ($C_{in} = C_{out}$) in approximately 72% of layers extracted, and the most common channel counts fall in the range of 200–300 input/output channels. Larger channel counts are desirable from a measurement perspective because they enable a wider range of parallelism factors and therefore better exploration of varying devices hardware utilizations. However, channel counts must remain within device memory constraints, particularly for the smaller Arria 10 device.
 
-3. **Device-specific resource profiles.** The two target device platforms differ substantially in available resources: the Arria 10 GX board provides approximately 5.9 MB of usable on-chip memory, while the Agilex 7 board provides approximately 31 MB. This difference necessitates device-specific test configurations to maximize resource utilization and measurement coverage on each platform.
+3. **Device-specific resource profiles.** The two target device platforms differ substantially in available resources: the Arria 10 GX board provides approximately 5.9 MB of usable on-chip memory, while the Agilex 7 board provides approximately 31 MB. This difference necessitates device-specific test configurations to maximize resource utilization and measurement coverage on each platform. However, the relative resource utilization between the different devices should remain similar to allow for better result comparison and highlight potential trends in power usage.
 
 ##### Test configuration design
 
-To systematically explore the parameter space while respecting these constraints, the main study defines three main test sets per device: *baseline*. *hardware-pressure* and *memory-pressure* configurations. Together, these sets cover representative real-world layer geometries as well as regimes that push DSP utilization and on-chip memory usage toward device limits. The test sets act as "anchors" from which variations are derived for testing.
+To systematically explore the parameter space while respecting these constraints, the main study defines two main test sets per device: *baseline* and *hardware-pressure* configurations. Together, these sets cover representative real-world layer geometries as well as regimes that push DSP utilization and on-chip memory usage toward device limits. The test sets act as "anchors" from which variations are derived for testing.
 
 **Baseline configurations** are designed to represent the most common layer geometries observed in the distributional analysis. These configurations use moderate channel counts that fit comfortably within device memory constraints, allowing for rapid synthesis and enabling a large number of parallelism permutations. The baseline set forms the core of the measurement campaign and is used to establish general trends in energy behavior across a broad range of configurations. For Arria 10, the baseline uses $C_{in} = C_{out} = 88$, while for Agilex 7, the larger memory budget allows $C_{in} = C_{out} = 200$. Both configurations use the dominant 3×3 kernel and 14×14 spatial resolution. For each device, the baseline test set comprises 320 configuration-level test runs that form the primary dataset for the parallelization optimization study.
 
-**Hardware-pressure configuration** are designed to push @dsp usage toward the device limits by maximizing channel counts while staying within memory constraints. These configurations enable higher parallelism factors and therefore higher arithmetic intensity. This is particularly relevant for understanding the scaling behavior of energy consumption with computational load under near-saturated @dsp usage. For Arria 10, the max-channel configuration uses $C_{in} = C_{out} = 336$, while Agilex 7 uses $C_{in} = C_{out} = 768$. Both retain the 3×3 kernel and 14×14 spatial dimensions used in the baseline tests to isolate the effect of channel-based hardeware usage and parallelism from spatial and kernel size effects. To maximize the @dsp utilization within the memory budget, these tests are performed using the inference-only operating mode described in (section X), which skips the layers backwards pass and parameter updates, therefore requiring fewer memory resources. 
+**Hardware-pressure configuration** are designed to push @dsp and memory usage toward the device limits by maximizing channel counts while staying within the selected memory constraints. These configurations enable higher parallelism factors and therefore higher arithmetic intensity. This is particularly relevant for understanding the scaling behavior of energy consumption with computational load under near-saturated device resource usage. For Arria 10, the max-channel configuration uses $C_{in} = C_{out} = 280$, while Agilex 7 uses $C_{in} = C_{out} = 768$. Both retain the 3×3 kernel and 14×14 spatial dimensions used in the baseline tests to isolate the effect of channel-based hardeware usage and parallelism from spatial and kernel size effects. To maximize the @dsp utilization within the memory budget, these tests are performed using the inference-only operating mode described in (section X), which skips the layers backwards pass and parameter updates, therefore requiring fewer memory resources. 
 
 **Memory-pressure configurations** are designed to stress on-chip memory capacity rather than DSP resources. These configurations use larger kernel sizes (NxN for Arria, NxN for Agilex) while retaining the lower baseline tests channel counts. These tests are relevant for understanding how memory-bound workloads affect energy efficiency and how close-to-capacity SRAM usage interacts with the parallelism choices explored in the main study.
 
@@ -204,10 +200,9 @@ Table X summarizes the geometric anchor configurations for each device and test 
 |:------------|:---------------|:-----:|:-----:|:--------:|:--------:|:--------:|:---------:|-------------------:|
 | Arria 10 GX | Baseline       | 3     | 3     | 14       | 14       | 88       | 88        | 0.25               |
 |             | Hardware-pressure    | 3     | 3     | 14       | 14       | 336      | 336       | 3.61               |
-|             | Memory-pressure| 7     | 7     | 56       | 56       | 96       | 96        | 1.61               |
+|             | Center-skip    | 3     | 3     | 14       | 14       | 336      | 336       | 3.61               |
+|             | multipumping    | 3     | 3     | 14       | 14       | 336      | 336       | 3.61               |
 | Agilex 7    | Baseline       | 3     | 3     | 14       | 14       | 200      | 200       | 1.28               |
-|             | Hardware-pressure    | 3     | 3     | 14       | 14       | 768      | 768       | 18.87              |
-|             | Memory-pressure| 7     | 7     | 28       | 28       | 192      | 192       | 6.42               |
 
 In addition to these main test sets, auxiliary experiments are conducted on both devices using the respective baseline parameters to investigate special operating modes. These tests evaluate the multipumping and skip-center operating modes described in (Chapter X). Using baseline parameters allows for direct comparison between each special operating mode with the existing measurements and allows for faster measurement turnaround.
 
