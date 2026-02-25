@@ -1,0 +1,99 @@
+= Measurement Framework
+
+Characterizing the energy efficiency of @fpga based neural network implementations requires systematic evaluation across diverse architectural configurations and operating conditions. Manual synthesis, deployment, and measurement of individual layer variants is both time-intensive and prone to inconsistencies in experimental conditions. To address these challenges, this chapter presents an automated measurement framework that integrates hardware generation, synthesis, and power characterization for easily defined convolution layers using a unified @cicd infrastructure.
+
+The framework automates the testing process. Layer specifications provided by the user are transformed into synthesizable hardware designs, compiled, and deployed to certified @fpga devices for measurement. This approach enables consistent and reproducible characterization of how architectural and algorithmic parameters influence energy efficiency during convolution.
+
+This chapter examines the framework's hardware components, control infrastructure, measurement protocols, and test execution flow. Fig 1 illustrates the end-to-end architecture and data flow within the framework.
+
+ -- Fig 1: Architecture Overview
+
+
+== Hardware Components
+The measurement framework employs a set of parametric hardware components implementing a convolution layer together with the required in-hardware support logic. All components are implemented in SpinalHDL and instantiated during the generation of individual layer configurations.
+
+=== Convolution Layer Implementation
+The convolution layer serves as the primary computational unit under test. Within the bounds of available hardware resources, the layer impementeation offers full control over basic geometries such as the input spatial dimesion, kernel dimensions ($k_h times k_w$), stride, padding and feature map channel counts. Additionally, regarding implementation on @fpga/pl, hardware parallelization factors can be set. Special operating modes implemented include 2x @dsp multipumping via a dedicated clock domain, inference only mode that omits backward passes and parameter updates as well as a special center-skipping convolution mode. This level of parameterization enables a single hardware template to realize a wide range of convolution configurations without structural changes.
+
+=== Auxiliary Components
+In-hardware random number generators are used to provide repeatable and realistic conditions for the convolution layer to operate in. Linear-feedback shift register (@lfsr) based XORshift random number generators are used to fill the layers kernel parameters and provide the necessary forward and backward pixel data to perform convolution calculations. 
+The random number generators provides 32-bit floating point values and has two operating modes which are set at compile time, allowing for either fully randomized numbers or changes limited to only the floating numbers mantissa, constraining the spread of the output. Each generators seed is derived from a master seed, with an offset to decorrelate their outputs
+While this creates a small hardware overhead it removes the need to communicate with the @fpga directly during testing, removing potential bandwidth limitations for large layer configurations and speeding up calculations due to avoiding added network latency.
+
+=== Configuration and Control Interface
+The hardware exposes a minimal Command/Control Interface (@cci) to synchronize execution with the external measurement system. The interface accepts:
+
+- a seed value to initialize parameter and data generation
+- a strategy value that controls the randomization mode
+- a start signal that triggers caluclations
+- a completion signal that triggers once calculations are complete
+
+After a seed value is received, kernel element values are generated and image data generators are primed. Once a valid start signal is received, the convolution layer begins execution. The required number of frames to be processed by the layer is determined as a function of the configured execution time:
+
+- $ "frames" = f_"clk" / "cpf" times "time"  $
+
+where $f_"clk"$ is the layers operaitng frequency and $"cpf"$ the theoretical cycles per frame metric of the current configuration. The completion signal allow the measurement infrastructure to precisely determine the active computation phase, excluding idle or configuration overhead from power measurements.
+
+A toplevel handles the boards network and monitoring as well as memory arbitration. It provisions an Ethernet/@mac interface for communication, a @udp control and monitoring protocol, handles the @cci interface and provides the necessary clock domains for the layer to operate in (including the multipumping and ethernet clock). The setup is able to adapt to different different hardware and network components and will change its configuration accordingly.
+
+
+
+
+
+== Framework Control
+The measurement framework runs on dedicated GitLab @cicd infrastructure to offload computation and to enable the use of distributed hardware for parallel synthesis operations. A parent jobs generates hardware projects according to provided layer configurations, after which a child pipeline is triggered that synthesizes, flashes and measures individual permutations, with a focus on consistant conditions and comparability
+
+=== External interfaces
+Layer configurations are presented to the @ci via a @json manifest containing named convolution layers with all relevant hyperparameters, layer operating mode flags and optional filters. The measuring process is started by setting a @ci variable denoting the number of samples/permutations per layer. Once the pipeline starts, interaction is constaraint to these inputs and to the retrieval of result artifacts once all tests have been completed.
+Artifacts collect testing results and present them as easily parsable time series data. They also contain snapshots of the synthesis process to facilitate local testing and auditing should individual layer configurations behave anomalously.
+
+=== Internal Control
+During project file generation, layer permutations are produced according to resource and filter constraints and corresponding synthesis jobs are created. Due to internal GitLab @ci limitations on the number of allowed child jobs and to reduce the impact on runner availability, synthesis jobs are batched together should their total number per pipeline exceed 40, with excess synthesis operations being processed sequentially as part of the same job.
+Following the synthesis, a hardware test stage is triggered, processing the generated bitsreams sequentially on a designated device. This avoids configurations for the same layer being tested on different @fpga boards, which might introduce hardware related variability and make direct comparisons between configurations difficult. 
+Hardware tests run on predetermined "good" @fpga boards and network interfaces selected via internal @ci tags. These devices have been verified to produce reliable, consistent data, allowing for repucible and comparable measurements across various layer configurations and test runs.
+
+
+
+
+== Measurment Infrastructure
+The foundation of the power measurement framework is the measurement client. It is responsible for sequencing tests, managing device connections, provisioning configuration and control signals, and collecting and storing measurement results in a reproducible manner. By centralizing these responsibilities, the framework decouples experiment control from specific board hardware and the underlying @ci and framework management infrastructure.
+
+As outlined in the previous section, the hardware test stage is triggered once synthesis completes, with every individual layer configuration defined in the manifest generating its own measurement client instance. During testing, each instance establishes a connection to a designated @fpga device and subscribes to its accompanying telemetry data stream. Once a stable connection is established, two parallel tasks are started: one controls the hardware tests via the command/control interface, while the other continuously samples power and status data from the telemetry stream's @mqtt interface. For each configuration, the corresponding bitstream generated in the synthesis pipeline is flashed onto the device, after which the measurement client uses the @cci to configure the layer for testing and synchronize the relevant start/stop with the @mqtt listener. This tight coupling of control and telemetry tasks ensures nuanced authority over which computaion and idle phases are captured in the recorded power data. 
+
+The following section details the measurement flow in more detail, including individual phases and considerations around testing and infrastructure limitations.
+
+
+
+== Measurment Flow
+The measurement framework is configured to test layer configurations sequentially, with each configured layer being assigned and locked into a single device. Multiple devices can perform testing in parallel should sufficient hardware resources be available. For each device, the order of layer configurations is randomized and all tests are run with comparable durations and baseline conditions to enable meaningful comparisons across configurations.
+
+Each test is divided into distinct phases: flashing, warm-up, baseline measurement and active measurement. Once the connection with an available device has been established, a configurations bitstream is flashed onto it. Once flashed, an initial warm-up phase is executed to bring the device into a thermally stable operating range and allow for limited heat-soak. The first warm-up in a test sequence is configured longer to account for the device potentially completely cooled down, thereby reducing drift in subsequent runs. For later configurations on the same device, shorter warm-up periods are sufficient, as the device temperature remains closer to a steady state and pauses between tests are short enough to prevent complete heat transfer away from the device.
+
+Following warm-up, a baseline (idle) measurement is taken. For each configuration, the device is first kept idle while the measurement client records power values from the telemetry stream. This baseline is later used to calculate the impact different layer configurations have on the power increase and to detect anomalous operating conditions. At the end of the baseline phase, the client sends a 32 bit seed value and generation strategy for the random number generators via the @cci and issues a start signal to initiate the actual computation.
+
+The duration of the active test phase is configured per layer in the @json manifest and is expressed in seconds. During this period, the client continuously records power and status data while monitoring the finish signal returned by the hardware. Once the finish signal is received, the client stops the measurement, terminates the connection for the current configuration, and proceeds to flash the next bitstream to the device. The tests duration is freely configurable although longer test durations are preferred because they improve statistical robustness and allow the system to remain in a thermally stable region. In practice, this has to be balanced with an increase in data volume and post-processing time.
+
+
+== Hardware Setup
+
+The measurement framework operates on a dedicated @fpga cluster with centralized infrastructure, cooling, and network connectivity. All devices are housed within a temperature-controlled server rack to maintain consistent thermal conditions during testing. The cluster comprises two distinct @fpga platforms, each offering different computational and resource capabilities.
+
+=== Device Specifications
+
+The framework utilizes two classes of @fpga boards: the *Intel Arria 10 GX 1150* development board and the *BittWare IA-840F* featuring the Intel Agilex 7 @fpga @soc. While a total of 12 boards are available across both platforms, only a subset has been certified for measurement purposes. Boards are classified as "good" based on their ability to produce consistent, reproducible power measurements across multiple test runs. This certification process identified 3 reliable Arria 10 boards (from 8 total) and 2 reliable Agilex 7 boards (from 4 total). All reported measurements are exclusively obtained from these certified devices to ensure data validity and comparability.
+
+| Specification | Arria 10 GX 1150 | BittWare IA-840F |
+| :--- | :---: | :---: |
+[Available devices (total/certified)], [8 / 3], [4 / 2],
+[Available M20K @sram (blocks)], [2313 (5.9 MB)], [12272 (31.4 MB)],
+[@dsp blocks (total/available)], [1,515 / 1,212], [8,528 / 6,822],
+[$"DSP" f_"max"$ (MHz)], [383], [579],
+[$"DSP" f_"test"$ (MHz)], [150], [250],
+
+*Table 1*: @fpga platform specifications and infrastructure configuration.
+
+Here, the $f_"max"$ parameter denotes the theoretical maximum operating frequency for @dsp blocks as specified by the manufacturer, while $f_"test"$ represents the base clock frequency configured during testing. The latter includes headroom to accommodate a 2x multipumping clock domain, allowing for doubling of the computational throughput without exceeding the physical limitations of the @dsp blocks. The number of @dsp blocks available for convolution layer instantiation is constrained to 80% of the device's total @dsp resources, accounting for overhead from auxiliary framework components.
+
+=== Device Access and Control
+
+Hardware test processes gain exclusive access to individual boards through a session-based allocation mechanism. The @ci runner initiates a hardware session by specifying the required @fpga and network device identifiers, along with optional tags that denote specific networking capabilities or certification status. This tagging system ensures that only validated devices are selected for measurement tasks, thereby maintaining consistency across all experimental runs. The centralized network topology enables simultaneous access to multiple boards, facilitating parallel synthesis operations while maintaining sequential testing on individual devices to eliminate cross-configuration interference.
