@@ -17,7 +17,7 @@ The convolution layer serves as the primary computational unit under test. Withi
 
 === Auxiliary Components
 In-hardware random number generators are used to provide repeatable and realistic conditions for the convolution layer to operate in. Linear-feedback shift register (@lfsr) based XORshift random number generators are used to fill the layers kernel parameters and provide the necessary forward and backward pixel data to perform convolution calculations. 
-The random number generators provides 32-bit floating point values and has two operating modes which are set at compile time, allowing for either fully randomized numbers or changes limited to only the floating numbers mantissa, constraining the spread of the output. Each generators seed is derived from a master seed, with an offset to decorrelate their outputs
+The random number generators provides 32-bit floating point values and has two operating modes which are set at compile time, allowing for either fully randomized numbers or changes limited to only the floating numbers mantissa, constraining the spread of the output. Each generators seed is derived from a master seed, with an 8-bit left and right shift decoupling the provided seed values for the two pixel data generators and the kernel parameter generator respectively.
 While this creates a small hardware overhead it removes the need to communicate with the @fpga directly during testing, removing potential bandwidth limitations for large layer configurations and speeding up calculations due to avoiding added network latency.
 
 === Configuration and Control Interface
@@ -28,11 +28,12 @@ The hardware exposes a minimal Command/Control Interface (@cci) to synchronize e
 - a start signal that triggers caluclations
 - a completion signal that triggers once calculations are complete
 
-After a seed value is received, kernel element values are generated and image data generators are primed. Once a valid start signal is received, the convolution layer begins execution. The required number of frames to be processed by the layer is determined as a function of the configured execution time:
+The internal measurment procedure as shown in (img waveform) is triggered once a seed value is received by the device (1), which is distributed to all instantiated RNG's. A random number generator begins filling the convolution layers's kernel parameters (2), after which the layer waits for the start signal (3). Once it is received, random number generators begin generating pixel data streams for the convolution layer to process. Finished frames are counted (4), with the required number of frames to be processed by the layer being determined as a function of the configured execution time:
 
 - $ "frames" = f_"clk" / "cpf" times "time"  $
 
-where $f_"clk"$ is the layers operaitng frequency and $"cpf"$ the theoretical cycles per frame metric of the current configuration. The completion signal allow the measurement infrastructure to precisely determine the active computation phase, excluding idle or configuration overhead from power measurements.
+where $f_"clk"$ is the layers operaitng frequency and $"cpf"$ the theoretical cycles per frame metric of the current configuration. Once all frames have been processed, the layer sets a completion flag (5) that is monitored by the measurment client. The completion signal allow the measurement infrastructure to precisely determine the active computation phase,enabling targeted testing of the layer's power consumption during active and idle phases.
+
 
 A toplevel handles the boards network and monitoring as well as memory arbitration. It provisions an Ethernet/@mac interface for communication, a @udp control and monitoring protocol, handles the @cci interface and provides the necessary clock domains for the layer to operate in (including the multipumping and ethernet clock). The setup is able to adapt to different different hardware and network components and will change its configuration accordingly.
 
