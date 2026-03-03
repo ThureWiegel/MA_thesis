@@ -267,7 +267,7 @@ Power measurement is triggered after baseline measurements complete by sending e
 
 
 
-== Data processing and metric derivation
+== Data processing and metrics
 
 Raw measurement results are returned from each test job in @json format via the @mqtt telemetry interface. Each measurment sample contains the following data fields:
 
@@ -282,17 +282,20 @@ Of these, the device identifier, timestamp, instantaneous power $ P $, and cumul
 
 Once measurements are completed, the raw telemetry data and layer permutation metadata (parallelism factors, convolutional geometries) for all generated layer permutations within a single test run is downloaded via the GitLab @api. This process automatically skips jobs that failed during synthesis or measurement, ensuring that only successfully completed tests are included in the analysis.
 
-Arria10 class devices are provided power via their respective 12V PCIe slots, while Agilex 7 devices draw power from two auxiliary PCIe power connectors in addition to the PCIe slot. (table sampling freq) shows the average sampling frequency for each returned power value by device. Individual sampling rates for Agilex 7 devices are lower due to the $approx 60 "Hz"$ overall sampling rate of the power monitor being split between three measurement probes.
-To obtain comparable power values for each device class, the three power data streams of Agilex 7 devices are linearly interpolated to a common timestamp base of XX Hz and summed to obtain true total power for the device.
+(table sampling freq)
+
+Arria10 class devices are provided power via their respective 12V PCIe slot $P_"pcie"$, while Agilex 7 devices draw power from two auxiliary PCIe power connectors $P_"ext1" and P_"ext2"$ in addition to the PCIe slot. (table sampling freq) shows the average sampling frequency for each returned power value by device. Raw measurements indicate that $P_"ext2"$ is the dominant measurement stream for Agilex devices, with $P_"pcie"$ and $P_"ext1"$ staying constant at $P_"pcie" approx 6.5W$ and $P_"ext1" approx 12.6W$ respectively (img power rails).
+To obtain comparable power values for each device class, the three power streams of Agilex 7 devices are linearly interpolated to a common timestamp base of 5 Hz and summed to obtain true total power for the device. 
+
+(img power rails)
 
 *Timestamp normalization.* To enable temporal comparison across measurements, all timestamps $ T $ are offset such that each measurement begins at $ T = 0 $. Given that phase durations (baseline, active measurement) remain constant across tests, this normalization simplifies the identification and extraction of measurement windows for baseline and active phases.
 
 *Noise characteristics and smoothing.* Raw power valies exhibit significant noise and device-specific jitter. Average peak-to-peak deviations for both devices raw and unfiltered power data are shown in (table jitter).
 
-To remove measurement outliers and excessive jitter while preserving fundamental power trends, Butterworth filtering is applied to the raw power trace $ P(t) $. A second order low pass Butterworth filter was chosen for its balance between effective jitter and oscillation reduction while preserving the overall shape of the power trace. For baseline smoothing, a cutoff frequency of 0.5 Hz was chosen to get a maximally stable baseline power draw for the thermically stable idle phase of the test. The active measurment phase is filtered using a cutoff frequency of 0.3 Hz provides effective smoothing while being more permissive of changes in the devices operaitng conditions during active computation. Filtering is applied independently to the baseline and active phases as discrete blocks. This approach avoids blurring at the phase transition and accommodates the differing window sizes. (img raw vs smooth 1, 2) show the effect smoothing has on the raw power trace for measurements on both devices, with baseline and active measurement phases highlighted in green. 
+To remove measurement outliers and excessive jitter while preserving fundamental power trends, Butterworth filtering is applied to the raw power trace $ P(t) $. A second order low pass Butterworth filter was chosen for its balance between effective jitter and oscillation reduction while preserving the overall shape of the power trace. Due to their differing sampling rates, measurements from the two device classes are filtered independently using device-specific cutoff frequencies. For Arria 10 measurements, a 0.1Hz cutoff frequency provides effective smoothing while preserving the overall power trend, while for Agilex 7 measurements, a slightly higher cutoff frequency of 0.3 Hz is used to account for the lower sampling rate. This split reduces jitter to a minimum for both devices while preserving overall trends in the data. (img raw vs smooth 1, 2) show the effect smoothing has on the raw power trace for measurements on both devices, with baseline and active measurement phases highlighted in green. 
 
-// For the baseline phase, a 60-sample moving-average window is used. At a sampling rate of 60.1 Hz, this corresponds to $approx 1$ second of data and provides sufficient smoothing given the low computational load and minimal drift during idle operations. For the active measurement phase, a 120 sample window ($approx$ 2 seconds) is applied to account for slightly elevated jitter observed during computation and to bias the smoothed trace toward longer-term thermal trends. In rare cases where insufficient data points are available, i.e. due to data gaps, delayed @cci interaction or premature test termination, the moving-average window is reduced dynamically to fit the available samples while maintaining smoothing quality.
-
+(img raw vs smooth 1, 2)
 
 Based on the smoothed power measurements, average power usage values are calculated separately for the idle and active phases. Baseline (idle) power usage is calculated by averaging the samples in the interval $[T_0, T_60]$. The average power usage for the active phase is calculated from the interval $[T_("max"-65), T_("max"-5)]$. Offsetting the active testing window back by 5 seconds avoids measurement anomalies that occur when the layer finishes calculations.
 The average baseline power is defined as
@@ -329,6 +332,8 @@ Several factors affect the internal and external validity of the measurements. T
 
 - *Measurement noise and jitter.* Raw power telemetry is noisy and shows device-specific jitter. Global smoothing reduces variance but does not remove all fluctuations. (Table jitter) shows the quantized residual (post-smoothing) deviations per device for Arria and Agilex boards, with (p2p) denoting the maximum measured deviation for the measurement window. Hence, configurations with small power deltas (delta P_config < 0.5 W) are excluded from analysis to avoid noise-dominated results. Relatively long measurement periods of 60s ($approx$ 3600 samples) are used to average out transient spikes in measured device power draw.
 (table: Arria / Agilex : std:dev | peak to peak)
+
+(table jitter)
 
 - *Device offsets and board-to-board variance.* Baseline (idle) power differs between devices by up to ~1 W, and minor variance in cooling can shift power values. This is handled by subtracting per-run baseline power to report $delta\_power$, but it limits comparability of absolute power across boards and configurations. Cross-device comparisons are therefore presented primarily in relative terms and trends rather than absolute efficiency changes.
 
