@@ -139,14 +139,13 @@ The remaining set of constraint layers is further analyzed to identify the most 
 - input and output spatial resolution, and
 - input and output channel configurations ($C_"in", C_"out"$).
 
-(img 1 kernel distribution barchart)
-(img 2 spatial distribution plot)
-(img 3 channel count distribution plot)
-
 The kernel size distribution for the extracted unique layers is shown in (img 1 kernel). It highlights that kernel geometries are heavily concentrated around 3x3 kernels, which account for $approx 65%$ of all feasible layers. Larger kernel sizes are increasingly less common, and top oout at 11x11 for regular, non Transformer based convolutional layers. 
 Spatial resolutions as shown in (img 2 spatial) cluster primarily around lower-dimensionality feature maps, with 14x14 being the most prevalent, closely followed by 7x7 and 28x28. The analysis also shows that spatial reductions by factor 0.5 between input and output appear commonly in lower spatiality ranges. 
 Channel configurations are predominantly symmetric, with $approx 72.2%$ of layers exhibiting equal input and output channel counts, while $approx 28.8%$ correspond to asymmetric expansions or reductions. (img 3 channel) shows the 30 most common channel configuration pairs and their relative occurrence frequencies. This clearly shows the prevalent symmetry and weighting towards $C_"in"/C_"out" >= 250$ for most layers.
 
+(img 1 kernel distribution barchart)
+(img 2 spatial distribution plot)
+(img 3 channel count distribution plot)
 
 
 

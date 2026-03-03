@@ -6,8 +6,7 @@ The framework automates the testing process. Layer specifications provided by th
 
 This chapter examines the framework's hardware components, control infrastructure, measurement protocols, and test execution flow. Fig 1 illustrates the end-to-end architecture and data flow within the framework.
 
- -- Fig 1: Architecture Overview
-
+(img architecture overview)
 
 == Hardware Components
 The measurement framework employs a set of parametric hardware components implementing a convolution layer together with the required in-hardware support logic. All components are implemented in SpinalHDL and instantiated during the generation of individual layer configurations.
@@ -34,8 +33,9 @@ The internal measurment procedure as shown in (img waveform) is triggered once a
 
 where $f_"clk"$ is the layers operaitng frequency and $"cpf"$ the theoretical cycles per frame metric of the current configuration. Once all frames have been processed, the layer sets a completion flag (5) that is monitored by the measurment client. The completion signal allow the measurement infrastructure to precisely determine the active computation phase,enabling targeted testing of the layer's power consumption during active and idle phases.
 
+(img waveform)
 
-A toplevel handles the boards network and monitoring as well as memory arbitration. It provisions an Ethernet/@mac interface for communication, a @udp control and monitoring protocol, handles the @cci interface and provides the necessary clock domains for the layer to operate in (including the multipumping and ethernet clock). The setup is able to adapt to different different hardware and network components and will change its configuration accordingly.
+A universal toplevel handles the boards network and monitoring as well as memory arbitration. It provisions an Ethernet/@mac interface for communication, a @udp control and monitoring protocol, handles the @cci interface and provides the necessary clock domains for the layer to operate in (including the multipumping and ethernet clock). The setup is able to adapt to different different hardware and network components and will change its configuration accordingly.
 
 
 
@@ -73,7 +73,6 @@ Each test is divided into distinct phases: flashing, warm-up, baseline measureme
 Following warm-up, a baseline (idle) measurement is taken. For each configuration, the device is first kept idle while the measurement client records power values from the telemetry stream. This baseline is later used to calculate the impact different layer configurations have on the power increase and to detect anomalous operating conditions. At the end of the baseline phase, the client sends a 32 bit seed value and generation strategy for the random number generators via the @cci and issues a start signal to initiate the actual computation.
 
 The duration of the active test phase is configured per layer in the @json manifest and is expressed in seconds. During this period, the client continuously records power and status data while monitoring the finish signal returned by the hardware. Once the finish signal is received, the client stops the measurement, terminates the connection for the current configuration, and proceeds to flash the next bitstream to the device. The tests duration is freely configurable although longer test durations are preferred because they improve statistical robustness and allow the system to remain in a thermally stable region. In practice, this has to be balanced with an increase in data volume and post-processing time.
-
 
 == Hardware Setup
 
