@@ -8,6 +8,15 @@ This chapter examines the framework's hardware components, control infrastructur
 
 (img architecture overview)
 
+
+
+
+
+
+
+
+
+
 == Hardware Components
 The measurement framework employs a set of parametric hardware components implementing a convolution layer together with the required in-hardware support logic. All components are implemented in SpinalHDL and instantiated during the generation of individual layer configurations. 
 
@@ -51,17 +60,31 @@ A universal toplevel handles the boards network and monitoring as well as memory
 
 
 
+
+
+
+
+
+
+
 == Framework Control
 The measurement framework runs on dedicated GitLab @cicd infrastructure to offload computation and to enable the use of distributed hardware for parallel synthesis operations. A parent jobs generates hardware projects according to provided layer configurations, after which a child pipeline is triggered that synthesizes, flashes and measures individual permutations, with a focus on consistant conditions and comparability
 
 === External interfaces
-Layer configurations are presented to the @ci via a @json manifest containing named convolution layers with all relevant hyperparameters, layer operating mode flags and optional filters. The measuring process is started by setting a @ci variable denoting the number of samples/permutations per layer. Once the pipeline starts, interaction is constaraint to these inputs and to the retrieval of result artifacts once all tests have been completed.
+Layer configurations are presented to the @ci via a @json manifest containing named convolution layers with all relevant hyperparameters, layer operating mode flags and optional filters.  The measuring process is started by setting a @ci variable denoting the number of samples/permutations per layer. Once the pipeline starts, interaction is constaraint to these inputs and to the retrieval of result artifacts once all tests have been completed.
 Artifacts collect testing results and present them as easily parsable time series data. They also contain snapshots of the synthesis process to facilitate local testing and auditing should individual layer configurations behave anomalously.
 
 === Internal Control
 During project file generation, layer permutations are produced according to resource and filter constraints and corresponding synthesis jobs are created. Due to internal GitLab @ci limitations on the number of allowed child jobs and to reduce the impact on runner availability, synthesis jobs are batched together should their total number per pipeline exceed 40, with excess synthesis operations being processed sequentially as part of the same job.
 Following the synthesis, a hardware test stage is triggered, processing the generated bitsreams sequentially on a designated device. This avoids configurations for the same layer being tested on different @fpga boards, which might introduce hardware related variability and make direct comparisons between configurations difficult. 
 Hardware tests run on predetermined "good" @fpga boards and network interfaces selected via internal @ci tags. These devices have been verified to produce reliable, consistent data, allowing for repucible and comparable measurements across various layer configurations and test runs.
+
+
+
+
+
+
+
 
 
 
@@ -75,6 +98,13 @@ The following section details the measurement flow in more detail, including ind
 
 
 
+
+
+
+
+
+
+
 == Measurment Flow
 The measurement framework is configured to test layer configurations sequentially, with each configured layer being assigned and locked into a single device. Multiple devices can perform testing in parallel should sufficient hardware resources be available. For each device, the order of layer configurations is randomized and all tests are run with comparable durations and baseline conditions to enable meaningful comparisons across configurations.
 
@@ -83,6 +113,16 @@ Each test is divided into distinct phases: flashing, warm-up, baseline measureme
 Following warm-up, a baseline (idle) measurement is taken. For each configuration, the device is first kept idle while the measurement client records power values from the telemetry stream. This baseline is later used to calculate the impact different layer configurations have on the power increase and to detect anomalous operating conditions. At the end of the baseline phase, the client sends a 32 bit seed value and generation strategy for the random number generators via the @cci and issues a start signal to initiate the actual computation.
 
 The duration of the active test phase is configured per layer in the @json manifest and is expressed in seconds. During this period, the client continuously records power and status data while monitoring the finish signal returned by the hardware. Once the finish signal is received, the client stops the measurement, terminates the connection for the current configuration, and proceeds to flash the next bitstream to the device. The tests duration is freely configurable although longer test durations are preferred because they improve statistical robustness and allow the system to remain in a thermally stable region. In practice, this has to be balanced with an increase in data volume and post-processing time.
+
+
+
+
+
+
+
+
+
+
 
 == Hardware Setup
 
