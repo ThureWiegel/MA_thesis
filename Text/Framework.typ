@@ -9,14 +9,15 @@ This chapter examines the framework's hardware components, control infrastructur
 (img architecture overview)
 
 == Hardware Components
-The measurement framework employs a set of parametric hardware components implementing a convolution layer together with the required in-hardware support logic. All components are implemented in SpinalHDL and instantiated during the generation of individual layer configurations.
+The measurement framework employs a set of parametric hardware components implementing a convolution layer together with the required in-hardware support logic. All components are implemented in SpinalHDL and instantiated during the generation of individual layer configurations. 
 
 === Convolution Layer Implementation
-The convolution layer serves as the primary computational unit under test. Its hardware implementaion is latgely based on the @nada framework developed by. This framework builds upon the @nada framework as described in section (related work) by generating a reduced layer implementaion within a custom control toplevel with reduced functionality. Within the bounds of available hardware resources, the layer implementation offers full control over basic geometries such as the input spatial dimesion, kernel dimensions ($k_h times k_w$), stride, padding and feature map channel counts. Additionally, regarding implementation on @fpga/pl, hardware parallelization factors can be set. Special operating modes implemented include $2 times$@dsp multipumping via a dedicated clock domain, inference only mode that omits backward passes and parameter updates as well as a special center-skipping convolution mode. This level of parameterization enables a single hardware template to realize a wide range of convolution configurations without structural changes.
+The comvolutional layer hardware implementation serves as the primary unit under test, with its design maximising configurability while maintaining a consistent and reproducible hardware structure across different layer configurations. This framework is largely built on the @nada framework developed discussed in Chapter 3, with modifications and extensions to support the specific measurement goals of this study. In Contrast to the work by [Stabernack et al], this frameworks circumvents the extensive planning and training toolset present in the @nada workflow and manually implements a convolution layer and seperate testing control. The convolution layers hardware mapping as defined in @nada is retained, with a custom control toplevel being used to manage the layers operation during testing, memory management and communication with the measurement client. This toplevel is designed to be minimalistic, exposing only the necessary control signals for synchronizing with the measurement client and managing the layer's operation, while omitting additional features present in @nada that are not relevant for the testing process. 
+The convolution layer's design allows for full control over key architectural parameters such as input spatial dimensions, kernel size, stride, padding and feature map counts. In addition, hardware level parallelization strategies and special operating modes, such as multipumping and operating frequencies, can be configured to manage the layers mapping to the @fpga/pl hardware. This level of configurability allows for a wide range of convolutional layer variants to be represented and various operating conditins to be systematically tested using a unified hardware design.
 
-=== Auxiliary Components
-In-hardware random number generators are used to generate the random convolution parameters as well as testing pixel data streams for calculations. For this, Marsaglia's Linear-feedback shift register (@lfsr) XORshift random number generator was chosen because of its relative implementation simplicity and output robustness. It operates on 32-bit floating point values and has allows for dynamic strategy changes by the @cci. The $"strategy"$ flag allows for either fully randomized numbers or generation limited to only the numbers mantissa, constraining the spread of the output. The algorithms pseudocode as implemented is provided in (algo RNG). The shift value triple chosen as $(a,b,c) = (5, 13, 6)$, as these values are preverified by Marsaglia. Each generators seed is derived from a master seed, with an 8-bit left and right shift decoupling the provided seed values for the two pixel data generators and the kernel parameter generator respectively.
-While there is a hardware overhead associated with in hardware RNG's, they remove the need to communicate with the @fpga directly during testing, removing potential bandwidth limitations for large layer configurations and speeding up calculations due to avoiding added network latency.
+=== Random Number Generation
+In-hardware random number generators are used to generate the random convolution parameters as well as forward and backward pixel data streams for convolution calculations. For this, Marsaglia's Linear-feedback shift register (@lfsr) XORshift random number generator was chosen because of its relative implementation simplicity and output robustness. It operates on 32-bit floating point values and has allows for dynamic strategy changes by the @cci. The $"strategy"$ flag allows for either fully randomized numbers or generation limited to only the numbers mantissa, constraining the spread of the output. The algorithms pseudocode as implemented is provided in (algo RNG). The shift value triple chosen is $(a,b,c) = (5, 13, 6)$, as these values are preverified by Marsaglia. Each generators seed is derived from a master seed, with an 8-bit left and right shift decoupling the provided seed values for the two pixel data generators and the kernel parameter generator respectively.
+While there is some resource overhead associated with in hardware RNG's, this implementation removes the need to communicate with the @fpga directly during testing, i.e. for sending pixel data generated off device, removing potential bandwidth limitations for large layer configurations and speeding up calculations due to avoiding added network latency.
 
 (Algo RNG)
 
@@ -30,13 +31,21 @@ The hardware exposes a minimal Command/Control Interface (@cci) to synchronize e
 
 The internal measurment procedure as shown in (img waveform) is triggered once a seed value is received by the device (1), which is distributed to all instantiated RNG's. A random number generator begins filling the convolution layers's kernel parameters (2), after which the layer waits for the start signal (3). Once it is received, random number generators begin generating pixel data streams for the convolution layer to process. Finished frames are counted (4), with the required number of frames to be processed by the layer being determined as a function of the configured execution time:
 
-- $ "frames" = f_"clk" / "cpf" times "time"  $
+$
+  "frames" = f_"clk" / "cpf" times "time"
+$
 
-where $f_"clk"$ is the layers operaitng frequency and $"cpf"$ the theoretical cycles per frame metric of the current configuration. Once all frames have been processed, the layer sets a completion flag (5) that is monitored by the measurment client. The completion signal allow the measurement infrastructure to precisely determine the active computation phase,enabling targeted testing of the layer's power consumption during active and idle phases.
+where $f_"clk"$ is the layers operaitng frequency and $"cpf"$ the theoretical cycles per frame metric of the current configuration, derived as the maximum of the theoretical forward and backward pass cycles per frame, as these are processed sequentially in the current implementation:
+
+$
+  "cpf" = max("cpf"_"forward", "cpf"_"backward")
+$
+
+Once all frames have been processed, the layer sets a completion flag (5) that is monitored by the measurment client. The completion signal allow the measurement infrastructure to precisely determine the active computation phase,enabling targeted testing of the layer's power consumption during active and idle phases.
 
 (img waveform)
 
-A universal toplevel handles the boards network and monitoring as well as memory arbitration. It provisions an Ethernet/@mac interface for communication, a @udp control and monitoring protocol, handles the @cci interface and provides the necessary clock domains for the layer to operate in (including the multipumping and ethernet clock). The setup is able to adapt to different different hardware and network components and will change its configuration accordingly.
+A universal toplevel handles the boards network and monitoring as well as memory arbitration. It provisions an Ethernet/@mac interface for communication, a @udp control and monitoring protocol, handles the @cci interface and provides the necessary clock domains for the layer to operate in (including the multipumping and ethernet clock). The setup is able to adapt to different hardware and network components and will change its configuration accordingly.
 
 
 
@@ -81,7 +90,7 @@ The measurement framework operates on a dedicated @fpga cluster with centralized
 
 === Device Specifications
 
-The framework utilizes two classes of @fpga boards: the *Intel Arria 10 GX 1150* development board and the *BittWare IA-840F* featuring the Intel Agilex 7 @fpga @soc. While a total of 12 boards are available across both platforms, only a subset has been certified for measurement purposes. Boards are classified as "good" based on their ability to produce consistent, reproducible power measurements across multiple test runs. This certification process identified 3 reliable Arria 10 boards (from 8 total) and 2 reliable Agilex 7 boards (from 4 total). All reported measurements are exclusively obtained from these certified devices to ensure data validity and comparability.
+The framework utilizes two classes of @fpga boards: the *Intel Arria 10 GX 1150* development board and the *BittWare IA-840F* featuring the Intel Agilex 7 @fpga @soc. While a total of 12 boards are available across both platforms, only a subset has been certified for measurement purposes. Boards are classified as "good" based on their ability to be flashed successfully for an indefinite number of tests and their ability to produce consistent and reproducible power measurements across multiple test runs. Certification for both device types mirrored full measurement runs, with a reduced number of permutations and a focus on high resource utilization. This certification process identified 3 reliable Arria 10 boards (from 8 total) and 2 reliable Agilex 7 boards (from 4 total). All reported measurements are exclusively obtained from these certified devices to ensure data validity and comparability.
 
 | Specification | Arria 10 GX 1150 | BittWare IA-840F |
 | :--- | :---: | :---: |
