@@ -1,0 +1,54 @@
+{
+    "models": [
+        {
+            "name": "arria-baseline3-1",
+            "device": "arria10gx1150",
+            "shape": [14, 14,  88],
+            "right_channels": 88,
+            "parameters": {
+                "kernel_shape": [3, 3],
+                "stride": [1, 1],
+                "pre_pads": [1, 1],
+                "post_pads": [1, 1],
+                "use_multipumping": false,
+                "inference_only": false
+            },
+            "time": 240,
+            "frequency": 150
+        },
+        {
+            "name": "arria-baseline3-2",
+            "device": "arria10gx1150",
+            "shape": [14, 14, 90],
+            "right_channels": 90,
+            "parameters": {
+                "kernel_shape": [3, 3],
+                "stride": [1, 1],
+                "pre_pads": [1, 1],
+                "post_pads": [1, 1],
+                "use_multipumping": false,
+                "inference_only": false
+            },
+            "time": 240,
+            "frequency": 150
+        },
+        {
+            "name": "arria-baseline3-3",
+            "device": "arria10gx1150",
+            "shape": [14, 14, 90],
+            "right_channels": 94,
+            "parameters": {
+                "kernel_shape": [3, 3],
+                "stride": [1, 1],
+                "pre_pads": [1, 1],
+                "post_pads": [1, 1],
+                "use_multipumping": false,
+                "inference_only": false
+            },
+            "time": 240,
+            "frequency": 150
+        }
+    ],
+    "filters": {
+    }
+}
