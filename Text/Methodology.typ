@@ -120,16 +120,17 @@ $"Mem"_"l" approx "MacOp"_"l" times 4$
 
 where the factor 4 corresponds to the number of bytes per fp32 parameter value. While this approximation neglects auxiliary memory overhead in the design as well as dynamic memory utilization fluctuations from different layer operating modes, it nevertheless provides a consistent and architecture-agnostic estimate suitable for feasibility screening.
 
-Layers whose estimated memory requirements $"Mem"_"l"$ exceed the available device memory are excluded from further consideration and sample selection. To account for framework overheads, intermediate buffers, and potential replication, as well as to reduce compile time during configuration generation, an additional overhead factor is applied. (Table overhead) shows the proportion of layers that fit into each device's SRAM under two overhead factors: 0.8, representing the default factor used throughout the NADA framework, and 0.5, representing a more conservative factor that trades reduced resource utilization for increased test throughput.
+Layers whose estimated memory requirements $"Mem"_"l"$ exceed the available device memory are excluded from further consideration and sample selection. To account for framework overheads, intermediate buffers, and potential replication, as well as to reduce compile time during configuration generation, an additional overhead factor is applied. (Table mem overhead) shows the proportion of layers that fit into each device's SRAM under two overhead factors: 0.8, representing the default factor used throughout the NADA framework, and 0.5, representing a more conservative factor that trades reduced resource utilization for increased test throughput.
 
 The comparison reveals at most a $5.5%$ difference in layer coverage between the two factors, suggesting that the overhead constraint is not the primary limiting factor for most architectures. However, this analysis shows that a small subset of model families, primarily EfficientNet and ConvNeXt, cannot be adequately covered using the available device classes, with at most 61.5% (EfficeintNet) and 72.0% (ConNeXt) of their layers satisfying the memory constraints on the larger Agilex boards even under the more lenient 0.8 overhead factor.  For this study, the 0.5 overhead factor was chosen as a soft upper limit in sample selection, with selected configurations satisfying $"Mem"_"l" <= "Memory"_"device" dot 0.5$.
 
-(table overhead) Layers representable by FPGA
+(table mem overhead) Layers representable by FPGA
 | Device | 0.5 overhead | 0.8 overhead |
 | :--- | :---: | :---: |
 | Arria 10 GX | 57.3% | 62.8% |
 | Agilex 7 | 76.5% | 81.6% |
 
+While memory usage per test can be controlled as described above, total @dsp usage can not. As configured, parallelism factors are maximised for each permutation, while remining within resource constraints. This also means that total @dsp usage for full and inference-only operating modes can not be directly compared, as the latter allows for higher parallelism factors and therefore higher @dsp usage in the forward path due to not provisioning @dsp resources for the backwards pass and parameter updates.
 
 === Distributional Analysis of Feasible Layers
 
