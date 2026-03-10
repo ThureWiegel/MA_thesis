@@ -144,9 +144,10 @@ Hardware tests run on predetermined "good" @fpga boards and network interfaces s
 == Measurement Infrastructure
 The foundation of the power measurement framework is the measurement client. It is responsible for sequencing tests, managing device connections, provisioning configuration and control signals, and collecting and storing measurement results in a reproducible manner. By centralizing these responsibilities, the framework decouples experiment control from specific board hardware and the underlying @ci and framework management infrastructure.
 
+The measurement client used in this work was originally developed in a prior thesis within the research group. In this study, it is integrated into the automated @ci workflow and adapted for per-configuration bitstream flashing, @cci\-based phase synchronization, and reproducible artifact generation.
+
 As outlined in the previous section, the hardware test stage is triggered once synthesis completes, with every individual layer configuration defined in the manifest generating its own measurement client instance. During testing, each instance establishes a connection to a designated @fpga device and subscribes to its accompanying telemetry data stream. Once a stable connection is established, two parallel tasks are started: one controls the hardware tests via the command/control interface, while the other continuously samples power and status data from the telemetry stream's @mqtt interface. For each configuration, the corresponding bitstream generated in the synthesis pipeline is flashed onto the device, after which the measurement client uses the @cci to configure the layer for testing and synchronize the relevant start/stop with the @mqtt listener. This tight coupling of control and telemetry tasks ensures nuanced authority over which computation and idle phases are captured in the recorded power data.
 
-The following section details the measurement flow, including individual phases and considerations around testing and infrastructure limitations.
 
 
 
