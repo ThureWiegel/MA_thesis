@@ -9,25 +9,25 @@
 - Contributions
 
 3. Theoretical Background
-- CNN inner workings
-- Convolution operations
-- FPGA inner workings (dsp <-> bram)
-- Spinal HDL quick introduction
-- Energy & performance metrics on FPGAs
+- CNN Fundamentals
+- FPGA fundamentals
+- Hardware mapping
+- Power / Energy
 
 4. Related Work
-- NN Accelerators (vs gen purpose hardware)
-- FPGA as NN Accelerator (approaches, optimizations)
-- Power Measurement in FPGA Accelerators, efficiency gains
-- (Most) Common model structures
+- CNN accelerators
+- FPGA accelerators
 - NADA
+- Power Measurement in FPGA Accelerators, efficiency gains
+- Research Gap
 
 5. Measurement Framework Description
 - Intro / Overview
 - Hardware Components
-     - Conv layer
-     - Aux components (rng, toplevel)
-     - Config / CCI interface
+    - Conv layer
+    - Adaption from NADA
+    - Aux components (rng, toplevel)
+    - Config / CCI interface
 - Framework control
     - external interfaces
     - internal control
@@ -36,18 +36,27 @@
 - Hardware setup
     - devices
     - device access and control
+- Limitations
 
 6. Measurement Methodology
 - Overview and Study design
 - Parameter space
     - Tunable params
         - Conv / hardware params
+        - Hardware Params
     - Constraint params
 - Model extraction
 - Layer importance Analysis
+    - Layer set processing
+    - Compute proxy
+    - Memory proxy
     - Statistical analysis to find most important models
 - Experimental Design
-    - Generics Variations → parallelizations
+    - Design rationale, sampling strategy
+    - Test config design
+    - Generics Variations, coverage
+    - Congig generation
+    - Hardware op. parameters
 - Measurement Procedure
 - Data processing
     - Metrics
