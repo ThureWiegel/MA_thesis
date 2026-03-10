@@ -31,10 +31,56 @@ This framework is largely built on the @nada framework discussed in Chapter 3, w
 The convolution layer's hardware mapping as defined in @nada is retained. The following components were newly implemented for this study: a custom control toplevel managing layer operation, memory arbitration, and communication with the measurement client; the Command/Control Interface (@cci) for synchronizing test execution; and the in-hardware random number generator (@rng) component for on-device image data and parameter generation. The custom toplevel is designed to be minimalistic, exposing only the control signals required for synchronization with the measurement client and management of the layer's operation, while omitting additional @nada features that are not relevant to the measurement process.
 
 === Random Number Generation
-In-hardware random number generators are used to generate random convolution parameters, forward-pass input pixel data, and backward-pass gradient data streams for convolution calculations. For this, Marsaglia's Linear-feedback shift register (@lfsr) XORshift random number generator was chosen because of its relative implementation simplicity and output robustness. It operates on 32-bit floating point values and allows dynamic strategy changes via the @cci. The $"strategy"$ flag allows either fully randomized numbers or generation limited to the number's mantissa, constraining the spread of the output. The algorithm's pseudocode as implemented is provided in (algo RNG). The shift value triple chosen is $(a,b,c) = (5, 13, 6)$, as these values are preverified by Marsaglia. Each generator's seed is derived from a master seed: the parameter generator uses the unshifted seed, while the forward and backward data generators are 8-bit left- and right-shifted, respectively, to decorrelate their output sequences.
+In-hardware random number generators are used to generate random convolution parameters, forward-pass input pixel data, and backward-pass gradient data streams for convolution calculations. For this, Marsaglia's Linear-feedback shift register (@lfsr) XORshift random number generator was chosen because of its relative implementation simplicity and output robustness. It operates on 32-bit floating point values and allows dynamic strategy changes via the @cci. The $"strategy"$ flag allows either fully randomized numbers or generation limited to the number's mantissa, constraining the spread of the output. The algorithm's pseudocode as implemented is provided in Algorithm 1. The shift value triple chosen is $(a,b,c) = (5, 13, 6)$, as these values are preverified by Marsaglia. Each generator's seed is derived from a master seed: the parameter generator uses the unshifted seed, while the forward and backward data generators are 8-bit left- and right-shifted, respectively, to decorrelate their output sequences.
 While there is some resource overhead associated with in-hardware RNGs, this implementation removes the need for direct data transfer to the @fpga during testing. In particular, it avoids sending host-generated pixel data, reducing potential bandwidth limitations for large layer configurations and minimizing additional network latency.
 
-(Algo RNG)
+#algorithm-figure(
+  "Parallel Float Xorshift Generator",
+  vstroke: .5pt + luma(200),
+  {
+    import algorithmic: *
+
+    Procedure(
+      "Generate-Random",
+      ("seed", "strategy"),
+      {
+
+
+        While(
+          $"active"$,
+          {
+              {
+                IfElseChain(
+                  $"strategy" eq "True"$,
+                  {
+                    Assign[$"randomNums"."mantissa"$][$"xorshift""(randomNums"."mantissa")$]
+                  },
+                  {
+                    Assign[$"randomNums"$][$"xorshift""(randomNums")$]
+                  }
+                )
+                Return[$"randomNums"$]
+              }
+            
+          }
+        )
+      },
+    )
+
+    LineBreak
+
+    Function(
+      "xorshift",
+      ("x"),
+      {
+        Assign[$x$][$x xor (x << 5)$]
+        Assign[$x$][$x xor (x >> 13)$]
+        Assign[$x$][$x xor (x << 6)$]
+        Return[$x$]
+      },
+    )
+  }
+)
 
 === Configuration and Control Interface
 The hardware exposes a minimal Command/Control Interface (@cci) to synchronize execution with the external measurement system. The interface accepts:

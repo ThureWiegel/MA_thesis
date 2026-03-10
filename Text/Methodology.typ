@@ -43,7 +43,7 @@ In addition to the convolution geometry, the framework allows specifying device-
 
 === Constrained params
 Constrained parameters are derived from the tunable parameters during project generation and are limited by device resources. The layer's output spatial dimensions are derived from the input size (*$H/W$*) and the selected kernel (*$k$*), padding (*$P$*), and stride (*$S$*) through: 
-$$H/W_"out" = (H/W_"in"-k_"H/W"+2P_"H/W") / S$$
+$H/W_"out" = (H/W_"in"-k_"H/W"+2P_"H/W") / S$
 
 The most relevant constrained parameters for performance are the framework-specific parallelism factors of the convolution implementation, denoted here as *$P_"in"$*, *$P_"out"$*, and *$P_"spatial"$*. The channel parallelism value denotes how many input and output channels are processed concurrently, while spatial parallelism denotes how many spatial positions are computed in parallel. While these values can be fixed for targeted tests, during large-scale measurements they are generated automatically by enumerating all feasible parallelism choices under the platform's resource constraints. 
 
@@ -272,13 +272,13 @@ Power measurement is triggered after baseline measurements complete by sending e
 Raw measurement results are returned from each test job in @json format via the @mqtt telemetry interface. Each measurement sample contains the following data fields:
 
 1. The device identifier (mnemonic),
-2. The device voltage $ V $ in volts,
-3. The device current $ I $ in amperes,
-4. The instantaneous power $ P = V dot I $ in watts,
-5. The cumulative energy $ E $ in joules (running total),
-6. A timestamp $ T $ in UNIX format (seconds since January 1, 1970 UTC).
+2. The device voltage $V$ in volts,
+3. The device current $I$ in amperes,
+4. The instantaneous power $P = V \cdot I$ in watts,
+5. The cumulative energy $E$ in joules (running total),
+6. A timestamp $T$ in UNIX format (seconds since January 1, 1970 UTC).
 
-Of these, the device identifier, timestamp, instantaneous power $ P $, and cumulative energy $ E $ are relevant for subsequent analysis with other fields being discarded.
+Of these, the device identifier, timestamp, instantaneous power $P$, and cumulative energy $E$ are relevant for subsequent analysis with other fields being discarded.
 
 Once measurements are completed, the raw telemetry data and layer permutation metadata (parallelism factors, convolutional geometries) for all generated layer permutations within a single test run is downloaded via the GitLab @api. This process automatically skips jobs that failed during synthesis or measurement, ensuring that only successfully completed tests are included in the analysis.
 
