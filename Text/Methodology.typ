@@ -36,7 +36,7 @@ This section defines the parameter space explored in the convolution layer measu
 All tunable parameters are specified in the @json manifest provided with each measurement run. They define the basic convolution layer configuration and operating conditions, and set bounds within which the framework generates feasible configuration permutations. Tunable parameters are split into convolutional hyperparameters, which define the layer geometry, and hardware parameters, which influence how the computations are mapped to @fpga.
 
 === Convolution params
-The convolution parameters describe the tensor and kernel geometry of a configuration. Kernel height/width (*$k_h$, $k_w$*) define the size of the convolution's sliding window. The input spatial dimensions (*$H|W_"in"$*) and (*$H|W_"out"$*) define the size of the layer's input and output feature maps. The input and output channel counts (*$C_"in"$, $C_"out"$*) determine the number of feature maps processed by the layer.
+The convolution parameters describe the tensor and kernel geometry of a configuration. Kernel height/width (*$k_h$, $k_w$*) define the size of the convolution's sliding window. The input and output spatial dimensions (*$H_"in"$, $W_"in"$*) and (*$H_"out"$, $W_"out"$*) define the size of the layer's input and output feature maps. The input and output channel counts (*$C_"in"$, $C_"out"$*) determine the number of feature maps processed by the layer.
 
 === Hardware params
 In addition to the convolution geometry, the framework allows specifying device-level operating parameters. This includes the main operating frequency *$f_"clk"$*, which can be used to adapt measurements to different target devices and to evaluate sensitivity to varying operating conditions. The layer can be set to run in *inference-only* mode, which disables the backward pass and gradient updates. This can reduce memory usage and reflects the common deployment usage of such accelerators. @dsp *multipumping* can be enabled, assigning DSP blocks to a dedicated clock domain running at $2 times f_"clk"$ to increase effective computation throughput. Finally, the *skipcenter* operating mode omits the multiply-accumulate operation for the center pixel of each kernel, reducing @dsp and memory utilization for the convolution.
@@ -101,30 +101,30 @@ This section identifies the convolutional layers that are most relevant for hard
 
 === Layer Set Preprocessing
 
-Building on the filtered layer set defined in the previous section (i.e., after removing invalid ONNX entries, pointwise $1 times 1$ convolutions, and spatially collapsed $1 times 1$ feature maps), preprocessing focuses on consolidation for unbiased analysis. Duplicate layers with identical convolution geometry within the same architecture are merged, while their occurrence count $n_l$ is retained to preserve prevalence information. This prevents repeated blocks from over-dominating the sample while maintaining architecture-level frequency. After preprocessing, *511* unique layer configurations remain. Of these, 94 configurations are shared across multiple architectures. Combining layers present more than once leaves *417* total unique layer configurations.
+Building on the filtered layer set defined in the previous section (i.e., after removing invalid ONNX entries, pointwise $1 times 1$ convolutions, and spatially collapsed $1 times 1$ feature maps), preprocessing focuses on consolidation for unbiased analysis. Duplicate layers with identical convolution geometry within the same architecture are merged, while their occurrence count $n_L$ is retained to preserve prevalence information. This prevents repeated blocks from over-dominating the sample while maintaining architecture-level frequency. After preprocessing, *511* unique layer configurations remain. Of these, 94 configurations are shared across multiple architectures. Combining layers present more than once leaves *417* total unique layer configurations.
 
 === Compute Cost Proxy
 
-To better gauge the global importance of individual convolution layer configurations for test parameter selection, a static compute cost proxy is derived. This approximates the number of static, spatially independent multiply-accumulate operations (*MacOp*) per layer ($l\pl$) and is defined as
+To better gauge the global importance of individual convolution layer configurations for test parameter selection, a static compute cost proxy is derived. This approximates the number of static, spatially independent multiply-accumulate operations ($"MacOps"$) per layer $l$ and is defined as
 $
-"MacOp"(l) = k_h(l) dot k_w(l) dot C_"in"(l) dot C_"out"(l)
+"MacOps"(l) = k_h(l) dot k_w(l) dot C_"in"(l) dot C_"out"(l)
 $
 
 where $k_h$ and $k_w$ denote the layer's kernel height and width, and $C_"in"$ and $C_"out"$ denote the number of input and output channels, respectively. This captures the dominant arithmetic cost of a convolution independently of batch size and spatial resolution. This approach also separates the compute cost from the layer's operating mode, i.e. whether it is deployed in inference-only mode or full training mode including backward pass and gradient updates.
 
-To prevent layers that appear many times within a small number of models from dominating the analysis, the raw $"MacOp"$ cost is normalized by the number of submodels for a given architecture $n_m$ and the duplicate layer count as $"MacOp"_"normalized" = "MacOp" dot n_l / n_m$. The resulting score represents a *global compute pressure*, reflecting both the intrinsic cost of the layer and its prevalence across the extracted model set.
+To prevent layers that appear many times within a small number of models from dominating the analysis, the raw $"MacOps"$ cost is normalized by the number of submodels for a given architecture $n_m$ and the duplicate layer count $n_L$ as $"MacOps"_"norm" = "MacOps" dot n_L / n_m$. The resulting score represents a *global compute pressure*, reflecting both the intrinsic cost of the layer and its prevalence across the extracted model set.
 
 === Memory Cost Proxy and Feasibility Filtering
 
 In addition to compute cost, memory capacity represents a critical constraint for on-device computation. A conservative lower-bound proxy for memory consumption is therefore derived from the compute cost proxy under 32-bit floating point parameter storage assumptions:
 
-$"Mem"_"l" approx "MacOp"_"l" times 4$
+$"Mem"_l approx "MacOps"(l) times 4$
 
 where the factor 4 corresponds to the number of bytes per fp32 parameter value. While this approximation neglects auxiliary memory overhead in the design as well as dynamic memory utilization fluctuations from different layer operating modes, it nevertheless provides a consistent and architecture-agnostic estimate suitable for feasibility screening.
 
-Layers whose estimated memory requirements $"Mem"_"l"$ exceed the available device memory are excluded from further consideration and sample selection. To account for framework overheads, intermediate buffers, and potential replication, as well as to reduce compile time during configuration generation, an additional overhead factor is applied. (Table mem overhead) shows the proportion of layers that fit into each device's SRAM under two overhead factors: 0.8, representing the default factor used throughout the NADA framework, and 0.5, representing a more conservative factor that trades reduced resource utilization for increased test throughput.
+Layers whose estimated memory requirements $"Mem"_l$ exceed the available device memory are excluded from further consideration and sample selection. To account for framework overheads, intermediate buffers, and potential replication, as well as to reduce compile time during configuration generation, an additional overhead factor is applied. (Table mem overhead) shows the proportion of layers that fit into each device's SRAM under two overhead factors: 0.8, representing the default factor used throughout the NADA framework, and 0.5, representing a more conservative factor that trades reduced resource utilization for increased test throughput.
 
-The comparison reveals at most a $5.5%$ difference in layer coverage between the two factors, suggesting that the overhead constraint is not the primary limiting factor for most architectures. However, this analysis shows that a small subset of model families, primarily EfficientNet and ConvNeXt, cannot be adequately covered using the available device classes, with at most 61.5% (EfficientNet) and 72.0% (ConvNeXt) of their layers satisfying the memory constraints on the larger Agilex boards even under the more lenient 0.8 overhead factor. For this study, the 0.5 overhead factor was chosen as a soft upper limit in sample selection, with selected configurations satisfying $"Mem"_"l" <= "Memory"_"device" dot 0.5$.
+The comparison reveals at most a $5.5%$ difference in layer coverage between the two factors, suggesting that the overhead constraint is not the primary limiting factor for most architectures. However, this analysis shows that a small subset of model families, primarily EfficientNet and ConvNeXt, cannot be adequately covered using the available device classes, with at most 61.5% (EfficientNet) and 72.0% (ConvNeXt) of their layers satisfying the memory constraints on the larger Agilex boards even under the more lenient 0.8 overhead factor. For this study, the 0.5 overhead factor was chosen as a soft upper limit in sample selection, with selected configurations satisfying $"Mem"_l <= "Mem"_"device" dot 0.5$.
 
 (table mem overhead) Layers representable by FPGA
 | Device | 0.5 overhead | 0.8 overhead |
@@ -176,7 +176,7 @@ The experimental design is guided by three objectives: (1) to capture behavior r
 
 Based on the distributional analysis of feasible layers performed in (Section above), three key observations inform the sampling strategy:
 
-1. *Geometric symmetry and prevalence of small kernels.* The majority of real-world convolutional layers use symmetric kernel geometries ($k_h = k_w$) and symmetric spatial dimensions ($H_{in} = W_{in}$). Furthermore, $3 times 3$ kernels dominate the extracted layer set, accounting for approximately 65% of configurations. Small spatial resolutions ($14 times 14$, $7 times 7$, $28 times 28$) are also prevalent. This concentration reduces the parameter space that must be explored while still maintaining representativeness. Small kernels and spatial dimensions also reduce memory pressure and accelerate synthesis, making them practical choices for large-scale measurements.
+1. *Geometric symmetry and prevalence of small kernels.* The majority of real-world convolutional layers use symmetric kernel geometries ($k_h = k_w$) and symmetric spatial dimensions ($H_"in" = W_"in"$). Furthermore, $3 times 3$ kernels dominate the extracted layer set, accounting for approximately 65% of configurations. Small spatial resolutions ($14 times 14$, $7 times 7$, $28 times 28$) are also prevalent. This concentration reduces the parameter space that must be explored while still maintaining representativeness. Small kernels and spatial dimensions also reduce memory pressure and accelerate synthesis, making them practical choices for large-scale measurements.
 
 2. *Symmetric and moderately large channel counts.* Channel configurations tend to be symmetric ($C_"in" = C_"out"$) in approximately 72% of extracted layers, and the most common channel counts fall in the range of 200-300 input/output channels. Larger channel counts are desirable from a measurement perspective because they enable a wider range of parallelism factors and therefore better exploration of varying device hardware utilization. However, channel counts must remain within device memory constraints, particularly for the smaller Arria 10 device.
 
@@ -216,13 +216,13 @@ For each specified layer geometry, the automated framework described in (Chapter
 When selecting channel counts, special care is taken to avoid values that admit only a small number of non-trivial divisors, such as prime numbers, because these offer only trivial factorizations and therefore severely restrict the available parallelism factor combinations. Formally, let
 
 $
-    D(n) = { d \in N : 1 \le d \le n \land d \mid n }
+    D(n) = { d in NN : 1 <= d <= n "and" d | n }
 $
 
 denote the set of positive divisors of $n$, and let $tau(n) = |D(n)|$ denote the corresponding divisor count. Channel counts are then chosen such that
 
 $
-    tau(C_"in") \ge tau_"min", quad tau(C_"out") \ge tau_"min",
+    tau(C_"in") >= tau_"min", quad tau(C_"out") >= tau_"min",
 $
 
 for some threshold $tau_"min" > 2$. This avoids channel counts that are prime or nearly prime and improves the likelihood of obtaining rich factorization patterns for $C_"in"$ and $C_"out"$, thereby enabling a broader and more informative exploration of feasible parallelism configurations.
@@ -276,7 +276,7 @@ Raw measurement results are returned from each test job in @json format via the 
 1. The device identifier (mnemonic),
 2. The device voltage $V$ in volts,
 3. The device current $I$ in amperes,
-4. The instantaneous power $P = V \cdot I$ in watts,
+4. The instantaneous power $P = V dot I$ in watts,
 5. The cumulative energy $E$ in joules (running total),
 6. A timestamp $T$ in UNIX format (seconds since January 1, 1970 UTC).
 
@@ -302,12 +302,12 @@ To remove measurement outliers and excessive jitter while preserving fundamental
 Based on the smoothed power measurements, average power usage values are calculated separately for the idle and active phases. Baseline (idle) power usage is calculated by averaging the samples in the interval $[T_0, T_60]$. The average power usage for the active phase is calculated from the interval $[T_("max"-65), T_("max"-5)]$, where $T_"max"$ denotes the timestamp of the hardware completion signal. Offsetting the active testing window back by 5 seconds avoids measurement anomalies that occur when the layer finishes calculations.
 The average baseline power is defined as
 $
-P_"idle" = 1/N_"idle" sum_(T_"60") ^ T_"0" P_t
+P_"idle" = 1/N_"idle" sum_(t = T_0) ^ (T_60) P_t
 $
 where: $N_"idle"$ denotes the number of samples collected for the baseline phase.
 Analogously, the average active power is given by
 $
-P_"active" = 1/N_"active" sum_(T_"max-65") ^ T_"max-5" P_t
+P_"active" = 1/N_"active" sum_(t = T_"max" - 65) ^ (T_"max" - 5) P_t
 $
 where $N_"active"$ denotes the number of samples collected for the active phase.
 
@@ -337,12 +337,12 @@ Several factors affect the internal and external validity of the measurements. T
 
 - *Scope of geometries and operating modes.* The main study focuses on convolution geometries that use small kernels and relatively low spatial resolutions and are executed in full training mode. Auxiliary tests (hardware-pressure, multipumping, skipcenter) are evaluated only on the baseline geometry and are reported separately. As a consequence, the quantitative parallelization results are most directly applicable to prevalent $3 times 3$, $14 times 14$ convolution layers under full-training execution, while the auxiliary experiments provide qualitative insight into how alternative, less common operating conditions affect energy behavior at fixed geometry.
 
-- *Measurement noise and jitter.* Raw power telemetry is noisy and shows device-specific jitter. Global smoothing reduces variance but does not remove all fluctuations. (Table jitter) shows the quantized residual (post-smoothing) deviations per device for Arria and Agilex boards, with (p2p) denoting the maximum measured deviation for the measurement window. Hence, configurations with small power deltas (delta P_config < 0.5 W) are excluded from analysis to avoid noise-dominated results. Relatively long measurement periods of 60s ($approx$ 3600 samples) are used to average out transient spikes in measured device power draw.
+- *Measurement noise and jitter.* Raw power telemetry is noisy and shows device-specific jitter. Global smoothing reduces variance but does not remove all fluctuations. (Table jitter) shows the quantized residual (post-smoothing) deviations per device for Arria and Agilex boards, with (p2p) denoting the maximum measured deviation for the measurement window. Hence, configurations with small power deltas ($Delta P < 0.5 "W"$) are excluded from analysis to avoid noise-dominated results. Relatively long measurement periods of 60s ($approx$ 3600 samples) are used to average out transient spikes in measured device power draw.
 (table: Arria / Agilex : std:dev | peak to peak)
 
 (table jitter)
 
-- *Device offsets and board-to-board variance.* Baseline (idle) power differs between devices by up to ~1 W, and minor variance in cooling can shift power values. This is handled by subtracting per-run baseline power to report $delta\_power$, but it limits comparability of absolute power across boards and configurations. Cross-device comparisons are therefore presented primarily in relative terms and trends rather than absolute efficiency changes.
+- *Device offsets and board-to-board variance.* Baseline (idle) power differs between devices by up to ~1 W, and minor variance in cooling can shift power values. This is handled by subtracting per-run baseline power to report $Delta P$, but it limits comparability of absolute power across boards and configurations. Cross-device comparisons are therefore presented primarily in relative terms and trends rather than absolute efficiency changes.
 
 - *Synchronization and phase separation.* The telemetry stream is continuous while the experiment is phase-based (warm-up, baseline, active). Errors in phase alignment can bias averages. To mitigate this, phase transitions are controlled via explicit start/stop signals, and baseline/active windows are computed from stabilized regions, by avoiding data too close to the idle/active transition phase and omitting last 5 active seconds to avoid layer winddown artifacts.
 
