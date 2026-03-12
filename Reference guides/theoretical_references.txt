@@ -1,0 +1,128 @@
+Theoretical Background - Reference List
+
+
+== 2.1 CNN Fundamentals ==
+
+LeCun, Bottou, Bengio & Haffner (1998)
+Gradient-Based Learning Applied to Document Recognition
+Proceedings of the IEEE, 86(11):2278-2324
+Use for: formal introduction of the convolutional layer, feature maps, the sliding window operation. The canonical foundational citation.
+DOI: 10.1109/5.726791 | also at yann.lecun.com
+
+Goodfellow, Bengio & Courville (2016)
+Deep Learning
+MIT Press
+Use for: formal mathematical definitions of convolution, forward/backward pass, MAC operations as compute cost, gradient descent. Chapter 9 is the CNN chapter.
+Free at deeplearningbook.org
+
+He, Zhang, Ren & Sun (2016)
+Deep Residual Learning for Image Recognition
+CVPR 2016
+Use for: justifying 3x3 kernels as dominant building block, representative deployed architecture.
+arXiv:1512.03385 | CVF open access
+
+Rumelhart, Hinton & Williams (1986)
+Learning representations by back-propagating errors
+Nature 323:533-536
+Use for: one-sentence citation when introducing the backward pass and gradient-based parameter updates.
+DOI: 10.1038/323533a0
+
+Liang, Glossner, Wang et al. (2021)
+Pruning and quantization for deep neural network acceleration: A survey
+Neurocomputing 461:370-403
+Use for: 1-2 sentences justifying fp32 usage over fixed-point, noting fixed-point is standard for deployment but introduces quantization as a confounding variable.
+
+
+== 2.2 FPGA Architecture ==
+
+Boutros & Betz (2021)
+FPGA Architecture: Principles and Progression
+IEEE Circuits and Systems Magazine
+Use for: comprehensive overview of LUTs, DSP blocks, BRAM/M20K SRAM, clock domains, resource tradeoffs.
+Available at: eecg.utoronto.ca/~vaughn/papers/casm2021_arch_survey.pdf
+
+Boutros et al. (2024)
+Field-Programmable Gate Array Architecture for Deep Learning: Survey & Future Directions
+arXiv:2404.10076
+Use for: DSP blocks as primary CNN acceleration resource, BRAM specifics for Intel FPGAs (M20K capacity), parallelism and resource constraints. Covers Arria 10 and similar Intel devices.
+
+Intel/Altera (2012)
+FPGA Power Management and Modeling Techniques
+Intel white paper wp-01044
+Use for: dynamic vs static power in Intel FPGAs, PowerPlay power analysis methodology.
+Available at: cdrdv2-public.intel.com/650020/wp-01044.pdf
+Note: cite as Intel technical reference, not peer-reviewed paper.
+
+
+== 2.3 SpinalHDL ==
+
+SpinalHDL Team
+SpinalHDL Documentation
+Available at: https://spinalhdl.github.io/SpinalDoc-RTD (accessed [date])
+Use for: primary reference for SpinalHDL language description, parametric hardware generation, advantages over VHDL/Verilog.
+
+C. Papon et al.
+SpinalHDL [software repository]
+Available at: https://github.com/SpinalHDL/SpinalHDL
+Use for: software citation if institution requires repository reference.
+Note: No formal peer-reviewed paper exists. Documentation and repository citation is standard practice for open-source HDL tools.
+
+
+== 2.4 Hardware Mapping ==
+
+Li (2025)
+Dataflow & Tiling Strategies in Edge-AI FPGA Accelerators: A Comprehensive Literature Review
+arXiv:2505.08992
+Use for: complete theoretical treatment of weight-stationary, output-stationary, row-stationary dataflows, loop tiling, and worked 3x3 convolution case study.
+
+Ma, Cao, Li et al. (2017)
+Optimizing Loop Operation and Dataflow in FPGA Acceleration of Deep Convolutional Neural Networks
+ACM FPGA 2017
+Use for: nested loop structure of convolution, parallelism dimensions (P_in, P_out, P_spatial), quantitative analysis of loop ordering on memory access and resource utilization. Demonstrated on Arria 10 GX 1150 - same device as this thesis.
+DOI: 10.1145/3020078.3021736
+
+Chen, Krishna, Emer & Sze (2017)
+Eyeriss: An Energy-Efficient Reconfigurable Accelerator for Deep Convolutional Neural Networks
+IEEE Journal of Solid-State Circuits, 52(1):127-138
+Use for: row-stationary dataflow theory, general framework for data reuse vs energy tradeoffs in hardware mapping.
+Available on IEEE Xplore.
+
+ONNX: Open Neural Network Exchange (2017)
+onnx.ai | github.com/onnx/onnx
+Use for: brief description of ONNX as a framework-agnostic model representation format for layer extraction.
+Cite as: ONNX: Open Neural Network Exchange, available at https://github.com/onnx/onnx, announced September 2017 by Facebook and Microsoft.
+
+
+== 2.5 Power and Energy ==
+
+Shang, Kaviani & Hasegawa (2002)
+Dynamic Power Consumption in Virtex-II FPGA Family
+ACM FPGA 2002
+Use for: foundational empirical relationship between switching activity, capacitance, and dynamic power. Key finding: routing resources account for ~60% of dynamic power.
+DOI: 10.1145/503048.503072
+
+Anderson & Najm (2004)
+Power Estimation Techniques for FPGAs
+IEEE Transactions on VLSI Systems, 12(10)
+Use for: formal model P_dynamic proportional to switching_activity x capacitance x V^2 x f, and why interconnect dominates FPGA power consumption.
+Available at: janders.eecg.utoronto.ca/pdfs/power_est.pdf
+
+Intel/Altera (2012)
+FPGA Power Management and Modeling Techniques
+Intel white paper wp-01044
+Use for: distinction between device static, design static, and design dynamic power in Intel FPGAs. Why board-level measurement captures total power requiring baseline subtraction.
+(same reference as 2.2 - cite once, reference in both sections)
+
+
+== Summary ==
+
+Section                | Key References                                      | Count
+-----------------------|-----------------------------------------------------|-------
+2.1 CNN Fundamentals   | LeCun 1998, Goodfellow 2016, He 2016,               |
+                       | Rumelhart 1986, Liang 2021                          | 5
+2.2 FPGA Architecture  | Boutros 2021, Boutros 2024, Intel wp-01044          | 3
+2.3 SpinalHDL          | SpinalHDL docs, SpinalHDL repo                      | 1-2
+2.4 Hardware Mapping   | Li 2025, Ma 2017, Chen 2017, ONNX repo              | 4
+2.5 Power & Energy     | Shang 2002, Anderson 2004, Intel wp-01044           | 3
+-----------------------|-----------------------------------------------------|-------
+Total                  |                                                     | ~16-17
