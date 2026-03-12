@@ -1,0 +1,402 @@
+MASTER REFERENCE LIST
+MA Thesis — FPGA CNN Layer Energy Characterization
+====================================================
+Format: [KEY] used in writing guides
+Status: IN FOLDER = PDF already in References/
+        DOWNLOAD  = direct download link (open access)
+        INST ACCESS = requires institutional login (DOI provided)
+====================================================
+
+
+═══════════════════════════════════════════════════
+THEORETICAL BACKGROUND (Chapter 2)
+═══════════════════════════════════════════════════
+
+── 2.1 CNN Fundamentals ────────────────────────────
+
+[LBBH98]
+Authors:   LeCun, Y.; Bottou, L.; Bengio, Y.; Haffner, P.
+Title:     Gradient-Based Learning Applied to Document Recognition
+Journal:   Proceedings of the IEEE
+Year:      1998
+Volume:    86, Issue 11, pp. 2278–2324
+DOI:       https://doi.org/10.1109/5.726791
+Status:    DOWNLOAD — http://yann.lecun.com/exdb/publis/pdf/lecun-98.pdf
+           (network blocked from VM — download manually)
+Filename:  LBBH98_LeCun_GradientBased.pdf
+Use for:   Formal introduction of the convolutional layer, feature maps,
+           sliding window operation. The canonical foundational CNN citation.
+
+[GBC16]
+Authors:   Goodfellow, I.; Bengio, Y.; Courville, A.
+Title:     Deep Learning
+Publisher: MIT Press
+Year:      2016
+ISBN:      978-0-262-03561-3
+Status:    DOWNLOAD — https://www.deeplearningbook.org (free HTML)
+           Chapter 9 (CNNs) PDF: https://www.deeplearningbook.org/contents/convnets.html
+           Full book PDF chapters: https://github.com/janishar/mit-deep-learning-book-pdf
+Filename:  GBC16_Goodfellow_DeepLearning.pdf  (save the relevant chapter)
+Use for:   Formal mathematical definitions of convolution, forward/backward
+           pass, MAC operations as compute cost, gradient descent.
+           Chapter 9 = CNN chapter. Cite as a book (not journal).
+
+[HZRS16]
+Authors:   He, K.; Zhang, X.; Ren, S.; Sun, J.
+Title:     Deep Residual Learning for Image Recognition
+Venue:     CVPR 2016
+Year:      2016
+arXiv:     https://arxiv.org/abs/1512.03385
+DOI:       https://doi.org/10.1109/CVPR.2016.90
+Status:    IN FOLDER — HZRS16_He_ResNet.pdf
+Use for:   Justifying 3×3 kernels as dominant building block in modern
+           CNNs. Representative deployed architecture for MACs discussion.
+
+[RHW86]
+Authors:   Rumelhart, D. E.; Hinton, G. E.; Williams, R. J.
+Title:     Learning representations by back-propagating errors
+Journal:   Nature
+Year:      1986
+Volume:    323, pp. 533–536
+DOI:       https://doi.org/10.1038/323533a0
+Status:    INST ACCESS — https://www.nature.com/articles/323533a0
+Filename:  RHW86_Rumelhart_Backprop.pdf
+Use for:   One-sentence canonical backpropagation citation when introducing
+           the backward pass and gradient-based parameter updates.
+
+[LGW+21]
+Authors:   Liang, T.; Glossner, J.; Wang, L.; Shi, S.; Zhang, X.
+Title:     Pruning and Quantization for Deep Neural Network Acceleration: A Survey
+Journal:   Neurocomputing
+Year:      2021
+Volume:    461, pp. 370–403
+DOI:       https://doi.org/10.1016/j.neucom.2021.04.178
+Status:    INST ACCESS — https://www.sciencedirect.com/science/article/pii/S0925231221005865
+           (also available via ResearchGate/Semantic Scholar — search title)
+Filename:  LGW+21_Liang_PruningQuantization.pdf
+Use for:   1–2 sentences justifying fp32 usage over fixed-point; quantization
+           as a confounding variable this thesis deliberately avoids.
+
+
+── 2.2 FPGA Architecture ───────────────────────────
+
+[BB21]
+Authors:   Boutros, A.; Betz, V.
+Title:     FPGA Architecture: Principles and Progression
+Journal:   IEEE Circuits and Systems Magazine
+Year:      2021
+Volume:    21, Issue 2, pp. 4–29
+DOI:       https://doi.org/10.1109/MCAS.2021.3071607
+Status:    DOWNLOAD — https://www.eecg.utoronto.ca/~vaughn/papers/casm2021_arch_survey.pdf
+           (network blocked from VM — download manually)
+Filename:  BB21_Boutros_FPGAArchPrinciples.pdf
+Use for:   Comprehensive overview of LUTs/ALMs, DSP blocks, BRAM/M20K,
+           clock domains, resource tradeoffs. Core FPGA architecture reference.
+
+[B+24]
+Authors:   Boutros, A.; Yazdanshenas, S.; Nurvitadhi, E.; Betz, V.
+Title:     Field-Programmable Gate Array Architecture for Deep Learning:
+           Survey and Future Directions
+arXiv:     https://arxiv.org/abs/2404.10076
+Year:      2024
+Status:    DOWNLOAD — https://arxiv.org/pdf/2404.10076
+           (network blocked from VM — download manually)
+Filename:  B+24_Boutros_FPGADeepLearning.pdf
+Use for:   DSP blocks as primary CNN acceleration resource, BRAM/M20K
+           specifics for Intel FPGAs, parallelism and resource constraints.
+           Covers Arria 10 and similar Intel devices.
+
+[Int12]
+Author:    Intel Corporation (formerly Altera)
+Title:     FPGA Power Management and Modeling Techniques
+Type:      Intel White Paper WP-01044
+Year:      2012
+Status:    DOWNLOAD — https://cdrdv2-public.intel.com/650020/wp-01044.pdf
+           (network blocked from VM — download manually)
+           Alternate URL: https://www.intel.com/content/dam/www/programmable/us/en/pdfs/literature/wp/wp-01044.pdf
+Filename:  Int12_Intel_FPGAPowerManagement.pdf
+Use for:   Dynamic vs static power in Intel FPGAs, PowerPlay methodology,
+           device/design static/dynamic power taxonomy.
+           Cite as: Intel Corporation, "FPGA Power Management and Modeling
+           Techniques," White Paper WP-01044, 2012.
+Note:      Cite as technical reference, NOT peer-reviewed paper.
+
+
+── 2.3 SpinalHDL ───────────────────────────────────
+
+[SpH-doc]
+Author:    SpinalHDL Team (lead: Charles Papon)
+Title:     SpinalHDL Documentation
+Year:      accessed [your access date]
+URL:       https://spinalhdl.github.io/SpinalDoc-RTD/
+Status:    ONLINE — no PDF, cite as web reference
+Use for:   Primary reference for SpinalHDL language features, parametric
+           hardware generation, advantages over VHDL/Verilog.
+Cite as:   SpinalHDL Team, "SpinalHDL Documentation," [Online].
+           Available: https://spinalhdl.github.io/SpinalDoc-RTD/. [Accessed: DATE]
+
+[SpH-repo]
+Author:    Papon, C. et al.
+Title:     SpinalHDL [software repository]
+Year:      2015–present
+URL:       https://github.com/SpinalHDL/SpinalHDL
+Status:    ONLINE — no PDF, cite as software repository
+Use for:   Software citation if institution requires repository reference.
+Note:      No formal peer-reviewed paper exists. Documentation + repo
+           citation is standard practice for open-source HDL tools.
+
+
+── 2.4 Hardware Mapping ────────────────────────────
+
+[Li25]
+Author:    Li, J.
+Title:     Dataflow & Tiling Strategies in Edge-AI FPGA Accelerators:
+           A Comprehensive Literature Review
+arXiv:     https://arxiv.org/abs/2505.08992
+Year:      2025
+Status:    DOWNLOAD — https://arxiv.org/pdf/2505.08992
+           (network blocked from VM — download manually)
+Filename:  Li25_Li_DataflowTiling.pdf
+Use for:   Complete theoretical treatment of weight-stationary, output-
+           stationary, row-stationary dataflows, loop tiling, worked 3×3
+           convolution case study.
+
+[MCL+17]
+Authors:   Ma, Y.; Cao, Y.; Vrudhula, S.; Seo, J.
+Title:     Optimizing Loop Operation and Dataflow in FPGA Acceleration of
+           Deep Convolutional Neural Networks
+Venue:     ACM International Symposium on FPGAs (FPGA 2017)
+Year:      2017
+Pages:     pp. 45–54
+DOI:       https://doi.org/10.1145/3020078.3021736
+Status:    INST ACCESS — https://dl.acm.org/doi/10.1145/3020078.3021736
+           (may be available via ACM OpenTOC or Semantic Scholar — search title)
+Filename:  MCL+17_Ma_LoopDataflow.pdf
+Use for:   Nested loop structure of convolution, parallelism dimensions
+           (P_in, P_out, P_spatial), quantitative loop ordering analysis.
+           KEY PAPER: demonstrated on Arria 10 GX 1150 — same device as thesis.
+
+[CKES17]
+Authors:   Chen, Y.; Krishna, T.; Emer, J. S.; Sze, V.
+Title:     Eyeriss: An Energy-Efficient Reconfigurable Accelerator for
+           Deep Convolutional Neural Networks
+Journal:   IEEE Journal of Solid-State Circuits
+Year:      2017
+Volume:    52, Issue 1, pp. 127–138
+DOI:       https://doi.org/10.1109/JSSC.2016.2616357
+Status:    INST ACCESS — https://ieeexplore.ieee.org/document/7738524
+           Open access via MIT: http://eyeriss.mit.edu/
+           PDF direct: https://people.csail.mit.edu/emer/papers/2017.01.jssc.eyeriss_chip.pdf
+Filename:  CKES17_Chen_Eyeriss.pdf
+Use for:   Row-stationary dataflow theory, data reuse vs. energy tradeoffs
+           in hardware mapping. First systematic energy analysis of a CNN
+           accelerator. Foundational related work citation.
+
+[ONNX17]
+Authors:   Facebook AI Research; Microsoft
+Title:     ONNX: Open Neural Network Exchange
+Year:      2017
+URL:       https://onnx.ai / https://github.com/onnx/onnx
+Status:    ONLINE — cite as software/standard reference
+Cite as:   ONNX: Open Neural Network Exchange, available at
+           https://github.com/onnx/onnx, announced September 2017.
+Use for:   Framework-agnostic model representation format; brief mention
+           when describing how NADA/framework extracts layer configs.
+
+
+── 2.5 Power and Energy ────────────────────────────
+
+[SKH02]
+Authors:   Shang, L.; Kaviani, A. S.; Hasegawa, K.
+Title:     Dynamic Power Consumption in Virtex-II FPGA Family
+Venue:     ACM International Symposium on FPGAs (FPGA 2002)
+Year:      2002
+Pages:     pp. 157–164
+DOI:       https://doi.org/10.1145/503048.503072
+Status:    INST ACCESS — https://dl.acm.org/doi/10.1145/503048.503072
+           (try Semantic Scholar or Google Scholar for open-access copy)
+Filename:  SKH02_Shang_DynamicPower.pdf
+Use for:   Foundational empirical model: switching activity × capacitance
+           → dynamic power. Key finding: routing resources account for ~60%
+           of dynamic power on FPGAs.
+
+[AN04]
+Authors:   Anderson, J. H.; Najm, F. N.
+Title:     Power Estimation Techniques for FPGAs
+Journal:   IEEE Transactions on Very Large Scale Integration (VLSI) Systems
+Year:      2004
+Volume:    12, Issue 10, pp. 1015–1027
+DOI:       https://doi.org/10.1109/TVLSI.2004.833387
+Status:    DOWNLOAD — http://janders.eecg.utoronto.ca/pdfs/power_est.pdf
+           (network blocked from VM — download manually)
+Filename:  AN04_Anderson_PowerEst.pdf
+Use for:   Formal analytical model P_dynamic ∝ α·C·V²·f, why interconnect
+           dominates FPGA power. Formal evaluation metric discussion.
+
+
+═══════════════════════════════════════════════════
+RELATED WORK (Chapter 3)
+═══════════════════════════════════════════════════
+
+[KKS24]  ← PRIMARY NADA REFERENCE
+Authors:   Kreowsky, P.; Knapheide, J.; Stabernack, B.
+Title:     An Approach Towards Distributed DNN Training on FPGA Clusters
+Venue:     Architecture of Computing Systems (ARCS 2024)
+Series:    Lecture Notes in Computer Science, vol. 14842
+Year:      2024
+Pages:     pp. 18–32
+DOI:       https://doi.org/10.1007/978-3-031-66146-4_2
+Publisher: Springer, Cham
+Status:    IN FOLDER — KKS24_Kreowsky_NADA_ARCS2024.pdf
+           (full proceedings volume; paper is on pages 18–32 of the PDF body)
+Use for:   NADA framework description, four-step tool flow, CP-SAT planner,
+           evaluation on Arria 10 GX 1150 cluster with MobileNetV2.
+
+[Ste+20]  ← UNDERLYING ACCELERATOR FRAMEWORK
+Authors:   Steinert, F.; Schelten, N.; Schulte, A.; Stabernack, B.
+Title:     Hardware and Software Components Towards the Integration of
+           Network-Attached Accelerators into Data Centers
+Venue:     IEEE (conference proceedings)
+Year:      2020
+Pages:     pp. 149–153
+Location:  Kranj, Slovenia
+Status:    INST ACCESS — search IEEE Xplore for title
+           DOI: not confirmed; cited as [21] in KKS24
+Filename:  Ste+20_Steinert_NAADatacenter.pdf
+Use for:   The socket/CCI/UDP accelerator framework that NADA builds on.
+           Cite briefly when describing the hardware infrastructure layer.
+
+[Umu+17]  ← FINN
+Authors:   Umuroglu, Y.; Fraser, N. J.; Gambardella, G.; Blott, M.;
+           Leong, P.; Jahre, M.; Vissers, K.
+Title:     FINN: A Framework for Fast, Scalable Binarized Neural Network Inference
+Venue:     ACM International Symposium on FPGAs (FPGA 2017)
+Year:      2017
+Pages:     pp. 65–74
+DOI:       https://doi.org/10.1145/3020078.3021744
+arXiv:     https://arxiv.org/abs/1612.07119
+Status:    DOWNLOAD — https://arxiv.org/pdf/1612.07119
+           (network blocked from VM — download manually)
+Filename:  Umu+17_Umuroglu_FINN.pdf
+Use for:   Ultra-low-precision FPGA CNN accelerator; weight-stationary
+           streaming pipeline. Milestone system in the field.
+
+[Dur+18]  ← hls4ml
+Authors:   Duarte, J. et al. (18 authors, HEP community)
+Title:     Fast inference of deep neural networks in FPGAs for particle physics
+Journal:   Journal of Instrumentation
+Year:      2018
+Volume:    13, P07027
+DOI:       https://doi.org/10.1088/1748-0221/13/07/P07027
+arXiv:     https://arxiv.org/abs/1804.06913
+Status:    DOWNLOAD — https://arxiv.org/pdf/1804.06913
+           (network blocked from VM — download manually)
+Filename:  Dur+18_Duarte_hls4ml.pdf
+Use for:   hls4ml HLS-based compiler from trained models to FPGA hardware.
+           Milestone system: model-to-hardware automation approach.
+
+[QCL+24]  ← IDLE IS THE NEW SLEEP
+Authors:   Qian, C.; Cichiwskyj, C.; Ling, T.; Schiele, G.
+Title:     Idle is the New Sleep: Configuration-Aware Alternative to
+           Powering Off FPGA-Based DL Accelerators During Inactivity
+Venue:     Architecture of Computing Systems (ARCS 2024)
+Series:    Lecture Notes in Computer Science, vol. 14842
+Year:      2024
+Pages:     pp. 161–176
+DOI:       https://doi.org/10.1007/978-3-031-66146-4_11
+Publisher: Springer, Cham
+Status:    IN FOLDER — KKS24_Kreowsky_NADA_ARCS2024.pdf
+           (same proceedings volume; paper is on pp. 161–176 of PDF body)
+Use for:   FPGA DL accelerator power management during inactivity.
+           Cite in Section 3.4 and Research Gap.
+
+[GZL+24]  ← POWER OF TRAINING
+Authors:   Geißler, D.; Zhou, B.; Liu, M.; Suh, S.; Lukowicz, P.
+Title:     The Power of Training: How Different Neural Network Setups
+           Influence the Energy Demand
+Venue:     Architecture of Computing Systems (ARCS 2024)
+Series:    Lecture Notes in Computer Science, vol. 14842
+Year:      2024
+Pages:     pp. 33–47
+DOI:       https://doi.org/10.1007/978-3-031-66146-4_3
+Publisher: Springer, Cham
+Status:    IN FOLDER — KKS24_Kreowsky_NADA_ARCS2024.pdf
+           (same proceedings volume; paper is on pp. 33–47 of PDF body)
+Use for:   Evidence that energy is highly sensitive to configuration choices
+           in DNN training. Motivating context for Research Gap.
+
+
+═══════════════════════════════════════════════════
+ALREADY IN FOLDER (not directly cited in thesis body
+but useful for CNN background context)
+═══════════════════════════════════════════════════
+
+[KSH12]
+Authors:   Krizhevsky, A.; Sutskever, I.; Hinton, G. E.
+Title:     ImageNet Classification with Deep Convolutional Neural Networks
+           (AlexNet)
+Venue:     NeurIPS 2012
+Status:    IN FOLDER — KSH12_Krizhevsky_AlexNet.pdf
+
+[SZ15]
+Authors:   Simonyan, K.; Zisserman, A.
+Title:     Very Deep Convolutional Networks for Large-Scale Image Recognition
+           (VGGNet)
+arXiv:     https://arxiv.org/abs/1409.1556
+Status:    IN FOLDER — SZ15_Simonyan_VGG.pdf
+
+[San+18]
+Authors:   Sandler, M.; Howard, A.; Zhu, M.; Zhmoginov, A.; Chen, L.-C.
+Title:     MobileNetV2: Inverted Residuals and Linear Bottlenecks
+Venue:     CVPR 2018
+Status:    IN FOLDER — San+18_Sandler_MobileNetV2.pdf
+Note:      Used as the benchmark network in NADA's evaluation [KKS24].
+
+[TL19]
+Authors:   Tan, M.; Le, Q. V.
+Title:     EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks
+Venue:     ICML 2019
+Status:    IN FOLDER — TL19_Tan_EfficientNet.pdf
+
+[Zhu+21]
+Authors:   Zhu, X. et al.
+Title:     Are We Done with ImageNet?
+Status:    IN FOLDER — Zhu+21_AreWeDoneWithImageNet.pdf
+
+
+═══════════════════════════════════════════════════
+DOWNLOAD CHECKLIST — papers needing manual download
+═══════════════════════════════════════════════════
+
+Open access (no login needed):
+  [ ] LBBH98  http://yann.lecun.com/exdb/publis/pdf/lecun-98.pdf
+  [ ] GBC16   https://www.deeplearningbook.org (save Ch. 9 or full PDF)
+  [ ] BB21    https://www.eecg.utoronto.ca/~vaughn/papers/casm2021_arch_survey.pdf
+  [ ] B+24    https://arxiv.org/pdf/2404.10076
+  [ ] Li25    https://arxiv.org/pdf/2505.08992
+  [ ] AN04    http://janders.eecg.utoronto.ca/pdfs/power_est.pdf
+  [ ] Int12   https://cdrdv2-public.intel.com/650020/wp-01044.pdf
+  [ ] CKES17  https://people.csail.mit.edu/emer/papers/2017.01.jssc.eyeriss_chip.pdf
+  [ ] Umu+17  https://arxiv.org/pdf/1612.07119
+  [ ] Dur+18  https://arxiv.org/pdf/1804.06913
+
+Institutional access needed:
+  [ ] RHW86   https://doi.org/10.1038/323533a0          (Nature)
+  [ ] LGW+21  https://doi.org/10.1016/j.neucom.2021.04.178  (ScienceDirect)
+  [ ] MCL+17  https://doi.org/10.1145/3020078.3021736   (ACM DL)
+  [ ] SKH02   https://doi.org/10.1145/503048.503072     (ACM DL)
+  [ ] AN04    https://doi.org/10.1109/TVLSI.2004.833387 (IEEE — but free via author page above)
+  [ ] Ste+20  search IEEE Xplore: "Steinert network-attached accelerators 2020"
+
+
+═══════════════════════════════════════════════════
+CITATION STYLE NOTE
+═══════════════════════════════════════════════════
+For Typst: these keys map directly to your .bib/@reference entries.
+Suggested BibTeX entry types:
+  - Journal articles       → @article
+  - Conference papers      → @inproceedings
+  - Books                  → @book
+  - Technical reports      → @techreport  (Intel WP)
+  - Online/software        → @misc        (SpinalHDL, ONNX)
+  - Book chapters (ARCS)   → @inproceedings (use booktitle = LNCS proceedings)

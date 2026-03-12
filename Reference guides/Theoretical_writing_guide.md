@@ -14,7 +14,7 @@
 - For a 2D spatial convolution over a single input channel:
   `y[i,j] = Σ_m Σ_n x[i·s + m, j·s + n] · w[m, n]`
   For C_in input channels, sum over channels too.
-- Cite: **LeCun et al. (1998)** for canonical formulation; **Goodfellow et al. (2016), Ch. 9** for formal mathematical treatment.
+- Cite: [LBBH98] for canonical formulation; [GBC16, Ch. 9] for formal mathematical treatment.
 
 **Kernel, stride, padding — and the output dimension formula**
 - Kernel (F×F): size of the sliding window; small kernels (3×3) dominate modern networks.
@@ -22,7 +22,7 @@
 - Padding (P): zero-padding added to input borders to control output size.
 - **Output dimension formula** (along one spatial axis):
   `O = floor((I + 2P - F) / S) + 1`
-- Cite: **He et al. (2016)** to motivate 3×3 as the dominant kernel size in practice.
+- Cite: [HZRS16] to motivate 3×3 as the dominant kernel size in practice.
 
 **Input/output channels and feature maps**
 - Input has C_in channels (e.g. 3 for RGB); each kernel is of shape F×F×C_in.
@@ -35,19 +35,19 @@
 - Core operation is the **Multiply-Accumulate (MAC)**: multiply one input activation by one weight, accumulate.
 - Total MACs for one conv layer: `2 · C_in · C_out · F² · O_h · O_w` (the factor of 2 counts both multiply and accumulate).
 - MACs are the standard compute proxy because they dominate execution time — e.g. VGG-19 conv layers account for >90% of total compute.
-- Cite: **Goodfellow et al. (2016)** for forward pass formulation; mention im2col as a common implementation pattern (matrix multiply).
+- Cite: [GBC16] for forward pass formulation; mention im2col as a common implementation pattern (matrix multiply).
 
 **Backward pass and parameter updates**
 - Training requires computing gradients of the loss w.r.t. weights via backpropagation.
 - The backward pass requires storing intermediate activations → significantly more memory than inference alone.
 - **This motivates inference-only operation mode in the framework** — no gradients, no parameter updates, lower memory footprint.
-- Cite: **Rumelhart et al. (1986)** (one sentence, canonical backprop citation); **Goodfellow et al. (2016)** for full treatment.
+- Cite: [RHW86] (one sentence, canonical backprop citation); [GBC16] for full treatment.
 
 **Fixed-point vs floating-point**
 - Deployed CNN accelerators typically use fixed-point (INT8, INT4) for efficiency — lower power, higher throughput.
 - This framework uses **fp32** because: (a) it directly mirrors NADA's current implementation, (b) avoids quantization as a confounding variable in energy measurements.
 - Trade-off: fp32 requires more DSP resources than INT8; resource utilization is higher but results are directly comparable.
-- Cite: **Liang et al. (2021)** for context on quantization vs fp32.
+- Cite: [LGW+21] for context on quantization vs fp32.
 
 ---
 
@@ -61,7 +61,7 @@
 - Intel devices use **ALMs (Adaptive Logic Modules)**: 8-input fracturable LUT + 2 embedded adders + 4 registers.
 - ALMs can implement any 6-input boolean function, or two independent smaller functions — spatial parallelism at the gate level.
 - Ten ALMs form a LAB (Logic Array Block); multiple LABs tile the device.
-- Cite: **Boutros & Betz (2021)** for architecture principles; **Boutros et al. (2024)** for CNN-specific resource discussion.
+- Cite: [BB21] for architecture principles; [B+24] for CNN-specific resource discussion.
 
 **DSP blocks — the critical resource for CNN acceleration**
 - Intel **variable-precision DSP blocks**: configurable from 18×19 up to 54×54 multiply-accumulate.
@@ -72,7 +72,7 @@
 - **Agilex 7** (second platform): Intel 7 process node (10ESF); uses **DSP blocks with hardened floating-point** — native fp32 support in hardware (vs. Arria 10 which implements fp32 from multiple DSP blocks). Agilex 7 also supports int8/int4 via DSP block chaining. DSP count varies by device variant (e.g. AGF027: ~3,888 DSPs).
 - Key architectural difference: Agilex 7 fp32 MAC is a single DSP block operation; on Arria 10, fp32 requires combining multiple DSPs — Agilex 7 is inherently more DSP-efficient for fp32 workloads.
 - This difference is expected to manifest in measurable energy differences between the two platforms — one of the cross-platform findings this thesis targets.
-- Cite: **Boutros et al. (2024)**; Intel Arria 10 device overview and Intel Agilex 7 device overview for DSP counts.
+- Cite: [B+24]; Intel Arria 10 device overview and Intel Agilex 7 device overview for DSP counts.
 
 **On-chip memory — BRAM / M20K / MLAB blocks**
 - Intel Arria 10 uses **M20K** blocks: 20 Kbit each, configurable as various aspect ratios (e.g. 512×40, 1K×20).
@@ -80,7 +80,7 @@
 - Used to buffer input feature maps, weights, and partial sums on-chip.
 - Memory bandwidth and capacity are a **binding constraint for large channel counts** — when C_in or C_out grows, buffer requirements grow proportionally.
 - Also MLAB (Memory Logic Array Block): smaller, distributed — 640 bits per MLAB (10 ALMs × 32×2); same on both devices.
-- Cite: **Boutros et al. (2024)** for M20K specifics.
+- Cite: [B+24] for M20K specifics.
 
 **Clock domains — multiple domains and multipumping**
 - FPGA designs commonly use multiple clock domains (e.g. host interface, core logic, DSP).
@@ -98,7 +98,7 @@
 - Increasing both simultaneously → DSP usage scales as P_in × P_out.
 - Practical designs constrained by: (1) DSP count, (2) M20K capacity, (3) routing congestion.
 - This motivates the **design space exploration** in this thesis — empirically characterizing where these tradeoffs land in energy space.
-- Cite: **Boutros & Betz (2021)** for general resource tradeoffs.
+- Cite: [BB21] for general resource tradeoffs.
 
 ---
 
@@ -123,7 +123,7 @@
 - Automated config generation in the framework uses the same parameterization infrastructure.
 - No need to write new HDL for each configuration: sweep a parameter → new hardware.
 
-**Citation note:** No formal peer-reviewed paper — cite **SpinalHDL Documentation** (spinalhdl.github.io) and the **GitHub repository** (github.com/SpinalHDL/SpinalHDL). This is standard practice for open-source tooling.
+**Citation note:** No formal peer-reviewed paper — cite [SpH-doc] (spinalhdl.github.io) and the **GitHub repository** (github.com/SpinalHDL/SpinalHDL). This is standard practice for open-source tooling.
 
 ---
 
@@ -146,7 +146,7 @@
   - **Output-Stationary (OS)**: partial sums accumulated in-place; inputs and weights stream. Minimises output buffer traffic.
   - **Row-Stationary (RS)**: minimises total data movement by reusing all three tensors (input, weight, output). Used in Eyeriss.
 - Dataflow choice directly affects memory access patterns → memory bandwidth → power consumption.
-- Cite: **Li (2025)** for comprehensive dataflow/tiling review; **Chen et al. (2017)** (Eyeriss) for row-stationary theory; **Ma et al. (2017)** for formal loop nest analysis on Arria 10 (same device as this thesis).
+- Cite: [Li25] for comprehensive dataflow/tiling review; [CKES17] (Eyeriss) for row-stationary theory; [MCL+17] for formal loop nest analysis on Arria 10 (same device as this thesis).
 
 **Parallelism dimensions — P_in, P_out, P_spatial**
 - The three independent axes for spatial unrolling in a conv layer:
@@ -155,7 +155,7 @@
   - **P_spatial** (spatial / kernel parallelism): unroll spatial positions within the kernel.
 - Together they determine how many MACs execute per clock cycle: `throughput ∝ P_in × P_out × P_spatial`.
 - These are the **constrained parameters** in the framework's design space.
-- Cite: **Ma et al. (2017)** — directly analyzed P_in, P_out, P_spatial on Arria 10 GX 1150.
+- Cite: [MCL+17] — directly analyzed P_in, P_out, P_spatial on Arria 10 GX 1150.
 
 **Parallelism factor tradeoffs**
 - DSP usage: `DSPs = P_in × P_out × (P_spatial terms)` → grows multiplicatively.
@@ -196,7 +196,7 @@
 - Intel decomposes FPGA power into: *device static* (constant for a given device/temp), *design static* (static power from programmed fabric), *design dynamic*.
 - Static power forms a **constant baseline** → must be subtracted from total measurements to isolate the dynamic contribution of the design.
 - This is the theoretical basis for the **baseline subtraction methodology** in Chapter 5.
-- Cite: **Intel wp-01044** for static power taxonomy in Intel FPGAs.
+- Cite: [Int12] for static power taxonomy in Intel FPGAs.
 
 **Dynamic power**
 - Due to switching activity: every logic transition charges/discharges capacitance, dissipating energy.
@@ -205,8 +205,8 @@
   - C = switched capacitance
   - V = supply voltage
   - f = clock frequency
-- In FPGAs: routing resources account for ~60% of dynamic power (Shang et al. 2002) — interconnect dominates, not logic.
-- Cite: **Shang et al. (2002)** for foundational empirical model; **Anderson & Najm (2004)** for formal analytical treatment.
+- In FPGAs: routing resources account for ~60% of dynamic power [SKH02] — interconnect dominates, not logic.
+- Cite: [SKH02] for foundational empirical model; [AN04] for formal analytical treatment.
 
 **Switching activity and data movement**
 - Moving data through routing fabric switches capacitances → significant power sink.
@@ -220,7 +220,7 @@
 - **Board-level measurement** (external power meters, current shunts on power rails): captures total board power including: FPGA static, FPGA dynamic, I/O, PCB passives.
 - Board-level = higher accuracy for total energy, but cannot attribute power to specific FPGA components.
 - **Baseline subtraction** compensates: measure idle board power (no workload), subtract from active measurement → net workload power.
-- Cite: **Intel wp-01044** for why board-level captures total power requiring baseline subtraction.
+- Cite: [Int12] for why board-level captures total power requiring baseline subtraction.
 
 **Power consumption modeling — why empirical is necessary**
 - Analytical models (roofline, linear resource models) predict order-of-magnitude behavior but miss:
