@@ -42,8 +42,10 @@ The convolution parameters describe the tensor and kernel geometry of a configur
 In addition to the convolution geometry, the framework allows specifying device-level operating parameters. This includes the main operating frequency *$f_"clk"$*, which can be used to adapt measurements to different target devices and to evaluate sensitivity to varying operating conditions. The layer can be set to run in *inference-only* mode, which disables the backward pass and gradient updates. This can reduce memory usage and reflects the common deployment usage of such accelerators. @dsp *multipumping* can be enabled, assigning DSP blocks to a dedicated clock domain running at $2 times f_"clk"$ to increase effective computation throughput. Finally, the *skipcenter* operating mode omits the multiply-accumulate operation for the center pixel of each kernel, reducing @dsp and memory utilization for the convolution.
 
 === Constrained params
-Constrained parameters are derived from the tunable parameters during project generation and are limited by device resources. The layer's output spatial dimensions are derived from the input size (*$H/W$*) and the selected kernel (*$k$*), padding (*$P$*), and stride (*$S$*) through: 
-$H/W_"out" = (H/W_"in"-k_"H/W"+2P_"H/W") / S$
+Constrained parameters are derived from the tunable parameters during project generation and are limited by device resources. The layer's output spatial dimensions are derived from the input height and width ($H_"in"$, $W_"in"$) and the selected kernel ($k$), padding ($P$), and stride ($S$). Since all configurations in this study use square kernels ($k_h = k_w$) and symmetric padding ($P_H = P_W$), both spatial dimensions follow the same expression:
+$
+H_"out" = ⌊(H_"in" - k_h + 2P_H) / S⌋, quad W_"out" = ⌊(W_"in" - k_w + 2P_W) / S⌋
+$
 
 The most relevant constrained parameters for performance are the framework-specific parallelism factors of the convolution implementation, denoted here as *$P_"in"$*, *$P_"out"$*, and *$P_"spatial"$*. The channel parallelism value denotes how many input and output channels are processed concurrently, while spatial parallelism denotes how many spatial positions are computed in parallel. While these values can be fixed for targeted tests, during large-scale measurements they are generated automatically by enumerating all feasible parallelism choices under the platform's resource constraints. 
 
@@ -297,7 +299,7 @@ To remove measurement outliers and excessive jitter while preserving fundamental
 
 (img raw vs smooth 1, 2)
 
-Based on the smoothed power measurements, average power usage values are calculated separately for the idle and active phases. Baseline (idle) power usage is calculated by averaging the samples in the interval $[T_0, T_60]$. The average power usage for the active phase is calculated from the interval $[T_("max"-65), T_("max"-5)]$. Offsetting the active testing window back by 5 seconds avoids measurement anomalies that occur when the layer finishes calculations.
+Based on the smoothed power measurements, average power usage values are calculated separately for the idle and active phases. Baseline (idle) power usage is calculated by averaging the samples in the interval $[T_0, T_60]$. The average power usage for the active phase is calculated from the interval $[T_("max"-65), T_("max"-5)]$, where $T_"max"$ denotes the timestamp of the hardware completion signal. Offsetting the active testing window back by 5 seconds avoids measurement anomalies that occur when the layer finishes calculations.
 The average baseline power is defined as
 $
 P_"idle" = 1/N_"idle" sum_(T_"60") ^ T_"0" P_t
@@ -307,9 +309,14 @@ Analogously, the average active power is given by
 $
 P_"active" = 1/N_"active" sum_(T_"max-65") ^ T_"max-5" P_t
 $
-where $N_"active"$ denotes the number of samples collected for the active phase
-\
-\
+where $N_"active"$ denotes the number of samples collected for the active phase.
+
+The *power delta* $Delta P$ for a given configuration is defined as the difference between the average active and baseline power:
+$
+Delta P = P_"active" - P_"idle"
+$
+This metric captures the power consumption attributable to the layer's computation, isolated from baseline board and device power. $Delta P$ is used as the primary metric for comparing configurations across devices and parallelism settings. Configurations with $Delta P < 0.5 "W"$ are excluded from analysis as their signal falls within the residual noise floor of the measurement system.
+
 Image (plot smoothed vs raw data and measurement windows) shows the effect smoothing has on raw measurement data from an Arria @fpga, with active measurement phases marked in green.
 (image)
 
