@@ -1,6 +1,7 @@
 = Theoretical Background
 
 == Convolutional Neural Networks Fundamentals
+- general usage, structure CNN
 - convolution operation
 - kernel, stride, padding
 - input/output channels

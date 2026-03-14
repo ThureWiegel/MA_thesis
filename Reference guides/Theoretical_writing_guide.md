@@ -7,7 +7,15 @@
 ## 2.1 Convolutional Neural Networks Fundamentals
 **Target length:** ~2–3 pages | **Tone:** pedagogical, build from first principles
 
+http://timdettmers.com/2015/03/26/convolution-deep-learning/ convolution overview
+
 ### Key content to cover (in order)
+
+**CNN structure, positioning in NN theory**
+- Usage of NN, applications, broad types
+- Emergence of CNN -> characteristics
+- Example structure, main components
+- Kernel operations as central processing component
 
 **The convolution operation**
 - Define convolution as a sliding dot product of a learnable kernel over input feature maps.
@@ -19,16 +27,18 @@
 **Kernel, stride, padding — and the output dimension formula**
 - Kernel (F×F): size of the sliding window; small kernels (3×3) dominate modern networks.
 - Stride (S): step size of the sliding window — larger stride = smaller output.
-- Padding (P): zero-padding added to input borders to control output size.
+- Padding (P): zero-padding added to input borders to control output size. various padding strategies, i.e. tiling
 - **Output dimension formula** (along one spatial axis):
   `O = floor((I + 2P - F) / S) + 1`
 - Cite: [HZRS16] to motivate 3×3 as the dominant kernel size in practice.
 
 **Input/output channels and feature maps**
+- feature maps determine number of spatial dimensions, called feature maps to represent different features (i.e. r,g,b, values, or different extraxcted kernel features)
 - Input has C_in channels (e.g. 3 for RGB); each kernel is of shape F×F×C_in.
 - Applying K kernels produces an output of shape O×O×K (K output channels).
 - Feature maps = the 2D activation grids per channel; each captures a different learned pattern.
 - Channel depth grows through the network — early layers detect edges/textures, deeper layers detect semantic features.
+  - channel depth reduced i.e. by pointwise convolution
 
 **Forward pass — inference computation and MAC dominance**
 - A full forward pass applies successive conv layers: feature maps propagate through the network.
@@ -48,6 +58,10 @@
 - This framework uses **fp32** because: (a) it directly mirrors NADA's current implementation, (b) avoids quantization as a confounding variable in energy measurements.
 - Trade-off: fp32 requires more DSP resources than INT8; resource utilization is higher but results are directly comparable.
 - Cite: [LGW+21] for context on quantization vs fp32.
+
+novel counterpoint: Deep Convolutional Neural Network Inference with Floating-point Weights and Fixed-point  https://arxiv.org/abs/1703.03073
+  - reduces memory usage and power consumption
+
 
 ---
 

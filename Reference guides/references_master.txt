@@ -400,3 +400,6 @@ Suggested BibTeX entry types:
   - Technical reports      → @techreport  (Intel WP)
   - Online/software        → @misc        (SpinalHDL, ONNX)
   - Book chapters (ARCS)   → @inproceedings (use booktitle = LNCS proceedings)
+
+
+https://dl.acm.org/doi/pdf/10.1145/1117201.1117205 ASIC vs FPGA power, speed, density
