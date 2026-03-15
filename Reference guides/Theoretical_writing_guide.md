@@ -82,7 +82,7 @@ novel counterpoint: Deep Convolutional Neural Network Inference with Floating-po
 - Default CNN config: dual 18×19 mode → two MACs per DSP per clock cycle.
 - **Multipumping**: run DSPs at 2× the main clock frequency → double throughput from the same DSP count. Requires a separate clock domain.
 - DSP availability is the primary binding constraint for parallelism (P_in × P_out × P_spatial ≤ total DSPs).
-- **Arria 10 GX 1150** (first platform): ~3,036 DSP blocks; 20nm process node; variable-precision DSP architecture.
+- **Arria 10 GX 1150** (first platform): 1,518 DSP blocks (= 3,036 multipliers, 2 per block); 20nm process node; variable-precision DSP architecture. [IntA10]
 - **Agilex 7** (second platform): Intel 7 process node (10ESF); uses **DSP blocks with hardened floating-point** — native fp32 support in hardware (vs. Arria 10 which implements fp32 from multiple DSP blocks). Agilex 7 also supports int8/int4 via DSP block chaining. DSP count varies by device variant (e.g. AGF027: ~3,888 DSPs).
 - Key architectural difference: Agilex 7 fp32 MAC is a single DSP block operation; on Arria 10, fp32 requires combining multiple DSPs — Agilex 7 is inherently more DSP-efficient for fp32 workloads.
 - This difference is expected to manifest in measurable energy differences between the two platforms — one of the cross-platform findings this thesis targets.
