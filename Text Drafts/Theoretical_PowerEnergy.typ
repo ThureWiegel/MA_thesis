@@ -28,7 +28,7 @@ where $alpha$ is the switching activity factor (the fraction of nodes that switc
 
 In FPGAs, the dominant contributor to switched capacitance is the programmable routing fabric, not the logic cells themselves. Empirical measurements on commercial FPGAs consistently find that 50–70% of total dynamic power is dissipated in the interconnect network @SKH02. This result is explained analytically by the composition of FPGA routing: wire segments are longer than in equivalent ASICs — because programmable routing requires additional silicon area for SRAM configuration cells and pass-transistor switches — and a large fraction of those switch capacitances are driven on every transition @AN04. As discussed in @sec-fpga-alm, programmable routing accounts for over 50% of total fabric area @BB21, which directly implies it carries the majority of switched capacitance. Intel-specific power modelling confirms routing as the dominant dynamic power component in Stratix- and Arria-family devices @Int12.
 
-The implication for CNN accelerator design is that reducing data movement through the routing fabric — through improved dataflow, tiling, or reduced fanout — can lower dynamic power even while maintaining the same MAC throughput.
+The implication for CNN accelerator design is that reducing data movement through the routing fabric — through improved dataflow, tiling, or reduced fanout — can lower dynamic power even while maintaining the same MAC throughput @AN04 @CKES16.
 
 === Switching Activity and Data Movement
 
@@ -46,9 +46,9 @@ $
 Delta P = P_"active" - P_"idle"
 $
 
-This $Delta P$ isolates the switching activity introduced by the computation from both device static and design static. Because design static scales with the programmed design — not with data activity — it is present in both measurements and cancels in the subtraction, leaving only the dynamic workload component.
+This $Delta P$ isolates the switching activity introduced by the computation from both device static and design static @Int12. Because design static scales with the programmed design — not with data activity — it is present in both measurements and cancels in the subtraction, leaving only the dynamic workload component.
 
-Crucially, because design static varies between configurations (larger designs have higher design static), the baseline must be measured for each configuration individually using the same bitstream. A single universal idle floor cannot be subtracted across different parallelism settings without introducing a systematic error proportional to the design size difference.
+Crucially, because design static varies between configurations (larger designs have higher design static @Int12), the baseline must be measured for each configuration individually using the same bitstream. A single universal idle floor cannot be subtracted across different parallelism settings without introducing a systematic error proportional to the design size difference.
 
 Temperature introduces a further subtlety: because leakage is temperature-dependent, a baseline measured before thermal equilibrium is reached will underestimate the true idle power at operating temperature, inflating the apparent $Delta P$. This is addressed in the measurement methodology by allowing both idle and active phases to reach thermal equilibrium within the same continuous test run before sampling, so that both measurements reflect the same junction temperature. The resulting workload energy for a single forward pass is then:
 

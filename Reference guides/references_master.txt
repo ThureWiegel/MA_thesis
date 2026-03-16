@@ -513,16 +513,36 @@ Institutional access (HAW Hamburg library / VPN):
 
 
 ═══════════════════════════════════════════════════
+BIBTEX FILE
+═══════════════════════════════════════════════════
+Location:  MA_thesis/references.bib
+Status:    GENERATED — all entries from this master are included.
+
+Three TODO items to resolve before final submission:
+  1. SpH-doc  → add your actual access date in the note field
+  2. Ste+20   → confirm DOI via IEEE Xplore (cited as [21] in KKS24)
+  3. Zhu+21   → add arXiv ID / DOI from the PDF in Background_Context/
+
+Key conflict note:
+  HZRS16b is Howard et al. (MobileNets), NOT He et al. (ResNet = HZRS16).
+  Consider renaming to How+17 in both references.bib and all .typ files.
+
+LGW+21 key note:
+  Correct key is LGW+21 (with plus sign). Confirm your Typst bibliography
+  renderer handles the + character, or escape it. Some renderers require
+  quoting: @LGW_21 with a custom alias.
+
+═══════════════════════════════════════════════════
 CITATION STYLE NOTE
 ═══════════════════════════════════════════════════
 For Typst: these keys map directly to your .bib/@reference entries.
-Suggested BibTeX entry types:
+Entry types used in references.bib:
   - Journal articles       → @article
   - Conference papers      → @inproceedings
   - Books                  → @book
   - Technical reports      → @techreport  (Intel WP)
-  - Online/software        → @misc        (SpinalHDL, ONNX)
-  - Book chapters (ARCS)   → @inproceedings (use booktitle = LNCS proceedings)
+  - Online/software        → @misc        (SpinalHDL, ONNX, arXiv preprints)
+  - Book chapters (ARCS)   → @inproceedings (booktitle = LNCS proceedings)
 
 
 https://dl.acm.org/doi/pdf/10.1145/1117201.1117205 ASIC vs FPGA power, speed, density
