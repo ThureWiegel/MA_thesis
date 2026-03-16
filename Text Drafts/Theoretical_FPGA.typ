@@ -4,7 +4,7 @@ Field-Programmable Gate Arrays (FPGAs) are reconfigurable integrated circuits wh
 
 // [FIGURE: FPGA resource hierarchy — LUT → ALM → LAB → device floorplan, with DSP blocks and M20K blocks called out as distinct hard blocks.]
 
-=== Programmable Logic: ALMs and Routing
+=== Programmable Logic: ALMs and Routing <sec-fpga-alm>
 
 Intel FPGAs organise programmable logic into *Adaptive Logic Modules* (ALMs). Each ALM contains an 8-input fracturable LUT — capable of implementing any 6-input boolean function, or two independent smaller functions simultaneously — paired with carry-chain adders and registers @BB21. Ten ALMs form a *Logic Array Block* (LAB) that shares local routing and clock signals. LABs tile the device alongside dedicated hard blocks, all connected by a programmable routing fabric; in typical FPGA designs this interconnect accounts for over 50% of both total fabric area and critical path delay @BB21, making routing the dominant bottleneck on achievable clock frequency and the primary concern at high resource utilisation.
 

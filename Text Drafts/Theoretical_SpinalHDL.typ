@@ -1,0 +1,13 @@
+== SpinalHDL
+
+SpinalHDL is an open-source hardware description language embedded in Scala, a statically typed, multi-paradigm JVM language. Rather than being a standalone HDL, SpinalHDL is a library of Scala types and functions that describes hardware circuits; when the host Scala program is executed, an elaboration step traverses the circuit description and emits synthesisable VHDL or Verilog @SpH-doc. The generated RTL is then processed by a standard vendor synthesis toolchain — in this framework, Intel Quartus Prime — without modification.
+
+=== Parametric Hardware Generation
+
+The key advantage of embedding hardware description in a general-purpose language is that the full expressive power of Scala is available at elaboration time. Hardware modules can be parameterised by arbitrary Scala values — integers, enumerations, case classes, or compound data structures — and the emitted RTL changes structurally in response. This is qualitatively more powerful than VHDL generics or Verilog parameters, which are restricted to constant integer expressions resolvable at parse time. In SpinalHDL, conditionals, loops, recursive data structures, and higher-order functions can all govern what hardware is generated, without any of that complexity appearing in the output RTL @SpH-doc.
+
+The convolutional layer used in this framework is parameterised by a case class whose fields include $P_"in"$, $P_"out"$, spatial parallelism, bit widths, and a multipumping enable flag. Passing a different instance of this case class to the elaborator produces RTL for a different hardware configuration — a different number of DSP blocks, a different memory layout, a different clock tree — while the hardware description itself remains unchanged. The entire parameter sweep in Chapter 5 amounts to iterating over a structured collection of such instances and invoking the synthesis pipeline for each automatically.
+
+=== Role in This Framework
+
+NADA is implemented entirely in SpinalHDL @KKS24, and this framework inherits its convolutional layer RTL directly. The measurement harness — a `PowerMeasurementLayer` component that wraps a conv layer with a random input stimulus generator and an execution timer — is itself a SpinalHDL module, generated from the same parameterisation infrastructure. Automated hardware generation for each measurement configuration therefore requires no manual RTL authoring: configuration parameters are varied at the Scala level, elaboration and Quartus synthesis are invoked programmatically, and the resulting bitstreams are deployed and measured in sequence. This end-to-end automation from parameter to measurement is a prerequisite for the scale of the design space explored in Chapter 5.
