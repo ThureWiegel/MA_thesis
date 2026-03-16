@@ -21,8 +21,7 @@ Journal:   Proceedings of the IEEE
 Year:      1998
 Volume:    86, Issue 11, pp. 2278–2324
 DOI:       https://doi.org/10.1109/5.726791
-Status:    DOWNLOAD — http://yann.lecun.com/exdb/publis/pdf/lecun-98.pdf
-           (network blocked from VM — download manually)
+Status:    IN FOLDER — CNN/LBBH98_LeCun_GradientBased.pdf
 Filename:  LBBH98_LeCun_GradientBased.pdf
 Use for:   Formal introduction of the convolutional layer, feature maps,
            sliding window operation. The canonical foundational CNN citation.
@@ -33,10 +32,8 @@ Title:     Deep Learning
 Publisher: MIT Press
 Year:      2016
 ISBN:      978-0-262-03561-3
-Status:    DOWNLOAD — https://www.deeplearningbook.org (free HTML)
-           Chapter 9 (CNNs) PDF: https://www.deeplearningbook.org/contents/convnets.html
-           Full book PDF chapters: https://github.com/janishar/mit-deep-learning-book-pdf
-Filename:  GBC16_Goodfellow_DeepLearning.pdf  (save the relevant chapter)
+Status:    IN FOLDER — CNN/GBC16_Goodfellow_DeepLearning_Ch9.pdf  (Chapter 9 only)
+Filename:  GBC16_Goodfellow_DeepLearning_Ch9.pdf
 Use for:   Formal mathematical definitions of convolution, forward/backward
            pass, MAC operations as compute cost, gradient descent.
            Chapter 9 = CNN chapter. Cite as a book (not journal).
@@ -70,8 +67,7 @@ Title:     High Performance Convolutional Neural Networks for Document Processin
 Venue:     Tenth International Workshop on Frontiers in Handwriting Recognition
 Year:      2006
 URL:       https://inria.hal.science/inria-00112631
-Status:    DOWNLOAD — https://inria.hal.science/inria-00112631/document
-           (open access via HAL — download manually)
+Status:    IN FOLDER — CNN/CPS06_Chellapilla_im2col.pdf
 Filename:  CPS06_Chellapilla_im2col.pdf
 Use for:   Canonical citation for the im2col / unrolled convolution → GEMM
            transformation. First publication of the im2col approach.
@@ -84,8 +80,7 @@ Title:     MobileNets: Efficient Convolutional Neural Networks for
            Mobile Vision Applications
 arXiv:     https://arxiv.org/abs/1704.04861
 Year:      2017
-Status:    DOWNLOAD — https://arxiv.org/pdf/1704.04861
-           (network blocked from VM — download manually)
+Status:    IN FOLDER — CNN/HZRS16b_Howard_MobileNets.pdf
 Filename:  HZRS16b_Howard_MobileNets.pdf
 Note:      Key ≠ HZRS16 (He et al. ResNet). Named HZRS16b to match usage
            in Theoretical_CNN.typ; consider renaming to How+17 for clarity.
@@ -99,8 +94,7 @@ Title:     Deep Convolutional Neural Network Inference with Floating-point
            Weights and Fixed-point Activations
 arXiv:     https://arxiv.org/abs/1703.03073
 Year:      2017
-Status:    DOWNLOAD — https://arxiv.org/pdf/1703.03073
-           (network blocked from VM — download manually)
+Status:    IN FOLDER — CNN/Lai17_Lai_FPWeightsFPActivations.pdf
 Filename:  Lai17_Lai_FPWeightsFPActivations.pdf
 Use for:   Mixed-precision counterpoint in §2.1 Numerical Precision.
            Key results: fp32 weights + fixed-point activations reduces
@@ -114,8 +108,7 @@ Journal:   Neurocomputing
 Year:      2021
 Volume:    461, pp. 370–403
 DOI:       https://doi.org/10.1016/j.neucom.2021.04.178
-Status:    INST ACCESS — https://www.sciencedirect.com/science/article/pii/S0925231221005865
-           (also available via ResearchGate/Semantic Scholar — search title)
+Status:    IN FOLDER — CNN/LGW+21_Liang_PruningQuantization.pdf
 Filename:  LGW+21_Liang_PruningQuantization.pdf
 Use for:   1–2 sentences justifying fp32 usage over fixed-point; quantization
            as a confounding variable this thesis deliberately avoids.
@@ -129,8 +122,7 @@ Title:     Intel Arria 10 Device Overview
 Type:      Intel Technical Reference AN-683332
 Year:      2015 (last updated 2023)
 URL:       https://www.intel.com/programmable/technical-pdfs/683332.pdf
-Status:    DOWNLOAD — https://www.intel.com/programmable/technical-pdfs/683332.pdf
-           (network blocked from VM — download manually)
+Status:    IN FOLDER — FPGA/IntA10_Intel_Arria10DeviceOverview.pdf
 Filename:  IntA10_Intel_Arria10DeviceOverview.pdf
 Use for:   Official Arria 10 GX 1150 specs: 1,518 DSP blocks, 427,200 ALMs,
            65.7 Mb embedded memory, 20nm process. Cite when stating device
@@ -147,8 +139,7 @@ Title:     Agilex 7 Variable Precision DSP Blocks User Guide
 Type:      Intel Technical Reference 683037
 Year:      2023
 URL:       https://www.intel.com/programmable/technical-pdfs/683037.pdf
-Status:    DOWNLOAD — https://www.intel.com/programmable/technical-pdfs/683037.pdf
-           (network blocked from VM — download manually)
+Status:    IN FOLDER — FPGA/IntAgi7_Intel_Agilex7DSP.pdf
 Filename:  IntAgi7_Intel_Agilex7DSP.pdf
 Use for:   Confirms hardened fp32 in Agilex 7 DSP blocks: native single-
            precision (FP32) multiplication, addition, and MAC modes in one
@@ -175,8 +166,7 @@ Title:     Field-Programmable Gate Array Architecture for Deep Learning:
            Survey and Future Directions
 arXiv:     https://arxiv.org/abs/2404.10076
 Year:      2024
-Status:    DOWNLOAD — https://arxiv.org/pdf/2404.10076
-           (network blocked from VM — download manually)
+Status:    IN FOLDER — FPGA/B+24_Boutros_FPGADeepLearning.pdf
 Filename:  B+24_Boutros_FPGADeepLearning.pdf
 Use for:   DSP blocks as primary CNN acceleration resource, BRAM/M20K
            specifics for Intel FPGAs, parallelism and resource constraints.
@@ -187,9 +177,7 @@ Author:    Intel Corporation (formerly Altera)
 Title:     FPGA Power Management and Modeling Techniques
 Type:      Intel White Paper WP-01044
 Year:      2012
-Status:    DOWNLOAD — https://cdrdv2-public.intel.com/650020/wp-01044.pdf
-           (network blocked from VM — download manually)
-           Alternate URL: https://www.intel.com/content/dam/www/programmable/us/en/pdfs/literature/wp/wp-01044.pdf
+Status:    IN FOLDER — FPGA/Int12_Intel_FPGAPowerManagement.pdf
 Filename:  Int12_Intel_FPGAPowerManagement.pdf
 Use for:   Dynamic vs static power in Intel FPGAs, PowerPlay methodology,
            device/design static/dynamic power taxonomy.
@@ -230,8 +218,7 @@ Title:     Dataflow & Tiling Strategies in Edge-AI FPGA Accelerators:
            A Comprehensive Literature Review
 arXiv:     https://arxiv.org/abs/2505.08992
 Year:      2025
-Status:    DOWNLOAD — https://arxiv.org/pdf/2505.08992
-           (network blocked from VM — download manually)
+Status:    IN FOLDER — Hardware_Mapping/Li25_Li_DataflowTiling.pdf
 Filename:  Li25_Li_DataflowTiling.pdf
 Use for:   Complete theoretical treatment of weight-stationary, output-
            stationary, row-stationary dataflows, loop tiling, worked 3×3
@@ -245,28 +232,30 @@ Venue:     ACM International Symposium on FPGAs (FPGA 2017)
 Year:      2017
 Pages:     pp. 45–54
 DOI:       https://doi.org/10.1145/3020078.3021736
-Status:    INST ACCESS — https://dl.acm.org/doi/10.1145/3020078.3021736
-           (may be available via ACM OpenTOC or Semantic Scholar — search title)
+Status:    IN FOLDER — Hardware_Mapping/MCL+17_Ma_LoopDataflow.pdf
 Filename:  MCL+17_Ma_LoopDataflow.pdf
 Use for:   Nested loop structure of convolution, parallelism dimensions
            (P_in, P_out, P_spatial), quantitative loop ordering analysis.
            KEY PAPER: demonstrated on Arria 10 GX 1150 — same device as thesis.
 
-[CKES17]
+[CKES16]
 Authors:   Chen, Y.; Krishna, T.; Emer, J. S.; Sze, V.
-Title:     Eyeriss: An Energy-Efficient Reconfigurable Accelerator for
-           Deep Convolutional Neural Networks
-Journal:   IEEE Journal of Solid-State Circuits
-Year:      2017
-Volume:    52, Issue 1, pp. 127–138
-DOI:       https://doi.org/10.1109/JSSC.2016.2616357
-Status:    INST ACCESS — https://ieeexplore.ieee.org/document/7738524
-           Open access via MIT: http://eyeriss.mit.edu/
-           PDF direct: https://people.csail.mit.edu/emer/papers/2017.01.jssc.eyeriss_chip.pdf
-Filename:  CKES17_Chen_Eyeriss.pdf
+Title:     Eyeriss: A Spatial Architecture for Energy-Efficient Dataflow
+           for Convolutional Neural Networks
+Venue:     IEEE International Solid-State Circuits Conference (ISSCC)
+Year:      2016
+Pages:     pp. 367–368
+DOI:       https://doi.org/10.1109/ISSCC.2016.7418007
+Status:    IN FOLDER — Hardware_Mapping/CKES16_Chen_Eyeriss_ISSCC.pdf
+Filename:  CKES16_Chen_Eyeriss_ISSCC.pdf
 Use for:   Row-stationary dataflow theory, data reuse vs. energy tradeoffs
            in hardware mapping. First systematic energy analysis of a CNN
            accelerator. Foundational related work citation.
+Note:      This is the ISSCC 2016 conference version (2-page paper).
+           The extended journal version (JSSC 2017, same authors) is:
+           DOI: 10.1109/JSSC.2016.2616357 — available open-access via
+           http://eyeriss.mit.edu/ if more detail is needed.
+           Use key [CKES16] in Typst citations.
 
 [ONNX17]
 Authors:   Facebook AI Research; Microsoft
@@ -289,12 +278,13 @@ Venue:     ACM International Symposium on FPGAs (FPGA 2002)
 Year:      2002
 Pages:     pp. 157–164
 DOI:       https://doi.org/10.1145/503048.503072
-Status:    INST ACCESS — https://dl.acm.org/doi/10.1145/503048.503072
-           (try Semantic Scholar or Google Scholar for open-access copy)
+Status:    IN FOLDER — Power_Energy/SKH02_Shang_DynamicPower.pdf
 Filename:  SKH02_Shang_DynamicPower.pdf
-Use for:   Foundational empirical model: switching activity × capacitance
-           → dynamic power. Key finding: routing resources account for ~60%
-           of dynamic power on FPGAs.
+Use for:   Original empirical measurement: 50–70% of total power dissipated
+           in the interconnect network on Virtex-II FPGAs. Use as primary
+           data source; cite together with AN04 (analytical model) and Int12
+           (Intel-specific corroboration). Note: AN04 cites this figure
+           directly, so SKH02 is the original evidence behind AN04's claim.
 
 [AN04]
 Authors:   Anderson, J. H.; Najm, F. N.
@@ -303,8 +293,7 @@ Journal:   IEEE Transactions on Very Large Scale Integration (VLSI) Systems
 Year:      2004
 Volume:    12, Issue 10, pp. 1015–1027
 DOI:       https://doi.org/10.1109/TVLSI.2004.833387
-Status:    DOWNLOAD — http://janders.eecg.utoronto.ca/pdfs/power_est.pdf
-           (network blocked from VM — download manually)
+Status:    IN FOLDER — Power_Energy/AN04_Anderson_PowerEst.pdf
 Filename:  AN04_Anderson_PowerEst.pdf
 Use for:   Formal analytical model P_dynamic ∝ α·C·V²·f, why interconnect
            dominates FPGA power. Formal evaluation metric discussion.
@@ -457,19 +446,38 @@ IN FOLDER — confirmed present
 ═══════════════════════════════════════════════════
 
   CNN/
-    [x] HZRS16  HZRS16_He_ResNet.pdf                       (589 KB)
-    [x] KSH12   KSH12_Krizhevsky_AlexNet.pdf               (1.4 MB)
-    [x] SZ15    SZ15_Simonyan_VGG.pdf                      (196 KB)
-    [x] San+18  San+18_Sandler_MobileNetV2.pdf             (920 KB)
-    [x] TL19    TL19_Tan_EfficientNet.pdf                  (912 KB)
-    [x] LBH15   LBH15_LeCun_DeepLearningNature.pdf         (685 KB)
+    [x] LBBH98  LBBH98_LeCun_GradientBased.pdf
+    [x] GBC16   GBC16_Goodfellow_DeepLearning_Ch9.pdf      (Chapter 9 only)
+    [x] HZRS16  HZRS16_He_ResNet.pdf
+    [x] HZRS16b HZRS16b_Howard_MobileNets.pdf
+    [x] KSH12   KSH12_Krizhevsky_AlexNet.pdf
+    [x] SZ15    SZ15_Simonyan_VGG.pdf
+    [x] San+18  San+18_Sandler_MobileNetV2.pdf
+    [x] TL19    TL19_Tan_EfficientNet.pdf
+    [x] LBH15   LBH15_LeCun_DeepLearningNature.pdf
+    [x] Lai17   Lai17_Lai_FPWeightsFPActivations.pdf
+    [x] LGW+21  LGW+21_Liang_PruningQuantization.pdf
+    [x] CPS06   CPS06_Chellapilla_im2col.pdf
 
   FPGA/
     [x] BB21    BB21_Boutros_FPGAArchPrinciples.pdf        (2.7 MB)
+    [x] B+24    B+24_Boutros_FPGADeepLearning.pdf          (2.4 MB)
+    [x] IntA10  IntA10_Intel_Arria10DeviceOverview.pdf     (427 KB)
+    [x] IntAgi7 IntAgi7_Intel_Agilex7DSP.pdf               (1.4 MB)
+    [x] Int12   Int12_Intel_FPGAPowerManagement.pdf        (560 KB)
 
   Related_Work/
     [x] KKS24   KKS24_Kreowsky_NADA_ARCS2024.pdf           (32 MB, full proceedings)
         → also contains QCL+24 (pp. 161–176) and GZL+24 (pp. 33–47)
+
+  Hardware_Mapping/
+    [x] Li25    Li25_Li_DataflowTiling.pdf
+    [x] CKES16  CKES16_Chen_Eyeriss_ISSCC.pdf
+    [x] MCL+17  MCL+17_Ma_LoopDataflow.pdf
+
+  Power_Energy/
+    [x] AN04    AN04_Anderson_PowerEst.pdf
+    [x] SKH02   SKH02_Shang_DynamicPower.pdf
 
   Background_Context/
     [x] Zhu+21  Zhu+21_AreWeDoneWithImageNet.pdf           (5.4 MB)
@@ -484,33 +492,10 @@ NOTE: VM proxy blocks all external academic domains.
 Open access — save with exact filename shown, into the subfolder indicated:
 
   CNN/
-  [ ] LBBH98_LeCun_GradientBased.pdf
-        http://yann.lecun.com/exdb/publis/pdf/lecun-98.pdf
-  [ ] GBC16_Goodfellow_DeepLearning.pdf
-        https://www.deeplearningbook.org (download Ch. 9 or full book)
-        Alternate: https://github.com/janishar/mit-deep-learning-book-pdf
-  [ ] HZRS16b_Howard_MobileNets.pdf
-        https://arxiv.org/pdf/1704.04861
-  [ ] Lai17_Lai_FPWeightsFPActivations.pdf
-        https://arxiv.org/pdf/1703.03073
-  [ ] CPS06_Chellapilla_im2col.pdf
-        https://inria.hal.science/inria-00112631/document
+  (all CNN open-access references now in folder)
 
   FPGA/
-  [ ] B+24_Boutros_FPGADeepLearning.pdf
-        https://arxiv.org/pdf/2404.10076
-  [ ] IntA10_Intel_Arria10DeviceOverview.pdf
-        https://www.intel.com/programmable/technical-pdfs/683332.pdf
-  [ ] IntAgi7_Intel_Agilex7DSP.pdf
-        https://www.intel.com/programmable/technical-pdfs/683037.pdf
-  [ ] Int12_Intel_FPGAPowerManagement.pdf
-        https://cdrdv2-public.intel.com/650020/wp-01044.pdf
-  [ ] AN04_Anderson_PowerEst.pdf
-        http://janders.eecg.utoronto.ca/pdfs/power_est.pdf
-  [ ] Li25_Li_DataflowTiling.pdf        (§2.4 Hardware Mapping)
-        https://arxiv.org/pdf/2505.08992
-  [ ] CKES17_Chen_Eyeriss.pdf           (§2.4 Hardware Mapping)
-        https://people.csail.mit.edu/emer/papers/2017.01.jssc.eyeriss_chip.pdf
+  (all FPGA references now in folder)
 
   Related_Work/
   [ ] Umu+17_Umuroglu_FINN.pdf
@@ -522,15 +507,6 @@ Institutional access (HAW Hamburg library / VPN):
 
   [ ] RHW86_Rumelhart_Backprop.pdf
         https://doi.org/10.1038/323533a0  (Nature)
-
-  [ ] LGW+21_Liang_PruningQuantization.pdf
-        https://doi.org/10.1016/j.neucom.2021.04.178  (ScienceDirect)
-
-  [ ] MCL+17_Ma_LoopDataflow.pdf
-        https://doi.org/10.1145/3020078.3021736  (ACM DL)
-
-  [ ] SKH02_Shang_DynamicPower.pdf
-        https://doi.org/10.1145/503048.503072  (ACM DL)
 
   [ ] Ste+20_Steinert_NAADatacenter.pdf
         Search IEEE Xplore: "Steinert network-attached accelerators 2020"

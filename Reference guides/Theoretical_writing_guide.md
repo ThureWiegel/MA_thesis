@@ -219,8 +219,8 @@ novel counterpoint: Deep Convolutional Neural Network Inference with Floating-po
   - C = switched capacitance
   - V = supply voltage
   - f = clock frequency
-- In FPGAs: routing resources account for ~60% of dynamic power [SKH02] — interconnect dominates, not logic.
-- Cite: [SKH02] for foundational empirical model; [AN04] for formal analytical treatment.
+- In FPGAs: routing resources account for 50–70% of total dynamic power [SKH02] — interconnect dominates, not logic. This finding on Virtex-II has been corroborated across device generations: AN04 cites the same range analytically, and Int12 confirms routing as "a significant portion of total dynamic power" specifically for Intel/Altera devices.
+- Cite: [SKH02] for the original empirical measurement; [AN04] for the formal analytical model (P ∝ α·C·V²·f); [Int12] as Intel-specific corroboration.
 
 **Switching activity and data movement**
 - Moving data through routing fabric switches capacitances → significant power sink.
