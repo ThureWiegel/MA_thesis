@@ -525,12 +525,20 @@ Three TODO items to resolve before final submission:
 
 Key conflict note:
   HZRS16b is Howard et al. (MobileNets), NOT He et al. (ResNet = HZRS16).
-  Consider renaming to How+17 in both references.bib and all .typ files.
+  Consider renaming to How17 in both references.bib and all .typ files.
 
-LGW+21 key note:
-  Correct key is LGW+21 (with plus sign). Confirm your Typst bibliography
-  renderer handles the + character, or escape it. Some renderers require
-  quoting: @LGW_21 with a custom alias.
+Plus-sign keys — RENAMED (Typst does not allow + in citation keys):
+  Old key   → New key (in references.bib and all .typ files)
+  LGW+21    → LGW21
+  B+24      → B24
+  MCL+17    → MCL17
+  QCL+24    → QCL24
+  GZL+24    → GZL24
+  Ste+20    → Ste20
+  Umu+17    → Umu17
+  Dur+18    → Dur18
+  San+18    → San18
+  Zhu+21    → Zhu21
 
 ═══════════════════════════════════════════════════
 CITATION STYLE NOTE
