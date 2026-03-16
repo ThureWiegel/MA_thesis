@@ -1,3 +1,4 @@
+
 = Measurement Methodology
 
 This chapter describes the experimental methodology used to characterize the energy behavior of @fpga\-based convolution layers. The goal is to obtain repeatable and comparable measurements across a broad range of convolution layer variations while balancing measurement execution time and hardware constraints. The methodology therefore combines systematic layer extraction from real-world models, constrained sampling of layer parameters, and automated deployment and measurement on two @fpga platforms.
@@ -16,19 +17,6 @@ To support reproducibility, the study uses fixed tooling versions, standardized 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 == Parameter space
 This section defines the parameter space explored in the convolution layer measurements. Parameters are divided into two groups, *tunable parameters*, which can be defined by hand and are varied across measurement runs, and *constraint parameters*, which are derived from the test conditions set during permutation generation, as described in Chapter 5.
 
@@ -36,18 +24,18 @@ This section defines the parameter space explored in the convolution layer measu
 All tunable parameters are specified in the @json manifest provided with each measurement run. They define the basic convolution layer configuration and operating conditions, and set bounds within which the framework generates feasible configuration permutations. Tunable parameters are split into convolutional hyperparameters, which define the layer geometry, and hardware parameters, which influence how the computations are mapped to @fpga.
 
 === Convolution params
-The convolution parameters describe the tensor and kernel geometry of a configuration. Kernel height/width (*$k_h$, $k_w$*) define the size of the convolution's sliding window. The input and output spatial dimensions (*$H_"in"$, $W_"in"$*) and (*$H_"out"$, $W_"out"$*) define the size of the layer's input and output feature maps. The input and output channel counts (*$C_"in"$, $C_"out"$*) determine the number of feature maps processed by the layer.
+The convolution parameters describe the tensor and kernel geometry of a configuration. Kernel height/width ($k_h$, $k_w$) define the size of the convolution's sliding window. The input and output spatial dimensions ($H_"in"$, $W_"in"$) and ($H_"out"$, $W_"out"$) define the size of the layer's input and output feature maps. The input and output channel counts ($C_"in"$, $C_"out"$) determine the number of feature maps processed by the layer.
 
-=== Hardware params
-In addition to the convolution geometry, the framework allows specifying device-level operating parameters. This includes the main operating frequency *$f_"clk"$*, which can be used to adapt measurements to different target devices and to evaluate sensitivity to varying operating conditions. The layer can be set to run in *inference-only* mode, which disables the backward pass and gradient updates. This can reduce memory usage and reflects the common deployment usage of such accelerators. @dsp *multipumping* can be enabled, assigning DSP blocks to a dedicated clock domain running at $2 times f_"clk"$ to increase effective computation throughput. Finally, the *skipcenter* operating mode omits the multiply-accumulate operation for the center pixel of each kernel, reducing @dsp and memory utilization for the convolution.
+=== Hardware params <hardwareparams>
+In addition to the convolution geometry, the framework allows specifying device-level operating parameters. This includes the main operating frequency $f_"clk"$, which can be used to adapt measurements to different target devices and to evaluate sensitivity to varying operating conditions. The layer can be set to run in *inference-only* mode, which disables the backward pass and gradient updates. This can reduce memory usage and reflects the common deployment usage of such accelerators. @dsp *multipumping* can be enabled, assigning @dsp blocks to a dedicated clock domain running at $2 times f_"clk"$ to increase effective computation throughput. Finally, the *skipcenter* operating mode omits the multiply-accumulate operation for the center pixel of each kernel, reducing @dsp and memory utilization for the convolution.
 
 === Constrained params
-Constrained parameters are derived from the tunable parameters during project generation and are limited by device resources. The layer's output spatial dimensions are derived from the input height and width ($H_"in"$, $W_"in"$) and the selected kernel ($k$), padding ($P$), and stride ($S$). Since all configurations in this study use square kernels ($k_h = k_w$) and symmetric padding ($P_H = P_W$), both spatial dimensions follow the same expression:
+Constrained parameters are derived from the tunable parameters during project generation and are limited by device resources. The layer's output spatial dimensions are derived from the input height and width ($H_"in"$, $W_"in"$) and the selected kernel ($k$), padding ($P$), and stride ($S$). Since all configurations in this study use square kernels ($k_h = k_w$) and symmetric padding ($P_H = P_W$), the output dimension formula from (Section theor. CNN) simplifies to the same expression for both axes:
 $
 H_"out" = ⌊(H_"in" - k_h + 2P_H) / S⌋, quad W_"out" = ⌊(W_"in" - k_w + 2P_W) / S⌋
 $
 
-The most relevant constrained parameters for performance are the framework-specific parallelism factors of the convolution implementation, denoted here as *$P_"in"$*, *$P_"out"$*, and *$P_"spatial"$*. The channel parallelism value denotes how many input and output channels are processed concurrently, while spatial parallelism denotes how many spatial positions are computed in parallel. While these values can be fixed for targeted tests, during large-scale measurements they are generated automatically by enumerating all feasible parallelism choices under the platform's resource constraints. 
+The most relevant constrained parameters for performance are the framework-specific parallelism factors of the convolution implementation, denoted here as $P_"in"$, $P_"out"$, and $P_"spatial"$. The channel parallelism value denotes how many input and output channels are processed concurrently, while spatial parallelism denotes how many spatial positions are computed in parallel. While these values can be fixed for targeted tests, during large-scale measurements they are generated automatically by enumerating all feasible parallelism choices under the platform's resource constraints. 
 
 Parallelism is treated as a main observed property of each generated configuration and later analyzed as a driver of performance and energy efficiency. Only configurations that satisfy device feasibility constraints (@dsp availability, on-chip memory capacity, and framework overhead) are emitted for synthesis and measurement.
 
@@ -60,32 +48,14 @@ Parallelism is treated as a main observed property of each generated configurati
 
 
 
-
-
-
-
-
-
-
-== Data sources / model extraction
-To ensure measurements stay applicable and relevant to real-world workloads, the tested layer configurations are derived from popular existing DNN architectures. Models were extracted from two widely used AI toolkits: PyTorch and Keras. Specifically, Keras models are taken from the keras.applications package (v3.13, accessed Dec. 2025) and PyTorch models from torchvision.models (v0.24.1, accessed Dec. 2025). Both sources provide standardized reference architectures with pretrained weights and flexible input handling. Sampling models from these libraries covers both older and efficiency-oriented architectures (e.g. AlexNet and MobileNet) and more recent high-performance families (e.g. ConvNeXt). (Table models) provides an overview of all main model families available through the two toolkits, and the number of their respective available variations. A full model overview, grouped by toolkit, is provided in (Appendix full_model_list).
+== Data sources and model extraction
+To ensure measurements stay applicable and relevant to real-world workloads, the tested layer configurations are derived from popular existing DNN architectures. Models were extracted from two widely used AI toolkits: PyTorch and Keras. Specifically, Keras models are taken from the keras.applications #footnote[version 3.13, accessed Dec. 2025] package and PyTorch models from torchvision.models #footnote[version 0.24.1, accessed Dec. 2025]. Both sources provide standardized reference architectures with pretrained weights and flexible input handling. Sampling models from these libraries covers both older and efficiency-oriented architectures (e.g. AlexNet and MobileNet) and more recent high-performance families (e.g. ConvNeXt). A full model overview, grouped by toolkit, is provided in @appendixmodels.
 
 Because a model's spatial input resolution directly affects the convolutional geometry of layers contained inside it, all models are instantiated to fit the standardized ImageNet input RGB image (224x224 pixels spatially, 3 input channels) during extraction.
 
-Although PyTorch offers a built-in model summary feature, this output is not available for Keras and is not designed for machine parsing. It omits and inconsistently reports attributes required for hardware configuration (e.g. padding and layer input shape). Instead, architectures are exported into the @onnx interchange format. As described in Chapter 3, @onnx provides a unified graph representation of neural networks that is framework agnostic and allows for training, storing and inference of models across a wide range of supported frameworks. PyTorch models are exported to @onnx via the built-in @onnx\-export workflow (torch.export), while Keras exports are converted using the tf2onnx package (v1.16.1). The resulting @onnx graphs are parsed to identify Convolution nodes (Netron node image) and extract the layer parameters required for later statistical analysis and sampling, including kernel size, stride, padding, and input/output spatial dimensions.
+Although PyTorch offers a built-in model summary feature, this output is not available for Keras and is not designed for machine parsing. It omits and inconsistently reports attributes required for hardware configuration (e.g. padding and layer input shape). Instead, architectures are exported into the @onnx interchange format. As described in Chapter 3, @onnx provides a unified graph representation of neural networks that is framework agnostic and allows for training, storing and inference of models across a wide range of supported frameworks. PyTorch models are exported to @onnx via the built-in @onnx\-export workflow (torch.export), while Keras exports are converted using the tf2onnx package#footnote[version 1.16.1, accessed Dec. 2025]. The resulting @onnx graphs are parsed to identify Convolution nodes (Netron node image?) and extract the layer parameters required for later statistical analysis and sampling, including kernel size, stride, padding, and input/output spatial dimensions.
 
 Channel counts are inferred from the shape of the convolution weight tensor stored in the @onnx initializers, and parameter weights are dropped as they are not used further in this study. Prior to analysis, the resulting layer specifications are filtered to remove pointwise convolutions ($1 times 1$ kernels) and spatially collapsed layers ($1 times 1$ feature maps), as these represent special cases.
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -101,7 +71,7 @@ This section identifies the convolutional layers that are most relevant for hard
 
 === Layer Set Preprocessing
 
-Building on the filtered layer set defined in the previous section (i.e., after removing invalid ONNX entries, pointwise $1 times 1$ convolutions, and spatially collapsed $1 times 1$ feature maps), preprocessing focuses on consolidation for unbiased analysis. Duplicate layers with identical convolution geometry within the same architecture are merged, while their occurrence count $n_L$ is retained to preserve prevalence information. This prevents repeated blocks from over-dominating the sample while maintaining architecture-level frequency. After preprocessing, *511* unique layer configurations remain. Of these, 94 configurations are shared across multiple architectures. Combining layers present more than once leaves *417* total unique layer configurations.
+Building on the filtered layer set defined in the previous section (i.e., after removing invalid @onnx entries, pointwise $1 times 1$ convolutions, and spatially collapsed $1 times 1$ feature maps), preprocessing focuses on consolidation for unbiased analysis. Duplicate layers with identical convolution geometry within the same architecture are merged, while their occurrence count $n_L$ is retained to preserve prevalence information. This prevents repeated blocks from over-dominating the sample while maintaining architecture-level frequency. After preprocessing, *511* unique layer configurations remain. Of these, 94 configurations are shared across multiple architectures. Combining layers present more than once leaves *417* total unique layer configurations.
 
 === Compute Cost Proxy
 
@@ -118,23 +88,34 @@ To prevent layers that appear many times within a small number of models from do
 
 In addition to compute cost, memory capacity represents a critical constraint for on-device computation. A conservative lower-bound proxy for memory consumption is therefore derived from the compute cost proxy under 32-bit floating point parameter storage assumptions:
 
-$"Mem"_l approx "MacOps"(l) times 4$
+$
+"Mem"_l approx "MacOps"(l) times 4
+$
 
 where the factor 4 corresponds to the number of bytes per fp32 parameter value. While this approximation neglects auxiliary memory overhead in the design as well as dynamic memory utilization fluctuations from different layer operating modes, it nevertheless provides a consistent and architecture-agnostic estimate suitable for feasibility screening.
 
-Layers whose estimated memory requirements $"Mem"_l$ exceed the available device memory are excluded from further consideration and sample selection. To account for framework overheads, intermediate buffers, and potential replication, as well as to reduce compile time during configuration generation, an additional overhead factor is applied. (Table mem overhead) shows the proportion of layers that fit into each device's BRAM under two overhead factors: 0.8, representing the default factor used throughout the NADA framework, and 0.5, representing a more conservative factor that trades reduced resource utilization for increased test throughput.
+Layers whose estimated memory requirements $"Mem"_l$ exceed the available device memory are excluded from further consideration and sample selection. To account for framework overheads, intermediate buffers, and potential replication, as well as to reduce compile time during configuration generation, an additional overhead factor is applied. @tab:memory-fitting shows the proportion of layers that fit into each device's @bram under two overhead factors: 0.8, representing the default factor used throughout the NADA framework, and 0.5, representing a more conservative factor that trades reduced resource utilization for increased test throughput.
 
 The comparison reveals at most a $5.5%$ difference in layer coverage between the two factors, suggesting that the overhead constraint is not the primary limiting factor for most architectures. However, this analysis shows that a small subset of model families, primarily EfficientNet and ConvNeXt, cannot be adequately covered using the available device classes, with at most 61.5% (EfficientNet) and 72.0% (ConvNeXt) of their layers satisfying the memory constraints on the larger Agilex boards even under the more lenient 0.8 overhead factor. For this study, the 0.5 overhead factor was chosen as a soft upper limit in sample selection, with selected configurations satisfying $"Mem"_l <= "Mem"_"device" dot 0.5$.
 
-(table mem overhead) Layers representable by FPGA
-| Device | 0.5 overhead | 0.8 overhead |
-| :--- | :---: | :---: |
-| Arria 10 GX | 57.3% | 62.8% |
-| Agilex 7 | 76.5% | 81.6% |
+#linebreak()
+#figure(
+  table(
+    columns: 3,
+    align: (left, center, center),
+    table.header(
+      [*Device*], [*0.5x overhead*], [*0.8x overhead*]
+    ),
+    [Arria 10 GX], [57.3%], [62.8%],
+    [Agilex 7], [76.5%], [81.6%],
+  ),
+  caption: [Percentage of layers fitting device @bram by overhead factor.]
+) <tab:memory-fitting>
+
 
 While memory usage per test can be controlled as described above, total @dsp usage cannot. As configured, parallelism factors are maximized for each permutation while remaining within resource constraints. This also means that total @dsp usage for full and inference-only operating modes cannot be directly compared, as the latter allows higher parallelism factors and therefore higher @dsp usage in the forward path by not provisioning @dsp resources for the backward pass and parameter updates.
 
-=== Distributional Analysis of Feasible Layers
+=== Distributional Analysis of Feasible Layers <distfeasible>
 
 The remaining set of constraint layers is further analyzed to identify the most dominant real-world convolutional patterns. The analysis focuses on three primary hyperparameter groups:
 
@@ -142,18 +123,37 @@ The remaining set of constraint layers is further analyzed to identify the most 
 - input and output spatial resolution, and
 - input and output channel configurations ($C_"in", C_"out"$).
 
-The kernel size distribution for the extracted unique layers is shown in (img 1 kernel). It highlights that kernel geometries are heavily concentrated around 3x3 kernels, which account for $approx 65%$ of all feasible layers. Larger kernel sizes are increasingly less common, and top out at 11x11 for regular, non-Transformer-based convolutional layers.
-Spatial resolutions as shown in (img 2 spatial) cluster primarily around lower-dimensionality feature maps, with 14x14 being the most prevalent, closely followed by 7x7 and 28x28. The analysis also shows that spatial reductions by factor 0.5 between input and output appear commonly in lower spatiality ranges. 
-Channel configurations are predominantly symmetric, with $approx 72.2%$ of layers exhibiting equal input and output channel counts, while $approx 28.8%$ correspond to asymmetric expansions or reductions. (img 3 channel) shows the 30 most common channel configuration pairs and their relative occurrence frequencies. This clearly shows the prevalent symmetry and weighting towards $C_"in"/C_"out" >= 250$ for most layers.
-
-(img 1 kernel distribution barchart)
-(img 2 spatial distribution plot)
-(img 3 channel count distribution plot)
+The kernel size distribution for the extracted unique layers is shown in @kernelfig. It highlights that kernel geometries are heavily concentrated around 3x3 kernels, which account for $approx 65%$ of all feasible layers. Larger kernel sizes are increasingly less common, and top out at 11x11 for regular, non-Transformer-based convolutional layers.
+Spatial resolutions as shown in @spatialfig clusters primarily around lower-dimensionality feature maps, with 14x14 being the most prevalent, closely followed by 7x7 and 28x28. The analysis also shows that spatial reductions by factor 0.5 between input and output appear commonly in lower spatiality ranges. 
+Channel configurations are predominantly symmetric, with $approx 72.2%$ of layers exhibiting equal input and output channel counts, while $approx 28.8%$ correspond to asymmetric expansions or reductions. @channelfig shows the 30 most common channel configuration pairs and their relative occurrence frequencies. This clearly shows the prevalent symmetry and weighting towards $C_"in"|C_"out" >= 250$ for most layers.
 
 
 
-
-
+#grid(
+  columns: (55%, 55%),
+  rows: (auto),
+  grid.cell(
+    colspan: 1,
+    [#figure(
+  image("../Graphics/kernel_size_distribution.png", width: 100%),
+  caption: [Distribution of extracted Kernel pairs],
+    )<kernelfig>]
+  ),
+    grid.cell(
+    colspan: 1,
+    [#figure(
+  image("../Graphics/spatial_distribution.png", width: 95%),
+  caption: [Distribution and Frequency of Spatial dimension pairs],
+    )<spatialfig>]
+  ),
+    grid.cell(
+    colspan: 2,
+    [#figure(
+  image("../Graphics/channel_distribution.png", width: 80%),
+  caption: [Distribution of extracted feature map pairs],
+    )<channelfig>]
+  ),
+)
 
 
 
@@ -174,7 +174,7 @@ This section describes the experimental design and the systematic approach used 
 
 The experimental design is guided by three objectives: (1) to capture behavior representative of commonly deployed convolution layers, (2) to explore parameter regimes that stress different hardware resources and configurations (DSP blocks and various operating modes), and (3) to enable comparison across the two target devices while accounting for their differing resource capacities.
 
-Based on the distributional analysis of feasible layers performed in (Section above), three key observations inform the sampling strategy:
+Based on the distributional analysis of feasible layers performed in @distfeasible, three key observations inform the sampling strategy:
 
 1. *Geometric symmetry and prevalence of small kernels.* The majority of real-world convolutional layers use symmetric kernel geometries ($k_h = k_w$) and symmetric spatial dimensions ($H_"in" = W_"in"$). Furthermore, $3 times 3$ kernels dominate the extracted layer set, accounting for approximately 65% of configurations. Small spatial resolutions ($14 times 14$, $7 times 7$, $28 times 28$) are also prevalent. This concentration reduces the parameter space that must be explored while still maintaining representativeness. Small kernels and spatial dimensions also reduce memory pressure and accelerate synthesis, making them practical choices for large-scale measurements.
 
@@ -186,37 +186,48 @@ Based on the distributional analysis of feasible layers performed in (Section ab
 
 To systematically explore the parameter space while respecting these constraints, the study employs three measurement scenarios on Arria 10: *baseline*, *hardware-pressure*, and *special operating mode* configurations. Agilex 7 is evaluated with baseline configurations to focus measurement resources on the smaller device's resource constraints. Together, these scenarios cover representative real-world layer geometries as well as regimes that push DSP utilization and on-chip memory usage toward device limits. The baseline and hardware-pressure configurations act as "anchors" from which variations are derived for testing.
 
-*Baseline configurations* are designed to represent the most common layer geometries observed in the distributional analysis. These configurations use moderate channel counts that fit comfortably within device memory constraints, allowing for rapid synthesis and enabling a large number of parallelism permutations. The baseline set forms the core of the measurement campaign and is used to establish general trends in energy behavior across a broad range of configurations. For Arria 10, the baseline uses $C_"in" = C_"out" = 88$, while for Agilex 7, the larger memory budget allows $C_"in" = C_"out" = 200$. Both configurations use 3x3 kernel and 14x14 spatial resolution to cover the most common real-world configurations. For each device, the baseline test set comprises 960 configuration-level test runs that form the primary dataset for the parallelization optimization study.
+*Baseline configurations* are designed to represent the most common layer geometries observed in the distributional analysis. These configurations use moderate channel counts that fit comfortably within device memory constraints, allowing for rapid synthesis and enabling a large number of parallelism permutations. 
 
-*Hardware-pressure configurations* are designed to push @dsp and memory usage toward device limits by maximizing channel counts while staying within the selected memory constraints. These configurations enable higher parallelism factors and therefore higher hardware and memory resource utilization. This is particularly relevant for understanding the scaling behavior of energy consumption with computational load under near-saturated device resource usage. The max-channel configuration used is $C_"in" = C_"out" = 280$ for Arria 10 devices. Convolutional geometries retain the $3 times 3$ kernel and $14 times 14$ spatial dimensions used in baseline tests to isolate the effect of channel-based hardware usage and parallelism from spatial and kernel-size effects. To maximize @dsp utilization within the memory budget, these tests are performed using the inference-only operating mode described in (section X), which skips the layer's backward pass and parameter updates and therefore requires fewer memory resources.
+The baseline set forms the core of the measurement campaign and is used to establish general trends in energy behavior across a broad range of configurations. For Arria 10, the baseline uses $C_"in" = C_"out" = 88$, while for Agilex 7, the larger memory budget allows $C_"in" = C_"out" = 200$. 
 
-*Special operating mode configurations* explore alternative execution styles on a subset of baseline configurations on Arria devices. These auxiliary test runs are conducted with @dsp multipumping and skip-center behavior enabled respectively, using identical layer geometry ($3 times 3$ kernel, $14 times 14$ spatial resolution) and baseline channel counts to enable direct comparison. The execution style is modified to isolate the impact of each operating mode on power draw and energy efficiency at fixed parallelism and frequency. Because these modes change the effective workload and execution semantics, the resulting measurements are reported separately from the baseline results.
+Both configurations use $3 times 3$ kernel and $14 times 14$ spatial resolution to cover the most common real-world configurations. For each device, the baseline test set comprises 960 configuration-level test runs that form the primary dataset for the parallelization optimization study.
 
-Table X summarizes the geometric anchor configurations for each device and test set, including the estimated memory requirements for weight storage using fp32 parameters. Memory cost is reported both for full training (forward and backward pass) and for inference-only mode, which requires only forward-pass activations and weights.
+*Hardware-pressure configurations* are designed to push @dsp and memory usage toward device limits by maximizing channel counts while staying within the selected memory constraints. These configurations enable higher parallelism factors and therefore higher hardware and memory resource utilization. This is particularly relevant for understanding the scaling behavior of energy consumption with computational load under near-saturated device resource usage. The max-channel configuration used is $C_"in" = C_"out" = 280$ for Arria 10 devices. Convolutional geometries retain the $3 times 3$ kernel and $14 times 14$ spatial dimensions used in baseline tests to isolate the effect of channel-based hardware usage and parallelism from spatial and kernel-size effects. To maximize @dsp utilization within the memory budget, these tests are performed using the inference-only operating mode described in @hardwareparams, which skips the layer's backward pass and parameter updates and therefore requires fewer memory resources.
 
-*Table X.* Anchor configurations for baseline, max-channel, and special operating mode test sets. Memory cost computed as $C_"in" dot C_"out" dot k_h dot k_w dot 4$ bytes.
+*Special operating mode configurations* explore alternative execution styles on a subset of baseline configurations on Arria devices. These auxiliary test runs are conducted with @dsp multipumping and skip-center behavior enabled respectively, using identical layer geometry ($3 times 3$ kernel, $14 times 14$ spatial resolution) and baseline channel counts to enable direct comparison.
 
-| Device      | Test Set       | $k_h$ | $k_w$ | $H_"in"$ | $W_"in"$ | $C_"in"$ | $C_"out"$ | Approx Memory Cost (MB) |
-|:------------|:---------------|:-----:|:-----:|:--------:|:--------:|:--------:|:---------:|-------------------:|
-| Arria 10 GX | Baseline       | 3     | 3     | 14       | 14       | 88       | 88        | 0.25               |
-|             | Hardware-pressure    | 3     | 3     | 14       | 14       | 280      | 280       | 3.61               |
-|             | Center-skip    | 3     | 3     | 14       | 14       | x      | x       | 3.61               |
-|             | DSP Multipumping    | 3     | 3     | 14       | 14       | x      | x       | 3.61               |
-| Agilex 7    | Baseline       | 3     | 3     | 14       | 14       | 200      | 200       | 1.28               |
+The execution style is modified to isolate the impact of each operating mode on power draw and energy efficiency at fixed parallelism and frequency. Because these modes change the effective workload and execution semantics, the resulting measurements are reported separately from the baseline results.
+
+@tab:anchor-configs summarizes the geometric anchor configurations for each device and test set, including the estimated memory requirements for weight storage using fp32 parameters. Memory cost is reported both for full training (forward and backward pass) and for inference-only mode, which requires only forward-pass activations and weights.
+\
+#figure(
+  table(
+    columns: 9,
+    align: (left, left, center, center, center, center, center, center, center),
+    table.header(
+      [*Device*], [*Test Set*], [$bold(k_h)$], [$bold(k_w)$], [$bold(H_"in")$], [$bold(W_"in")$], [$bold(C_"in")$], [$bold(C_"out")$], [*Memory (MB)*]
+    ),
+    [*Arria 10 GX*], [Baseline], [3], [3], [14], [14], [88], [88], [0.25],
+    [], [Hardware-pressure], [3], [3], [14], [14], [280], [280], [2.82],
+    [*Agilex 7*], [Baseline], [3], [3], [14], [14], [200], [200], [1.28],
+  ),
+  caption: [Anchor configurations for baseline and hardware-pressure test sets. Memory cost computed as $"Mem"_"bytes" eq C_"in" dot C_"out" dot k_h dot k_w dot 4$, representing forward-pass only memory requirements. ]
+) <tab:anchor-configs>
+\
 
 === Parameter variation and coverage
 
-To extend coverage beyond the anchor configurations and to capture finer-grained variation in parallelism factors and hardware utilization, test runs are generated by varying channel counts around the baseline anchor. Specifically, $C_"in"$ and $C_"out"$ are independently varied within an $approx 10%$ range of the respective anchor values. This approach generates configurations with slightly different arithmetic properties, which in turn produce different parallelism factor enumerations during automated configuration generation. The variation range is densely sampled at regular intervals around each anchor point to produce a grid of $(C_"in", C_"out")$ pairs. A complete listing of all tested permutations is provided in (Annex 1). This strategy increases the diversity of measured configurations without requiring an exhaustive grid search across the full parameter space. 
+To extend coverage beyond the anchor configurations and to capture finer-grained variation in parallelism factors and hardware utilization, test runs are generated by varying channel counts around the baseline anchor. Specifically, $C_"in"$ and $C_"out"$ are independently varied within an $approx 10%$ range of the respective anchor values. This approach generates configurations with slightly different arithmetic properties, which in turn produce different parallelism factor enumerations during automated configuration generation.  The variation range is densely sampled at regular intervals around each anchor point to produce a grid of $(C_"in", C_"out")$ pairs. A complete listing of all tested permutations is provided in @appendixtested. This strategy increases the diversity of measured configurations without requiring an exhaustive grid search across the full parameter space.
 
 The variation strategy is applied primarily to the baseline test set, as this set forms the bulk of the measurement campaign. Hardware-pressure, as well as special operating-mode configurations, are tested with fewer variations due to synthesis time constraints and the ability to project power-usage trend changes from relatively fewer samples when compared to the extensive baseline test results.
 
 === Configuration generation and parallelism enumeration
 
-For each specified layer geometry, the automated framework described in (Chapter X) enumerates all feasible parallelism factor combinations ($P_"in"$, $P_"out"$, $P_"spatial"$) that satisfy the device resource constraints outlined in the *Parameter space* section. Each distinct parallelism factor tuple defines a unique hardware configuration.
+For each specified layer geometry, the automated framework described in Chapter 4 enumerates all feasible parallelism factor combinations ($P_"in"$, $P_"out"$, $P_"spatial"$) that satisfy the device resource constraints outlined in the *Parameter space* section. Each distinct parallelism factor tuple defines a unique hardware configuration.
 When selecting channel counts, special care is taken to avoid values that admit only a small number of non-trivial divisors, such as prime numbers, because these offer only trivial factorizations and therefore severely restrict the available parallelism factor combinations. Formally, let
 
 $
-    D(n) = { d in NN : 1 <= d <= n "and" d | n }
+    D(n) = { d in N : 1 <= d <= n "and" d | n }
 $
 
 denote the set of positive divisors of $n$, and let $tau(n) = |D(n)|$ denote the corresponding divisor count. Channel counts are then chosen such that
@@ -226,7 +237,7 @@ $
 $
 
 for some threshold $tau_"min" > 2$. This avoids channel counts that are prime or nearly prime and improves the likelihood of obtaining rich factorization patterns for $C_"in"$ and $C_"out"$, thereby enabling a broader and more informative exploration of feasible parallelism configurations.
-
+ 
 
 === Hardware operating parameters and experimental controls
 
@@ -246,13 +257,8 @@ To assess measurement repeatability and stability and detect potential systemati
 
 
 
-
-
-
-
-
 == Measurement procedure
-All tests follow a unified measurement procedure. Each measurement run executed as a single @ci\-job contains a layer definition for each available device specified in the associated manifest. These are offset based on the test's anchor layer as described above. All layers are synthesized and tested together via batched child-jobs to ensure similar testing conditions for all configurations. As stated, 80 configurations were tested per layer configuration and device for each measurement run.
+All tests follow a unified measurement procedure. Each measurement run executed as a single @ci\-job contains a layer definition for each available device specified in the associated manifest. These are offset based on the test's anchor layer as described above. All layers are synthesized and tested together via batched child-jobs to ensure similar testing conditions for all configurations. 80 configurations were tested per layer configuration and device for each measurement run, meaning that each synthesis batch contained 2 layer configurations.
 
 Four measurement runs were performed based on the baseline anchor layer, yielding 960 permutation measurements for the baseline layer of each device. Hardware-pressure and operating-mode measurements, as well as baseline validation runs, follow the same procedure as the baseline tests, with a single measurement run performed for each per device, yielding 240 permutation measurements each.
 
@@ -269,35 +275,70 @@ Power measurement is triggered after baseline measurements complete by sending e
 
 
 
+
+
 == Data processing and metrics
 
 Raw measurement results are returned from each test job in @json format via the @mqtt telemetry interface. Each measurement sample contains the following data fields:
 
-1. The device identifier (mnemonic),
+1. The device identifier (mnemonics),
 2. The device voltage $V$ in volts,
 3. The device current $I$ in amperes,
 4. The instantaneous power $P = V dot I$ in watts,
 5. The cumulative energy $E$ in joules (running total),
 6. A timestamp $T$ in UNIX format (seconds since January 1, 1970 UTC).
-
+\
 Of these, the device identifier, timestamp, instantaneous power $P$, and cumulative energy $E$ are relevant for subsequent analysis with other fields being discarded.
 
-Once measurements are completed, the raw telemetry data and layer permutation metadata (parallelism factors, convolutional geometries) for all generated layer permutations within a single test run is downloaded via the GitLab @api. This process automatically skips jobs that failed during synthesis or measurement, ensuring that only successfully completed tests are included in the analysis.
+Once measurements are completed, the raw telemetry data and layer permutation metadata (parallelism factors, convolutional geometries) for all generated layer permutations within a single test run is downloaded via the GitLab pipeline @api. This process automatically skips jobs that failed during synthesis or measurement, ensuring that only successfully completed tests are included in the analysis.
 
-(table sampling freq)
+#linebreak()
+#figure(
+  table(
+    columns: 3,
+    align: (left, center, center),
+    table.header(
+      [*Probe*], [$"mean" F_S$], [$sigma$]
+    ),
+    [Arria 10 GX *PCIe*], [61.09505], [2.03512],
+    [Agilex 7 *PCIe*], [1.72025], [0.04111],
+    [Agilex 7 *Ext1*], [1.72029], [0.04114],
+    [Agilex 7 *Ext2*], [1.72020], [0.04109],
+  ),
+  caption: [Sampling rates $F_S$ and sampling rate standard deviation in Hz across all recorded probes and devices]
+) <tab:samplingRate>
+\
+The lower power Arria 10-class devices receive their entire energy budged via a respective 12V PCIe slot $P_"pcie"$, while Agilex 7 devices also draw power from two auxiliary PCIe power connectors $P_"ext1"$ and $P_"ext2"$ in addition to the PCIe slot. @tab:samplingRate shows the average sampling frequency $F_S$ for each returned power value by device. Raw measurements, as shown in @agilexprobes, indicate that $P_"ext2"$ is the dominant measurement stream for Agilex devices, with $P_"pcie"$ and $P_"ext1"$ staying constant at $P_"pcie" approx 6.5W$ and $P_"ext1" approx 12.6W$, respectively.
 
-Arria 10-class devices are powered via their respective 12V PCIe slot $P_"pcie"$, while Agilex 7 devices draw power from two auxiliary PCIe power connectors $P_"ext1"$ and $P_"ext2"$ in addition to the PCIe slot. (table sampling freq) shows the average sampling frequency for each returned power value by device. Raw measurements indicate that $P_"ext2"$ is the dominant measurement stream for Agilex devices, with $P_"pcie"$ and $P_"ext1"$ staying constant at $P_"pcie" approx 6.5W$ and $P_"ext1" approx 12.6W$, respectively (img power rails).
 To obtain comparable power values for each device class, the three power streams of Agilex 7 devices are linearly interpolated to a common timestamp base of 5 Hz and summed to obtain true total power for the device. 
 
-(img power rails)
-
-*Timestamp normalization.* To enable temporal comparison across measurements, all timestamps $ T $ are offset such that each measurement begins at $ T = 0 $. Given that phase durations (baseline, active measurement) remain constant across tests, this normalization simplifies the identification and extraction of measurement windows for baseline and active phases.
+#figure(
+  image("../Graphics/power__by_rail_agilex.png", width: 94%),
+  caption: [
+    Agilex power probe behavior during layer computation.
+  ]
+)<agilexprobes>
+\
+*Timestamp normalization.* To enable temporal comparison across measurements, all timestamps $T$ are offset such that each measurement begins at $T = 0$. Given that phase durations (baseline, active measurement) remain constant across tests, this normalization simplifies the identification and extraction of measurement windows for baseline and active phases.
 
 *Noise characteristics and smoothing.* Raw power values exhibit significant noise and device-specific jitter. Average peak-to-peak deviations for both devices' raw and unfiltered power data are shown in (table jitter).
 
-To remove measurement outliers and excessive jitter while preserving fundamental power trends, Butterworth filtering is applied to the raw power trace $ P(t) $. A second-order low-pass Butterworth filter was chosen for its balance between effective jitter and oscillation reduction while preserving the overall shape of the power trace. Due to their differing sampling rates, measurements from the two device classes are filtered independently using device-specific cutoff frequencies. For Arria 10 measurements, a 0.1 Hz cutoff frequency provides effective smoothing while preserving the overall power trend, while for Agilex 7 measurements, a cutoff frequency of 0.04 Hz is used to account for the lower sampling rate. This split reduces jitter to a minimum for both devices while preserving overall trends in the data. (img raw vs smooth 1, 2) show the effect smoothing has on the raw power trace for measurements on both devices, with baseline and active measurement phases highlighted in green.
+To remove measurement outliers and excessive jitter while preserving fundamental power trends, Butterworth filtering is applied to the raw power trace $P(t)$. A second-order low-pass Butterworth filter was chosen for its balance between effective jitter and oscillation reduction while preserving the overall shape of the power trace. Due to their differing sampling rates, measurements from the two device classes are filtered independently using device-specific cutoff frequencies. For Arria 10 measurements, a 0.1 Hz cutoff frequency provides effective smoothing while preserving the overall power trend, while for Agilex 7 measurements, a lower cutoff frequency of 0.04 Hz is used to account for the lower sampling rate. This split reduces jitter to a minimum for both devices while preserving overall trends in the data. @rawsmootharria and @rawsmoothagilex show the effect smoothing has on the raw power trace for measurements on both devices, with baseline and active measurement phases highlighted in green.
 
-(img raw vs smooth 1, 2)
+#figure(
+  image("../Graphics/raw_vs_smoothed_arria.png", width: 84%),
+  caption: [
+    Comparison between example raw and Butterworth filtered power for Arria 10 devices. Cutoff frequency chosen as 0.1 Hz.
+  ],
+)<rawsmootharria>
+#figure(
+  image("../Graphics/raw_vs_smoothed_agilex.png", width: 84%),
+  caption: [
+    Comparison between example raw and Butterworth filtered power for Agilex 7 devices. Cutoff frequency chosen as 0.04 Hz.
+  ],
+)<rawsmoothagilex>
+\
+Due to the lower $F_S$ for Agilex devices, overall measurement quality is significantly reduced and aggressive smoothing values have to be applied to get stable results.
 
 Based on the smoothed power measurements, average power usage values are calculated separately for the idle and active phases. Baseline (idle) power usage is calculated by averaging the samples in the interval $[T_0, T_60]$. The average power usage for the active phase is calculated from the interval $[T_("max"-65), T_("max"-5)]$, where $T_"max"$ denotes the timestamp of the hardware completion signal. Offsetting the active testing window back by 5 seconds avoids measurement anomalies that occur when the layer finishes calculations.
 The average baseline power is defined as
@@ -317,12 +358,15 @@ Delta P = P_"active" - P_"idle"
 $
 This metric captures the power consumption attributable to the layer's computation, isolated from baseline board and device power. $Delta P$ is used as the primary metric for comparing configurations across devices and parallelism settings. Configurations with $Delta P < 0.5 "W"$ are excluded from analysis as their signal falls within the residual noise floor of the measurement system.
 
-Image (plot smoothed vs raw data and measurement windows) shows the effect smoothing has on raw measurement data from an Arria @fpga, with active measurement phases marked in green.
-(image)
 
 The collection process returns two datasets for analysis:
-- *smoothed time series data* for each permutation as a @json
-- *measurement summaries* for all measurements within a test run as a .csv that contains the main measurement parameter values for each test: averaged power values for the baseline and active phases and the total energy usage in joules for the active phase. In addition, to help layer analysis, the summary file also contains the identifier of the measured device, as well as the detailed layer configuration permutations including convolutional geometries, the tested parallelism factors and operating mode flags.
+- *Smoothed time series data* for each permutation as a @json
+- *Measurement summaries* for all measurements within a test run as a CSV file that contains the main measurement parameter values for each test: averaged power values for the baseline and active phases and the total energy usage in joules for the active phase. In addition, to help layer analysis, the summary file also contains the identifier of the measured device, as well as the detailed layer configuration permutations including convolutional geometries, the tested parallelism factors and operating mode flags.
+
+
+
+
+
 
 
 
@@ -337,20 +381,39 @@ Several factors affect the internal and external validity of the measurements. T
 
 - *Scope of geometries and operating modes.* The main study focuses on convolution geometries that use small kernels and relatively low spatial resolutions and are executed in full training mode. Auxiliary tests (hardware-pressure, multipumping, skipcenter) are evaluated only on the baseline geometry and are reported separately. As a consequence, the quantitative parallelization results are most directly applicable to prevalent $3 times 3$, $14 times 14$ convolution layers under full-training execution, while the auxiliary experiments provide qualitative insight into how alternative, less common operating conditions affect energy behavior at fixed geometry.
 
-- *Measurement noise and jitter.* Raw power telemetry is noisy and shows device-specific jitter. Global smoothing reduces variance but does not remove all fluctuations. (Table jitter) shows the quantized residual (post-smoothing) deviations per device for Arria and Agilex boards, with (p2p) denoting the maximum measured deviation for the measurement window. Hence, configurations with small power deltas ($Delta P < 0.5 "W"$) are excluded from analysis to avoid noise-dominated results. Relatively long measurement periods of 60s ($approx$ 3600 samples) are used to average out transient spikes in measured device power draw.
-(table: Arria / Agilex : std:dev | peak to peak)
+- *Measurement noise and jitter.* Raw power telemetry is noisy and shows device-specific jitter. Global smoothing reduces variance but does not remove all fluctuations. @tab:jitter shows the quantized residual (post-smoothing) deviations per device for Arria and Agilex boards, with ($"p2p"$) denoting the maximum measured deviation for the measurement window. Hence, configurations with small power deltas ($Delta P < 0.5 "W"$) are excluded from analysis to avoid noise-dominated results. Relatively long measurement periods of 60s (Arria $approx$ 3600 samples, Agilex $approx$ 300 interpolated samples) are used to average out transient spikes in measured device power draw.
+\
+#figure(
+  table(
+    columns: 4,
+    align: (left, center, center, center),
+    table.header(
+      [*Device*], [$sigma$], [Peak-to-Peak (p2p)], [Max Absolute Deviation]
+    ),
 
-(table jitter)
+    [*Arria 10*], [], [], [],
+    [device arria1], [0.006844], [0.035202], [0.019544],
+    [device arria2], [0.012737], [0.063008], [0.035408],
+    [device arria3], [0.026483], [0.147329], [0.082695],
+
+    [*Agilex 7*], [], [], [],
+    [device agilex1], [0.104016], [0.339557], [0.200332],
+    [device agilex2], [0.008945], [0.030164], [0.017620],
+  ),
+  caption: [Average post-smoothing deviation in W for all Arria 10 and Agilex 7 devices, during active measurements]
+) <tab:jitter>
+\
 
 - *Device offsets and board-to-board variance.* Baseline (idle) power differs between devices by up to ~1 W, and minor variance in cooling can shift power values. This is handled by subtracting per-run baseline power to report $Delta P$, but it limits comparability of absolute power across boards and configurations. Cross-device comparisons are therefore presented primarily in relative terms and trends rather than absolute efficiency changes.
 
-- *Synchronization and phase separation.* The telemetry stream is continuous while the experiment is phase-based (warm-up, baseline, active). Errors in phase alignment can bias averages. To mitigate this, phase transitions are controlled via explicit start/stop signals, and baseline/active windows are computed from stabilized regions, by avoiding data too close to the idle/active transition phase and omitting last 5 active seconds to avoid layer winddown artifacts.
+- *Synchronization and phase separation.* The telemetry stream is continuous while the experiment is phase-based (warm-up, baseline, active). Errors in phase alignment can bias averages. To mitigate this, phase transitions are controlled via explicit start/stop signals, and baseline/active windows are computed from stabilized regions, by avoiding data too close to the idle/active transition phase and omitting last 5 active seconds to avoid layer wind down artifacts.
 
-- *Resource-bounded representativeness.* Device size greatly limits the feasible parameter space. @dsp availability restricts parallelism choices, and on-chip memory limits large convolutional geometries. (Table fitting) illustrates the share of layers representable on the tested device classes using various overhead factors. Architectures that rely heavily on large layers (e.g., EfficientNet) are therefore under-represented and conclusions potentially less applicable to them.
+- *Resource-bounded representativeness.* Device size greatly limits the feasible parameter space. @dsp availability restricts parallelism choices, and on-chip memory limits large convolutional geometries. @tab:memory-fitting illustrates the share of layers representable on the tested device classes using various overhead factors. Architectures that rely heavily on large layers (e.g., EfficientNet) are therefore under-represented and conclusions potentially less applicable to them.
 
-- *Normalization assumptions.* Layer importance and sampling are based on theoretical hardware utilization (static MAC/BRAM estimates), not on measured dynamic utilization as this directly depends on implementation specifics. This introduces approximation errors and overheads but provides a consistent, model-agnostic basis for prioritizing configurations across frameworks and model architectures for testing.
+- *Normalization assumptions.* Layer importance and sampling are based on theoretical hardware utilization (static @mac/@bram estimates), not on measured dynamic utilization as this directly depends on implementation specifics. This introduces approximation errors and overheads but provides a consistent, model-agnostic basis for prioritizing configurations across frameworks and model architectures for testing.
 
 - *Toolchain and platform dependence.* Synthesis results (hardware utilization) and energy profiles can be sensitive to compiler versions and hardware configuration changes. The tests were performed with a fixed compiler version (Intel Quartus 25.3), and the hardware setup was unchanged throughout the measurement period. While the framework and results are generally robust, future reproducibility may be affected by toolchain or platform changes.
 
 
-Despite these limitations, repeated runs show consistent qualitative trends (e.g., scaling with DSP parallelism), and per-configuration power deltas are stable within ~0.XX W (table repeatability), supporting the reliability of comparative analysis within the feasible configuration space.
+Despite these limitations, repeated runs show consistent qualitative trends (e.g., scaling with @dsp parallelism), and per-configuration power deltas are stable within $approx 0.03W$ (preliminary results! table repeatability?), supporting the reliability of comparative analysis within the feasible configuration space.
+
