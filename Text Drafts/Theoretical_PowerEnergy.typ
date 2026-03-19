@@ -6,7 +6,7 @@ $
 E = integral P(t) dif t
 $
 
-For accelerator configurations that differ in parallelism factor — and therefore in execution time for a fixed workload — power alone is an incomplete comparison metric. A high-parallelism configuration may draw more power but finish faster; whether it is more energy-efficient depends on the product of both. Energy is the correct figure of merit when comparing configurations that perform the same computational task, because it captures the full cost of completing that task regardless of how long it takes. As a practical example: a configuration drawing 5 W for 20 ms consumes 100 mJ, while one drawing 8 W for 10 ms consumes only 80 mJ — the higher-power configuration is more energy-efficient.
+For accelerator configurations that differ in parallelism factor — and therefore in execution time for a fixed workload — power alone is an incomplete comparison metric. A high-parallelism configuration may draw more power but finish faster; whether it is more energy-efficient depends on the product of both. Energy is the correct figure of merit when comparing configurations that perform the same computational task, because it captures the full cost of completing that task regardless of how long it takes @GZY19. As a practical example: a configuration drawing 5 W for 20 ms consumes 100 mJ, while one drawing 8 W for 10 ms consumes only 80 mJ — the higher-power configuration is more energy-efficient.
 
 // [FIGURE: Power decomposition bar chart — device static / design static / design dynamic stacked, with baseline subtraction arrow showing the workload delta.]
 
@@ -28,7 +28,7 @@ where $alpha$ is the switching activity factor (the fraction of nodes that switc
 
 In FPGAs, the dominant contributor to switched capacitance is the programmable routing fabric, not the logic cells themselves. Empirical measurements on commercial FPGAs consistently find that 50–70% of total dynamic power is dissipated in the interconnect network @SKH02. This result is explained analytically by the composition of FPGA routing: wire segments are longer than in equivalent ASICs — because programmable routing requires additional silicon area for SRAM configuration cells and pass-transistor switches — and a large fraction of those switch capacitances are driven on every transition @AN04. As discussed in @sec-fpga-alm, programmable routing accounts for over 50% of total fabric area @BB21, which directly implies it carries the majority of switched capacitance. Intel-specific power modelling confirms routing as the dominant dynamic power component in Stratix- and Arria-family devices @Int12.
 
-The implication for CNN accelerator design is that reducing data movement through the routing fabric — through improved dataflow, tiling, or reduced fanout — can lower dynamic power even while maintaining the same MAC throughput @AN04 @CKES16.
+The implication for CNN accelerator design is that reducing data movement through the routing fabric — through improved dataflow, tiling, or reduced fanout — can lower dynamic power even while maintaining the same MAC throughput @AN04 @CKES16 @GZY19.
 
 === Switching Activity and Data Movement
 

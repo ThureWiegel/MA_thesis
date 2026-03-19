@@ -340,9 +340,8 @@ Year:      2017
 Pages:     pp. 65–74
 DOI:       https://doi.org/10.1145/3020078.3021744
 arXiv:     https://arxiv.org/abs/1612.07119
-Status:    DOWNLOAD — https://arxiv.org/pdf/1612.07119
-           (network blocked from VM — download manually)
-Filename:  Umu+17_Umuroglu_FINN.pdf
+Status:    IN FOLDER — 4. Related_Work/3.1_FPGA_Accelerators/Umu17_Umuroglu_FINN.pdf
+Filename:  Umu17_Umuroglu_FINN.pdf
 Use for:   Ultra-low-precision FPGA CNN accelerator; weight-stationary
            streaming pipeline. Milestone system in the field.
 
@@ -354,9 +353,8 @@ Year:      2018
 Volume:    13, P07027
 DOI:       https://doi.org/10.1088/1748-0221/13/07/P07027
 arXiv:     https://arxiv.org/abs/1804.06913
-Status:    DOWNLOAD — https://arxiv.org/pdf/1804.06913
-           (network blocked from VM — download manually)
-Filename:  Dur+18_Duarte_hls4ml.pdf
+Status:    IN FOLDER — 4. Related_Work/3.1_FPGA_Accelerators/Dur18_Duarte_hls4ml.pdf
+Filename:  Dur18_Duarte_hls4ml.pdf
 Use for:   hls4ml HLS-based compiler from trained models to FPGA hardware.
            Milestone system: model-to-hardware automation approach.
 
@@ -461,6 +459,39 @@ Use for:   §3.3 — formal energy efficiency model:
            memory, and static — a useful analytical frame for Chapter 5 discussion.
            Does NOT empirically vary parallelism factors (P_in, P_out) and measure
            energy impact — the gap this thesis fills.
+
+[KKS26]  ← NADA EXTENDED: LAYER-PARALLEL CNN TRAINING ON FPGA CLUSTERS
+Authors:   Kreowsky, P.; Knapheide, J.; Stabernack, B.
+Title:     A Flexible Framework for Layer-Parallel CNN Training on FPGA Clusters
+Venue:     ACM (journal, under review / preprint)
+Year:      2026
+DOI:       https://doi.org/10.1145/nnnnnnn.nnnnnnn  (placeholder — update on publication)
+Status:    IN FOLDER — 4. Related_Work/3.3_NADA/KKS26_Kreowsky_LayerParallelCNNTraining.pdf
+           TODO — update DOI and venue once published
+Use for:   §3.3_NADA — extended successor to KKS24. Generalises the NADA framework
+           to arbitrary DAG-style CNNs (including ResNet18 with skip connections).
+           Introduces CP-SAT resource-aware mapping, multipumped GEMM engines,
+           fabric-aware memory tiling, and activation recomputation. Evaluated on
+           eight-board Agilex 7 cluster vs 4×V100 and 4×A100 GPU clusters.
+           Key energy claim: >2× lower energy per frame than Nvidia A100/V100 clusters
+           for MobileNetV2. Directly relevant when describing the NADA ecosystem and
+           when motivating FPGA energy characterisation at layer granularity.
+
+[SS25]  ← SpinalHDL FRAMEWORK FOR NETWORK-ATTACHED ACCELERATORS (under review)
+Authors:   Schelten, N.; Stabernack, B.
+Title:     A Flexible Open-Source Framework for FPGA-based Network-Attached
+           Accelerators using SpinalHDL
+Venue:     [under review — update when published]
+Year:      2025 (provisional)
+DOI:       [unknown — update when published]
+Status:    IN FOLDER — 3. Theoretical/2.3_SpinalHDL/SS25_Schelten_SpinalHDL_TESSERA.pdf
+           TODO — update venue, DOI, year, and rename file when published
+Use for:   §2.3 SpinalHDL — introduces the TESSERA hardware framework for FPGA-based
+           network-attached accelerators using SpinalHDL. Describes the hardware shell,
+           supporting software libraries, and integration into computing environments.
+           Directly relevant as a background reference for the SpinalHDL-based
+           implementation context of the thesis. Cite alongside SpH-doc when
+           introducing the SpinalHDL ecosystem and its use for accelerator development.
 
 
 ═══════════════════════════════════════════════════
@@ -570,10 +601,8 @@ Open access — save with exact filename shown, into the subfolder indicated:
   (all FPGA references now in folder)
 
   Related_Work/
-  [ ] Umu+17_Umuroglu_FINN.pdf
-        https://arxiv.org/pdf/1612.07119
-  [ ] Dur+18_Duarte_hls4ml.pdf
-        https://arxiv.org/pdf/1804.06913
+  [x] Umu17_Umuroglu_FINN.pdf         → 4. Related_Work/3.1_FPGA_Accelerators/
+  [x] Dur18_Duarte_hls4ml.pdf         → 4. Related_Work/3.1_FPGA_Accelerators/
 
 Institutional access (HAW Hamburg library / VPN):
 

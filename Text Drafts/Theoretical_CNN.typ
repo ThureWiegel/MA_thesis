@@ -4,7 +4,7 @@
 
 In this thesis context, @cnn:pl are considered in two phases. During *training*, model parameters are adjusted iteratively to minimise a loss function computed over labelled examples. During *inference*, a model with fixed, already-trained weights is applied to new inputs to produce predictions. The two phases impose very different computational and memory demands, as discussed in the subsections below.
 
-From a hardware perspective, @cnn workloads are particularly attractive because their computation is highly regular. The same multiply-accumulate pattern is repeated across spatial positions and channels, the layer structure is fixed during inference, and memory accesses follow predictable strides determined by the layer geometry. This regularity makes @cnn:pl well suited to spatial parallelism on dedicated *hardware accelerators* - devices designed to execute a specific class of operations efficiently, in contrast to general-purpose processors. FPGAs are one such accelerator class, as they can be configured to implement a parallel MAC array tailored to a given layer's dimensions @B24. This hardware-centric view motivates the treatment adopted throughout this thesis.
+From a hardware perspective, @cnn workloads are particularly attractive because their computation is highly regular. The same multiply-accumulate pattern is repeated across spatial positions and channels, the layer structure is fixed during inference, and memory accesses follow predictable strides determined by the layer geometry. This regularity makes @cnn:pl well suited to spatial parallelism on dedicated *hardware accelerators* - devices designed to execute a specific class of operations efficiently, in contrast to general-purpose processors. FPGAs are one such accelerator class, as they can be configured to implement a parallel MAC array tailored to a given layer's dimensions @B24 @NVSM17. This hardware-centric view motivates the treatment adopted throughout this thesis.
 
 // [FIGURE: Schematic of a CNN pipeline — input image → conv layers → feature maps → output, showing the progression of feature map depth and spatial reduction through the network.]
 
@@ -32,8 +32,6 @@ With same-padding ($P = (k - 1)/2$, $S = 1$ for odd $k$), the spatial resolution
 
 The output of a convolutional layer, often referred to as a feature-map volume, contains $C_"out"$ channels, each capturing the response of one learned filter across all spatial positions. As data passes through successive layers, spatial resolution often decreases while channel depth increases. Early layers typically respond to low-level structures such as edges, corners, and colour gradients, whereas deeper layers capture increasingly abstract and semantically meaningful patterns @GBC16. This progression from local low-level features to high-level representations is one of the defining characteristics of @cnn:pl.
 
-Channel depth can also be manipulated independently of spatial processing. A $1 times 1$ _pointwise convolution_ performs a learned linear combination across channels without extending the receptive field spatially, and is widely used in efficient architectures such as MobileNet to expand or compress the channel dimension at low computational cost relative to larger spatial kernels @HZRS16b.
-
 // [FIGURE: Feature map evolution — shrinking H×W, growing C_out — across network depth.]
 
 === Forward Pass and Multiply-Accumulate Operations
@@ -46,11 +44,9 @@ $
 
 MAC operations account for the overwhelming majority of arithmetic work in CNN inference. For example, in VGG-19, convolutional layers account for more than 90% of the total operations @SZ15. This dominance motivates the use of MAC count as a hardware-agnostic proxy for computational cost @GBC16 and underlies the $"MacOps"$ metric used later in this thesis.
 
-In software libraries, convolution is often lowered to matrix multiplication using the im2col transformation, which reshapes each receptive field into a column vector so that all output channels can be computed through a general matrix multiply (GEMM) @CPS06. This approach is highly effective on CPUs and GPUs, but it increases temporary memory traffic through data duplication and is therefore not the mapping strategy used in the @fpga accelerator studied here.
-
 === Backward Pass and Training
 
-Training requires computing gradients of a loss function with respect to both activations and weights via backpropagation @RHW86. This process requires storing intermediate activations from the forward pass and evaluating additional convolution-like gradient operations in reverse. As a result, training imposes substantially greater compute and memory demands than inference alone, commonly several times higher than the arithmetic operations and correspondingly more memory traffic @GBC16 @KKS24. The convolutional layer implementation studied in this thesis supports both full training and inference-only operation. However, this thesis focuses exclusively on the *inference phase*: it reflects the primary deployment scenario of CNN accelerators, allows energy to be attributed cleanly to a single forward pass, and avoids gradient-storage and optimiser-state overhead as confounding variables in the measurements.
+Training a CNN requires backpropagation @RHW86, which stores intermediate activations and evaluates additional gradient operations in reverse, imposing substantially greater compute and memory demands than inference alone @GBC16. The convolutional layer implementation studied in this thesis supports both full training and inference-only operation. However, this thesis focuses exclusively on the *inference phase*: it reflects the primary deployment scenario of CNN accelerators, allows energy to be attributed cleanly to a single forward pass, and avoids gradient-storage and optimiser-state overhead as confounding variables in the measurements.
 
 === Numerical Precision
 
