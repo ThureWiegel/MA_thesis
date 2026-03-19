@@ -21,7 +21,7 @@ Journal:   Proceedings of the IEEE
 Year:      1998
 Volume:    86, Issue 11, pp. 2278–2324
 DOI:       https://doi.org/10.1109/5.726791
-Status:    IN FOLDER — CNN/LBBH98_LeCun_GradientBased.pdf
+Status:    IN FOLDER — Theoretical/2.1_CNN/LBBH98_LeCun_GradientBased.pdf
 Filename:  LBBH98_LeCun_GradientBased.pdf
 Use for:   Formal introduction of the convolutional layer, feature maps,
            sliding window operation. The canonical foundational CNN citation.
@@ -32,7 +32,7 @@ Title:     Deep Learning
 Publisher: MIT Press
 Year:      2016
 ISBN:      978-0-262-03561-3
-Status:    IN FOLDER — CNN/GBC16_Goodfellow_DeepLearning_Ch9.pdf  (Chapter 9 only)
+Status:    IN FOLDER — Theoretical/2.1_CNN/GBC16_Goodfellow_DeepLearning_Ch9.pdf  (Chapter 9 only)
 Filename:  GBC16_Goodfellow_DeepLearning_Ch9.pdf
 Use for:   Formal mathematical definitions of convolution, forward/backward
            pass, MAC operations as compute cost, gradient descent.
@@ -45,7 +45,7 @@ Venue:     CVPR 2016
 Year:      2016
 arXiv:     https://arxiv.org/abs/1512.03385
 DOI:       https://doi.org/10.1109/CVPR.2016.90
-Status:    IN FOLDER — CNN/HZRS16_He_ResNet.pdf
+Status:    IN FOLDER — Theoretical/2.1_CNN/HZRS16_He_ResNet.pdf
 Use for:   Justifying 3×3 kernels as dominant building block in modern
            CNNs. Representative deployed architecture for MACs discussion.
 
@@ -67,7 +67,7 @@ Title:     High Performance Convolutional Neural Networks for Document Processin
 Venue:     Tenth International Workshop on Frontiers in Handwriting Recognition
 Year:      2006
 URL:       https://inria.hal.science/inria-00112631
-Status:    IN FOLDER — CNN/CPS06_Chellapilla_im2col.pdf
+Status:    IN FOLDER — Theoretical/2.1_CNN/CPS06_Chellapilla_im2col.pdf
 Filename:  CPS06_Chellapilla_im2col.pdf
 Use for:   Canonical citation for the im2col / unrolled convolution → GEMM
            transformation. First publication of the im2col approach.
@@ -80,7 +80,7 @@ Title:     MobileNets: Efficient Convolutional Neural Networks for
            Mobile Vision Applications
 arXiv:     https://arxiv.org/abs/1704.04861
 Year:      2017
-Status:    IN FOLDER — CNN/HZRS16b_Howard_MobileNets.pdf
+Status:    IN FOLDER — Theoretical/2.1_CNN/HZRS16b_Howard_MobileNets.pdf
 Filename:  HZRS16b_Howard_MobileNets.pdf
 Note:      Key ≠ HZRS16 (He et al. ResNet). Named HZRS16b to match usage
            in Theoretical_CNN.typ; consider renaming to How+17 for clarity.
@@ -94,7 +94,7 @@ Title:     Deep Convolutional Neural Network Inference with Floating-point
            Weights and Fixed-point Activations
 arXiv:     https://arxiv.org/abs/1703.03073
 Year:      2017
-Status:    IN FOLDER — CNN/Lai17_Lai_FPWeightsFPActivations.pdf
+Status:    IN FOLDER — Theoretical/2.1_CNN/Lai17_Lai_FPWeightsFPActivations.pdf
 Filename:  Lai17_Lai_FPWeightsFPActivations.pdf
 Use for:   Mixed-precision counterpoint in §2.1 Numerical Precision.
            Key results: fp32 weights + fixed-point activations reduces
@@ -108,7 +108,7 @@ Journal:   Neurocomputing
 Year:      2021
 Volume:    461, pp. 370–403
 DOI:       https://doi.org/10.1016/j.neucom.2021.04.178
-Status:    IN FOLDER — CNN/LGW+21_Liang_PruningQuantization.pdf
+Status:    IN FOLDER — Theoretical/2.1_CNN/LGW+21_Liang_PruningQuantization.pdf
 Filename:  LGW+21_Liang_PruningQuantization.pdf
 Use for:   1–2 sentences justifying fp32 usage over fixed-point; quantization
            as a confounding variable this thesis deliberately avoids.
@@ -122,7 +122,7 @@ Title:     Intel Arria 10 Device Overview
 Type:      Intel Technical Reference AN-683332
 Year:      2015 (last updated 2023)
 URL:       https://www.intel.com/programmable/technical-pdfs/683332.pdf
-Status:    IN FOLDER — FPGA/IntA10_Intel_Arria10DeviceOverview.pdf
+Status:    IN FOLDER — Theoretical/2.2_FPGA/IntA10_Intel_Arria10DeviceOverview.pdf
 Filename:  IntA10_Intel_Arria10DeviceOverview.pdf
 Use for:   Official Arria 10 GX 1150 specs: 1,518 DSP blocks, 427,200 ALMs,
            65.7 Mb embedded memory, 20nm process. Cite when stating device
@@ -139,7 +139,7 @@ Title:     Agilex 7 Variable Precision DSP Blocks User Guide
 Type:      Intel Technical Reference 683037
 Year:      2023
 URL:       https://www.intel.com/programmable/technical-pdfs/683037.pdf
-Status:    IN FOLDER — FPGA/IntAgi7_Intel_Agilex7DSP.pdf
+Status:    IN FOLDER — Theoretical/2.2_FPGA/IntAgi7_Intel_Agilex7DSP.pdf
 Filename:  IntAgi7_Intel_Agilex7DSP.pdf
 Use for:   Confirms hardened fp32 in Agilex 7 DSP blocks: native single-
            precision (FP32) multiplication, addition, and MAC modes in one
@@ -155,7 +155,7 @@ Journal:   IEEE Circuits and Systems Magazine
 Year:      2021
 Volume:    21, Issue 2, pp. 4–29
 DOI:       https://doi.org/10.1109/MCAS.2021.3071607
-Status:    IN FOLDER — FPGA/BB21_Boutros_FPGAArchPrinciples.pdf
+Status:    IN FOLDER — Theoretical/2.2_FPGA/BB21_Boutros_FPGAArchPrinciples.pdf
 Filename:  BB21_Boutros_FPGAArchPrinciples.pdf
 Use for:   Comprehensive overview of LUTs/ALMs, DSP blocks, BRAM/M20K,
            clock domains, resource tradeoffs. Core FPGA architecture reference.
@@ -166,7 +166,7 @@ Title:     Field-Programmable Gate Array Architecture for Deep Learning:
            Survey and Future Directions
 arXiv:     https://arxiv.org/abs/2404.10076
 Year:      2024
-Status:    IN FOLDER — FPGA/B+24_Boutros_FPGADeepLearning.pdf
+Status:    IN FOLDER — Theoretical/2.2_FPGA/B+24_Boutros_FPGADeepLearning.pdf
 Filename:  B+24_Boutros_FPGADeepLearning.pdf
 Use for:   DSP blocks as primary CNN acceleration resource, BRAM/M20K
            specifics for Intel FPGAs, parallelism and resource constraints.
@@ -177,7 +177,7 @@ Author:    Intel Corporation (formerly Altera)
 Title:     FPGA Power Management and Modeling Techniques
 Type:      Intel White Paper WP-01044
 Year:      2012
-Status:    IN FOLDER — FPGA/Int12_Intel_FPGAPowerManagement.pdf
+Status:    IN FOLDER — Theoretical/2.2_FPGA/Int12_Intel_FPGAPowerManagement.pdf
 Filename:  Int12_Intel_FPGAPowerManagement.pdf
 Use for:   Dynamic vs static power in Intel FPGAs, PowerPlay methodology,
            device/design static/dynamic power taxonomy.
@@ -218,7 +218,7 @@ Title:     Dataflow & Tiling Strategies in Edge-AI FPGA Accelerators:
            A Comprehensive Literature Review
 arXiv:     https://arxiv.org/abs/2505.08992
 Year:      2025
-Status:    IN FOLDER — Hardware_Mapping/Li25_Li_DataflowTiling.pdf
+Status:    IN FOLDER — Theoretical/2.4_Hardware_Mapping/Li25_Li_DataflowTiling.pdf
 Filename:  Li25_Li_DataflowTiling.pdf
 Use for:   Complete theoretical treatment of weight-stationary, output-
            stationary, row-stationary dataflows, loop tiling, worked 3×3
@@ -232,7 +232,7 @@ Venue:     ACM International Symposium on FPGAs (FPGA 2017)
 Year:      2017
 Pages:     pp. 45–54
 DOI:       https://doi.org/10.1145/3020078.3021736
-Status:    IN FOLDER — Hardware_Mapping/MCL+17_Ma_LoopDataflow.pdf
+Status:    IN FOLDER — Theoretical/2.4_Hardware_Mapping/MCL+17_Ma_LoopDataflow.pdf
 Filename:  MCL+17_Ma_LoopDataflow.pdf
 Use for:   Nested loop structure of convolution, parallelism dimensions
            (P_in, P_out, P_spatial), quantitative loop ordering analysis.
@@ -246,7 +246,7 @@ Venue:     IEEE International Solid-State Circuits Conference (ISSCC)
 Year:      2016
 Pages:     pp. 367–368
 DOI:       https://doi.org/10.1109/ISSCC.2016.7418007
-Status:    IN FOLDER — Hardware_Mapping/CKES16_Chen_Eyeriss_ISSCC.pdf
+Status:    IN FOLDER — Theoretical/2.4_Hardware_Mapping/CKES16_Chen_Eyeriss_ISSCC.pdf
 Filename:  CKES16_Chen_Eyeriss_ISSCC.pdf
 Use for:   Row-stationary dataflow theory, data reuse vs. energy tradeoffs
            in hardware mapping. First systematic energy analysis of a CNN
@@ -278,7 +278,7 @@ Venue:     ACM International Symposium on FPGAs (FPGA 2002)
 Year:      2002
 Pages:     pp. 157–164
 DOI:       https://doi.org/10.1145/503048.503072
-Status:    IN FOLDER — Power_Energy/SKH02_Shang_DynamicPower.pdf
+Status:    IN FOLDER — Theoretical/2.5_Power_Energy/SKH02_Shang_DynamicPower.pdf
 Filename:  SKH02_Shang_DynamicPower.pdf
 Use for:   Original empirical measurement: 50–70% of total power dissipated
            in the interconnect network on Virtex-II FPGAs. Use as primary
@@ -293,7 +293,7 @@ Journal:   IEEE Transactions on Very Large Scale Integration (VLSI) Systems
 Year:      2004
 Volume:    12, Issue 10, pp. 1015–1027
 DOI:       https://doi.org/10.1109/TVLSI.2004.833387
-Status:    IN FOLDER — Power_Energy/AN04_Anderson_PowerEst.pdf
+Status:    IN FOLDER — Theoretical/2.5_Power_Energy/AN04_Anderson_PowerEst.pdf
 Filename:  AN04_Anderson_PowerEst.pdf
 Use for:   Formal analytical model P_dynamic ∝ α·C·V²·f, why interconnect
            dominates FPGA power. Formal evaluation metric discussion.
@@ -312,12 +312,12 @@ Year:      2024
 Pages:     pp. 18–32
 DOI:       https://doi.org/10.1007/978-3-031-66146-4_2
 Publisher: Springer, Cham
-Status:    IN FOLDER — KKS24_Kreowsky_NADA_ARCS2024.pdf
+Status:    IN FOLDER — Related_Work/3.3_NADA/KKS24_Kreowsky_NADA_ARCS2024.pdf
            (full proceedings volume; paper is on pages 18–32 of the PDF body)
 Use for:   NADA framework description, four-step tool flow, CP-SAT planner,
            evaluation on Arria 10 GX 1150 cluster with MobileNetV2.
 
-[Ste+20]  ← UNDERLYING ACCELERATOR FRAMEWORK
+[Ste20]  ← UNDERLYING ACCELERATOR FRAMEWORK
 Authors:   Steinert, F.; Schelten, N.; Schulte, A.; Stabernack, B.
 Title:     Hardware and Software Components Towards the Integration of
            Network-Attached Accelerators into Data Centers
@@ -370,7 +370,7 @@ Year:      2024
 Pages:     pp. 161–176
 DOI:       https://doi.org/10.1007/978-3-031-66146-4_11
 Publisher: Springer, Cham
-Status:    IN FOLDER — Related_Work/KKS24_Kreowsky_NADA_ARCS2024.pdf
+Status:    IN FOLDER — Related_Work/3.3_NADA/KKS24_Kreowsky_NADA_ARCS2024.pdf
            (same proceedings volume; paper is on pp. 161–176 of PDF body)
 Use for:   FPGA DL accelerator power management during inactivity.
            Cite in Section 3.4 and Research Gap.
@@ -385,10 +385,82 @@ Year:      2024
 Pages:     pp. 33–47
 DOI:       https://doi.org/10.1007/978-3-031-66146-4_3
 Publisher: Springer, Cham
-Status:    IN FOLDER — Related_Work/KKS24_Kreowsky_NADA_ARCS2024.pdf
+Status:    IN FOLDER — Related_Work/3.3_NADA/KKS24_Kreowsky_NADA_ARCS2024.pdf
            (same proceedings volume; paper is on pp. 33–47 of PDF body)
 Use for:   Evidence that energy is highly sensitive to configuration choices
            in DNN training. Motivating context for Research Gap.
+
+
+[NVSM17]  ← FPGA VS GPU: PERFORMANCE AND ENERGY EFFICIENCY
+Authors:   Nurvitadhi, E.; Venkatesh, G.; Sim, J.; Marr, D.; Huang, R.;
+           Ong, J. G. H.; Liew, Y. T.; Srivatsan, K.; Moss, D.;
+           Subhaschandra, S.; Boudoukh, G.
+Title:     Can FPGAs Beat GPUs in Accelerating Next-Generation Deep Neural Networks?
+Venue:     FPGA '17 — ACM/SIGDA International Symposium on Field-Programmable
+           Gate Arrays
+Year:      2017
+Pages:     pp. 5–14
+DOI:       https://doi.org/10.1145/3020078.3021740
+Status:    IN FOLDER — Related_Work/3.1_FPGA_Accelerators/NVSM17_Nurvitadhi_FPGAvsGPU.pdf
+Use for:   §3.1/§3.3 — direct empirical FPGA vs GPU comparison for DNN workloads.
+           Benchmarks Arria 10 and Stratix 10 against Titan X Pascal GPU.
+           Arria 10 results are directly comparable to this thesis's target platform.
+           Reports energy efficiency as TOP/sec/watt — supports energy as primary
+           figure of merit. Key finding: FPGAs already match or exceed GPUs on
+           energy efficiency even at FP32, and increasingly outperform on sparse
+           and reduced-precision DNNs. Useful when arguing that FPGA energy
+           characterisation is not a niche concern, and for contextualising why
+           optimising FPGA inference energy matters.
+
+[APSB18]  ← SURVEY: FPGA CNN INFERENCE ACCELERATION
+Authors:   Abdelouahab, K.; Pelcat, M.; Sérot, J.; Berry, F.
+Title:     Accelerating CNN Inference on FPGAs: A Survey
+Venue:     arXiv preprint
+Year:      2018
+arXiv:     https://arxiv.org/abs/1806.01683
+Status:    IN FOLDER — Related_Work/3.1_FPGA_Accelerators/APSB18_Abdelouahab_SurveyFPGACNNInference.pdf
+Use for:   §3.1 — broad survey of FPGA CNN acceleration approaches.
+           Covers three strategy families: computational transforms (im2col, FFT,
+           Winograd), datapath optimisation, and approximate computing (quantisation,
+           pruning, binarisation). Table 7 includes FP32 results on Arria 10 GX 1150
+           — directly comparable to this thesis's target platform.
+           Does NOT address the energy impact of parallelism decomposition
+           (P_in vs P_out tradeoff) — supports the research gap argument.
+
+[VKB18]  ← SURVEY: CNN-TO-FPGA TOOLFLOWS
+Authors:   Venieris, S. I.; Kouris, A.; Bouganis, C.-S.
+Title:     Toolflows for Mapping CNNs on FPGAs: A Survey and Future Directions
+Journal:   ACM Computing Surveys
+Year:      2018
+Volume:    51, No. 3, Article 56, pp. 56:1–56:39
+DOI:       https://doi.org/10.1145/3186332
+Status:    IN FOLDER — Related_Work/3.1_FPGA_Accelerators/VKB18_Venieris_ToolflowsSurvey.pdf
+Use for:   §3.1–§3.2 — comprehensive taxonomy of 13 CNN-to-FPGA toolflows
+           (fpgaConvNet, FINN, DeepBurning, etc.). Section 3.2 lists 6 future
+           research objectives, explicitly naming energy/power as an underserved
+           evaluation criterion. Conclusion identifies non-uniform evaluation
+           methodologies as the primary limitation of the field — directly motivates
+           this thesis's systematic energy characterisation methodology.
+           Cite when discussing the toolflow landscape and evaluation gaps.
+
+[GZY19]  ← SURVEY: FPGA NN INFERENCE ACCELERATORS
+Authors:   Guo, K.; Zeng, S.; Yu, J.; Wang, Y.; Yang, H.
+Title:     A Survey of FPGA-based Neural Network Inference Accelerators
+Journal:   ACM Transactions on Reconfigurable Technology and Systems (TRETS)
+Year:      2019
+Volume:    12, No. 1, Article 2, pp. 2:1–2:26
+DOI:       https://doi.org/10.1145/3289185
+Status:    IN FOLDER — Related_Work/3.2_Energy_Efficiency/GZY19_Guo_SurveyFPGANNAccelerators.pdf
+Use for:   §3.3 — formal energy efficiency model:
+             Eff = W / E_total
+             E_total ≈ W·E_op + N_SRAM·E_SRAM + N_DRAM·E_DRAM + E_static
+           Claims FPGAs achieve ≥10× better energy efficiency than GPUs on
+           inference workloads. Cite when introducing energy as the central
+           figure of merit and when contextualising FPGA efficiency claims.
+           Model decomposes total energy into compute, on-chip memory, off-chip
+           memory, and static — a useful analytical frame for Chapter 5 discussion.
+           Does NOT empirically vary parallelism factors (P_in, P_out) and measure
+           energy impact — the gap this thesis fills.
 
 
 ═══════════════════════════════════════════════════
@@ -403,7 +475,7 @@ Journal:   Nature
 Year:      2015
 Volume:    521, pp. 436–444
 DOI:       https://doi.org/10.1038/nature14539
-Status:    IN FOLDER — CNN/LBH15_LeCun_DeepLearningNature.pdf
+Status:    IN FOLDER — Theoretical/2.1_CNN/LBH15_LeCun_DeepLearningNature.pdf
 Note:      High-level survey of deep learning for a broad scientific audience.
            Distinct from LBBH98 (LeNet 1998). Useful for general intro sentence
            if needed, but GBC16 is preferred for technical CNN definitions.
@@ -413,32 +485,32 @@ Authors:   Krizhevsky, A.; Sutskever, I.; Hinton, G. E.
 Title:     ImageNet Classification with Deep Convolutional Neural Networks
            (AlexNet)
 Venue:     NeurIPS 2012
-Status:    IN FOLDER — CNN/KSH12_Krizhevsky_AlexNet.pdf
+Status:    IN FOLDER — Theoretical/2.1_CNN/KSH12_Krizhevsky_AlexNet.pdf
 
 [SZ15]
 Authors:   Simonyan, K.; Zisserman, A.
 Title:     Very Deep Convolutional Networks for Large-Scale Image Recognition
            (VGGNet)
 arXiv:     https://arxiv.org/abs/1409.1556
-Status:    IN FOLDER — CNN/SZ15_Simonyan_VGG.pdf
+Status:    IN FOLDER — Theoretical/2.1_CNN/SZ15_Simonyan_VGG.pdf
 
 [San+18]
 Authors:   Sandler, M.; Howard, A.; Zhu, M.; Zhmoginov, A.; Chen, L.-C.
 Title:     MobileNetV2: Inverted Residuals and Linear Bottlenecks
 Venue:     CVPR 2018
-Status:    IN FOLDER — CNN/San+18_Sandler_MobileNetV2.pdf
+Status:    IN FOLDER — Theoretical/2.1_CNN/San+18_Sandler_MobileNetV2.pdf
 Note:      Used as the benchmark network in NADA's evaluation [KKS24].
 
 [TL19]
 Authors:   Tan, M.; Le, Q. V.
 Title:     EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks
 Venue:     ICML 2019
-Status:    IN FOLDER — CNN/TL19_Tan_EfficientNet.pdf
+Status:    IN FOLDER — Theoretical/2.1_CNN/TL19_Tan_EfficientNet.pdf
 
 [Zhu+21]
 Authors:   Zhu, X. et al.
 Title:     Are We Done with ImageNet?
-Status:    IN FOLDER — Background_Context/Zhu+21_AreWeDoneWithImageNet.pdf
+Status:    IN FOLDER — Theoretical/Background/Zhu+21_AreWeDoneWithImageNet.pdf
 
 
 ═══════════════════════════════════════════════════
