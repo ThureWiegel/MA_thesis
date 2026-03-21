@@ -18,7 +18,7 @@ $
 
 where $S$ is the stride. Applying all $C_"out"$ kernel sets produces an output volume of shape $H_"out" times W_"out" times C_"out"$, in which each output channel represents the spatial activation map of one learned filter @LBBH98 @GBC16.
 
-=== Kernel, Stride, Padding, and Output Dimensions
+=== Kernel, Stride, Padding, and Output Dimensions <sec-conv-dims>
 
 Three hyperparameters govern the spatial relationship between input and output feature maps: the kernel size $(k_h, k_w)$, stride $S$, and padding $P$. Smaller kernels such as $3 times 3$ dominate many modern architectures because stacking several small kernels yields a larger effective receptive field at lower parameter cost than a single large kernel @HZRS16. Padding adds values around the input boundary, most commonly zeros, to control output size independently of kernel size; alternative schemes such as replicate or reflection padding are also used in some settings. For a square kernel $k_h = k_w = k$ and symmetric padding, the output spatial dimensions are:
 
@@ -46,7 +46,7 @@ MAC operations account for the overwhelming majority of arithmetic work in CNN i
 
 === Backward Pass and Training
 
-Training a CNN requires backpropagation @RHW86, which stores intermediate activations and evaluates additional gradient operations in reverse, imposing substantially greater compute and memory demands than inference alone @GBC16. The convolutional layer implementation studied in this thesis supports both full training and inference-only operation. However, this thesis focuses exclusively on the *inference phase*: it reflects the primary deployment scenario of CNN accelerators, allows energy to be attributed cleanly to a single forward pass, and avoids gradient-storage and optimiser-state overhead as confounding variables in the measurements.
+Training a CNN requires backpropagation @RHW86, which stores intermediate activations and evaluates additional gradient operations in reverse, imposing substantially greater compute and memory demands than inference alone @GBC16 @KKS26. The convolutional layer implementation studied in this thesis supports both full training and inference-only operation. The main measurement campaigns in this thesis run in *full training mode* — processing both a forward and a backward pass per frame — to stress the hardware uniformly and obtain an energy characterisation that is not limited to inference-only deployment. Inference-only operation is used selectively for high-resource configurations where the reduced compute pressure of a single pass is needed to fit within device constraints.
 
 === Numerical Precision
 
