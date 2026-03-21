@@ -4,7 +4,7 @@
 
 @cnn are a class of deep neural networks designed primarily for data with an explicit spatial structure, most notably two-dimensional images. Their architecture is shaped by two core inductive biases: _local connectivity_, meaning each neuron processes only a spatially limited region of its input, and _weight sharing_, meaning the same learned kernel is applied at every spatial position. Relative to a fully connected layer over the same spatial extent, these properties greatly reduce the number of trainable parameters and induce approximate translation _equivariance_ in the learned representations @GBC16. Since the introduction of LeNet @LBBH98 and the large-scale image-recognition breakthrough achieved by AlexNet @KSH12, @cnn:pl have become the dominant backbone of modern computer vision and are now used in applications ranging from medical imaging to autonomous driving @LBH15.
 
-In this thesis context, @cnn:pl are considered in two phases. During *training*, model parameters are adjusted iteratively to minimise a loss function computed over training data. During *inference*, a model with fixed, already-trained weights is applied to new inputs to produce predictions. The two phases impose very different computational and memory demands, as discussed in the subsections below.
+In this thesis context, @cnn:pl are considered in two phases. During *training*, model parameters are adjusted iteratively to minimise a loss function computed over labelled examples. During *inference*, a model with fixed, already-trained weights is applied to new inputs to produce predictions. The two phases impose very different computational and memory demands, as discussed in the subsections below.
 
 From a hardware perspective, @cnn workloads are particularly attractive because their computation is highly regular. The same multiply-accumulate pattern is repeated across spatial positions and channels, the layer structure is fixed during inference, and memory accesses follow predictable strides determined by the layer geometry. This regularity makes @cnn:pl well suited to spatial parallelism on dedicated *hardware accelerators* - devices designed to execute a specific class of operations efficiently, in contrast to general-purpose processors. FPGAs are one such accelerator class, as they can be configured to implement a parallel MAC array tailored to a given layer's dimensions @B24 @NVSM17. This hardware-centric view motivates the treatment adopted throughout this thesis.
 
@@ -20,7 +20,7 @@ $
 
 where $S$ is the stride. Applying all $C_"out"$ kernel sets produces an output volume of shape $H_"out" times W_"out" times C_"out"$, in which each output channel represents the spatial activation map of one learned filter @LBBH98 @GBC16.
 
-=== Kernel, Stride, Padding, and Output Dimensions
+=== Kernel, Stride, Padding, and Output Dimensions <sec-conv-dims>
 
 Three hyperparameters govern the spatial relationship between input and output feature maps: the kernel size $(k_h, k_w)$, stride $S$, and padding $P$. Smaller kernels such as $3 times 3$ dominate many modern architectures because stacking several small kernels yields a larger effective receptive field at lower parameter cost than a single large kernel @HZRS16. Padding adds values around the input boundary, most commonly zeros, to control output size independently of kernel size; alternative schemes such as replicate or reflection padding are also used in some settings. For a square kernel $k_h = k_w = k$ and symmetric padding, the output spatial dimensions are:
 
@@ -48,13 +48,14 @@ MAC operations account for the overwhelming majority of arithmetic work in CNN i
 
 === Backward Pass and Training
 
-Training a CNN requires backpropagation @RHW86, which stores intermediate activations and evaluates additional gradient operations in reverse, imposing substantially greater compute and memory demands than inference alone @GBC16. The convolutional layer implementation studied in this thesis supports both full training and inference-only operation. However, this thesis focuses exclusively on the *inference phase*: it reflects the primary deployment scenario of CNN accelerators, allows energy to be attributed cleanly to a single forward pass, and avoids gradient-storage and optimiser-state overhead as confounding variables in the measurements.
+Training a CNN requires backpropagation @RHW86, which stores intermediate activations and evaluates additional gradient operations in reverse, imposing substantially greater compute and memory demands than inference alone @GBC16 @KKS26. The convolutional layer implementation studied in this thesis supports both full training and inference-only operation. The main measurement campaigns in this thesis run in *full training mode* — processing both a forward and a backward pass per frame — to stress the hardware uniformly and obtain an energy characterisation that is not limited to inference-only deployment. Inference-only operation is used selectively for high-resource configurations where the reduced compute pressure of a single pass is needed to fit within device constraints.
 
 === Numerical Precision
 
 Hardware implementations of CNN inference commonly use reduced-precision formats such as INT8 or INT4 because fixed-point arithmetic offers higher throughput and lower energy per MAC operation than floating-point at the same silicon area @LGW21. This framework uses 32-bit floating-point (fp32) throughout. The primary reason is that the framework is built upon the NADA SpinalHDL accelerator framework @KKS24 (introduced in @sec-spinalhdl), which operates natively in fp32; precision is therefore an inherited property of the underlying implementation rather than an independent design choice in this study. A secondary benefit is that fp32 eliminates quantisation as a confounding variable, so that measured energy differences between configurations can be attributed to architectural and parallelism effects alone.
 
 Mixed-precision alternatives remain highly relevant. For example, using fp32 weights together with fixed-point activations has been shown to reduce both storage requirements and power consumption substantially relative to a full-fp32 implementation @Lai17. Such approaches are therefore an important direction for future work, but they are intentionally excluded from the present study to preserve comparability across all tested configurations. The resource implications of the fp32 design choice on the two target @fpga platforms are discussed in @sec-fpga-dsp.
+
 
 
 == FPGA Architecture
