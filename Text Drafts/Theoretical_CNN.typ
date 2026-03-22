@@ -26,7 +26,7 @@ $
 H_"out" = floor((H_"in" - k + 2P) / S) + 1, quad W_"out" = floor((W_"in" - k + 2P) / S) + 1
 $
 
-With same-padding ($P = (k - 1)/2$, $S = 1$ for odd $k$), the spatial resolution is preserved so that $H_"out" = H_"in"$ and $W_"out" = W_"in"$. Preserving spatial resolution in this way is common in modern CNN architectures (as shown in Chapter 5).
+With same-padding ($P = (k - 1)/2$, $S = 1$ for odd $k$), the spatial resolution is preserved so that $H_"out" = H_"in"$ and $W_"out" = W_"in"$. Preserving spatial resolution in this way is a common pattern in modern CNN architectures, particularly in intermediate layers where feature map size is maintained across multiple stages @HZRS16.
 
 === Feature Maps and Channel Depth
 
@@ -46,7 +46,7 @@ MAC operations account for the overwhelming majority of arithmetic work in CNN i
 
 === Backward Pass and Training
 
-Training a CNN requires backpropagation @RHW86, which stores intermediate activations and evaluates additional gradient operations in reverse, imposing substantially greater compute and memory demands than inference alone @GBC16 @KKS26. The convolutional layer implementation studied in this thesis supports both full training and inference-only operation. The main measurement campaigns in this thesis run in *full training mode* — processing both a forward and a backward pass per frame — to stress the hardware uniformly and obtain an energy characterisation that is not limited to inference-only deployment. Inference-only operation is used selectively for high-resource configurations where the reduced compute pressure of a single pass is needed to fit within device constraints.
+Training a CNN requires backpropagation @RHW86, in which intermediate activations from the forward pass are retained in memory so that gradients of the loss with respect to both weights and activations can be computed in reverse order through the network. This imposes substantially greater compute and memory demands than inference alone @GBC16 @KKS26. The convolutional layer implementation studied in this thesis supports both full training and inference-only operation. The main measurement campaigns in this thesis run in *full training mode* — processing both a forward and a backward pass per frame — to stress the hardware uniformly and obtain an energy characterisation that is not limited to inference-only deployment. Inference-only operation is used selectively for high-resource configurations where the reduced compute pressure of a single pass is needed to fit within device constraints.
 
 === Numerical Precision
 

@@ -1,3 +1,8 @@
+#import "../dependencies.typ": *
+#import "@preview/tablem:0.3.0": tablem, three-line-table
+#import "@preview/algorithmic:1.0.7"
+#import algorithmic: style-algorithm, algorithm-figure
+#show: style-algorithm
 
 = Measuring Framework
 Characterizing the energy efficiency of @fpga\-based neural network implementations requires systematic evaluation across diverse architectural configurations and operating conditions. Manual synthesis, deployment, and measurement of individual layer variants is both time-intensive and prone to inconsistencies in experimental conditions. To address these challenges, this chapter presents an automated measurement framework that integrates hardware design generation, synthesis, and power characterization for user-defined convolution layers using a unified @cicd infrastructure.
