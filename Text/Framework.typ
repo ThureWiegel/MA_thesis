@@ -101,7 +101,7 @@ $
 where $f_"clk"$ is the layer's operating frequency and $"cpf"$ is the theoretical cycles-per-frame metric of the current configuration, derived as the maximum of the theoretical forward- and backward-pass cycles per frame, as these are processed sequentially in the current implementation:
 
 $
-  "cpf" = max("cpf"_"forward", "cpf"_"backward")
+  "cpf" = max("cpf"_"input", "cpf"_"output")
 $
 
 Once all frames have been processed, a completion flag (5) monitored by the measurement client is set. The completion signal allows the measurement infrastructure to precisely determine the end of the active computation phase, enabling targeted testing of the layer's power consumption during active and idle phases.
@@ -165,7 +165,7 @@ As outlined in the previous section, the hardware test stage is triggered once s
 == Measurement Flow
 The measuring client is configured to test layer configurations sequentially, with each configured layer being assigned and locked into a single device for the entire testing duration. Multiple devices can perform testing in parallel should sufficient hardware resources be available.
 
-Each test is divided into distinct phases: flashing, passive warm-up, passive baseline measurement, and active measurement. Once the connection with an available device has been established, a configuration's bitstream is flashed onto it. Once flashed, an initial warm-up phase is executed to bring the device into a thermally stable operating range and allow for limited heat soak. The first warm-up in a test sequence is configured longer to account for a potentially fully cooled device, thereby reducing drift in subsequent runs. For later configurations on the same device, shorter warm-up periods are sufficient, as the device temperature remains closer to a steady state and pauses between tests are short enough to prevent complete heat transfer away from the device.
+Each test is divided into distinct phases: flashing, passive warm-up, passive baseline measurement, and active measurement. The per-configuration flow is summarized in @fig-measurement-flow. Once the connection with an available device has been established, a configuration's bitstream is flashed onto it. Once flashed, an initial warm-up phase is executed to bring the device into a thermally stable operating range and allow for limited heat soak. The first warm-up in a test sequence is configured longer to account for a potentially fully cooled device, thereby reducing drift in subsequent runs. For later configurations on the same device, shorter warm-up periods are sufficient, as the device temperature remains closer to a steady state and pauses between tests are short enough to prevent complete heat transfer away from the device.
 
 Following warm-up, a baseline (idle) measurement is taken. For each configuration, the device is first kept idle while the measurement client records power values from the telemetry stream. This baseline is later used to calculate the impact different layer configurations have on the power increase and to detect anomalous operating conditions. At the end of the baseline phase, the client sends a 32 bit seed value and generation strategy for the random number generators via the @cci and issues a start signal to initiate the actual computation.
 
@@ -173,9 +173,10 @@ The duration of the active test phase is configured per layer in the @json manif
 
 This chapter focuses on the design and implementation of the measurement framework and underlying hardware. The concrete measurement parameters, including timings, measurement windows, and data-processing procedures used, are specified in the methodology chapter.
 
-
-
-
+#figure(
+  [Measurement flow figure placeholder. Replace with final flow diagram.],
+  caption: [Per-configuration measurement flow and control handoff between client and device.]
+) <fig-measurement-flow>
 
 
 

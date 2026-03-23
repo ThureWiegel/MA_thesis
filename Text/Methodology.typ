@@ -270,12 +270,14 @@ All tests follow a unified measurement procedure. Baseline measurement runs incl
 
 Four measurement runs were performed based on the baseline anchor layer, yielding 960 permutation measurements for the baseline layer on both Arria 10 and Agilex 7. Hardware-pressure and special operating-mode measurements, as well as baseline validation runs, were executed on Arria 10 only, with one measurement run per test set yielding 240 permutation measurements each.
 
-The testing control flow is consistent across all measurements. For each synthesized layer permutation, the assigned device is flashed by the control script. Once flashing succeeds, a pause is introduced to allow the device to warm up from cold and for idle temperatures to stabilize. To account for residual heat in the device heat sinks for subsequent measurements, the warm-up time is reduced from 120 seconds for the first test to 90 seconds for all later tests. After the allotted warm-up time completes, baseline measurements are taken for 60 seconds.
+The testing control flow is consistent across all measurements. The per-configuration phase sequence and timeslots are summarized in @fig-procedure. For each synthesized layer permutation, the assigned device is flashed by the control script. Once flashing succeeds, a pause is introduced to allow the device to warm up from cold and for idle temperatures to stabilize. To account for residual heat in the device heat sinks for subsequent measurements, the warm-up time is reduced from 120 seconds for the first test to 90 seconds for all later tests. After the allotted warm-up time completes, baseline measurements are taken for 60 seconds.
 
 Power measurement is triggered after baseline measurements complete by sending each test's randomly generated seed and @rng strategy values via the @cci. A listening agent starts recording the test-finished flag of the device. Once it is received, measurements are stopped and results are recorded in CSV format. After a 5 second pause, the next permutation bitstream is flashed to the device and the control flow starts again. For this study, all tests were configured to calculate 240 seconds worth of frames on both devices. During exploration, this test duration was deemed necessary to allow device thermal conditions to settle.
 
-
-
+#figure(
+  [Measurement procedure timeline placeholder. Replace with the final timeline figure.],
+  caption: [Per-configuration measurement procedure timeline with phase durations and control events.]
+) <fig-procedure>
 
 
 
