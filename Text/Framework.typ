@@ -117,7 +117,7 @@ Once all frames have been processed, a completion flag (5) monitored by the meas
 )<waveform>\
 
 
-A toplevel handles the board's networking and monitoring as well as memory arbitration. It provisions an Ethernet/@mac interface for communication, a @udp control and monitoring protocol, the @cci interface, and the necessary clock domains for the layer to operate in (including multipumping). The setup adapts to different hardware and network components by selecting the corresponding configuration.
+A toplevel handles the board's networking and monitoring as well as memory arbitration. It provisions an Ethernet/MAC interface for communication, a @udp control and monitoring protocol, the @cci interface, and the necessary clock domains for the layer to operate in (including multipumping). The setup adapts to different hardware and network components by selecting the corresponding configuration.
 
 
 
