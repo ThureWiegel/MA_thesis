@@ -111,9 +111,9 @@ The convolutional layer used in this framework is parameterised by a case class 
 == Hardeware Mapping
 - mapping convolution to hardware
 - parallelism factors
-- memory usage in @fpga:pl
+- memory usage in FPGAs
 
-== Power and Energy in @fpga:pl
+== Power and Energy
 - Power vs energy
 - power components: static, dynamic, leakage
-- power consumption modeling in @fpga:pl
+- power consumption modeling in FPGAs

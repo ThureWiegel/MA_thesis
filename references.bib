@@ -196,6 +196,54 @@
 %%  2.4  Hardware Mapping
 %% ============================================================
 
+% Seminal FPGA CNN accelerator paper. Introduces the roofline model showing DSP count
+% and memory bandwidth as the two binding constraints on throughput. Supports the claim
+% that DSP availability is the primary binding constraint. Nearly universal citation in
+% FPGA CNN acceleration work. -- TODO: verify page range and confirm DOI.
+@inproceedings{ZLS15,
+  author    = {Zhang, Cong and Li, Peng and Sun, Guangyu and Guan, Yijin and
+               Xiao, Bingjun and Cong, Jason},
+  title     = {Optimizing {FPGA}-based Accelerator Design for Deep Convolutional
+               Neural Networks},
+  booktitle = {Proceedings of the 2015 {ACM/SIGDA} International Symposium on
+               Field-Programmable Gate Arrays ({FPGA~'15})},
+  year      = {2015},
+  pages     = {161--170},
+  doi       = {10.1145/2684746.2689060},
+}
+
+% Comprehensive tutorial and survey covering dataflow strategies (WS/OS/row-stationary),
+% loop nest analysis, and hardware mapping for DNN accelerators. Standard reference for
+% the WS/OS taxonomy alongside Eyeriss (CKES16). -- TODO: verify volume/number/pages.
+@article{Sze17,
+  author  = {Sze, Vivienne and Chen, Yu-Hsin and Yang, Tien-Ju and Emer, Joel~S.},
+  title   = {Efficient Processing of Deep Neural Networks: A Tutorial and Survey},
+  journal = {Proceedings of the {IEEE}},
+  year    = {2017},
+  volume  = {105},
+  number  = {13},
+  pages   = {2295--2329},
+  doi     = {10.1109/JPROC.2017.2761740},
+}
+
+% Frames the 7D convolution loop nest as a data and instruction streaming problem
+% on reconfigurable hardware (MAVeC CGRA, not standard FPGA DSP array). Introduces
+% filter-fold / image-fold / image-block abstractions specific to that architecture.
+% Potentially citable in Related Work (§3.2) for systematic loop-nest decomposition
+% on reconfigurable accelerators. Not needed in §2.4 — Li25 and MCL17 cover the same
+% loop-nest framing for the FPGA DSP-array context this thesis is concerned with.
+@misc{CR25,
+  author        = {Chowdhury, Md Rownak Hossain and Rahman, Mostafizur},
+  title         = {Demystifying the 7-{D} Convolution Loop Nest for Data and
+                   Instruction Streaming in Reconfigurable {AI} Accelerators},
+  year          = {2025},
+  eprint        = {2507.20420},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AR},
+  url           = {https://arxiv.org/abs/2507.20420},
+  note          = {arXiv preprint arXiv:2507.20420},
+}
+
 @misc{Li25,
   author        = {Li, Jiajun},
   title         = {Dataflow \& Tiling Strategies in Edge-{AI} {FPGA} Accelerators:
