@@ -59,6 +59,20 @@ Mixed-precision alternatives remain highly relevant. For example, using fp32 wei
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 == FPGA Architecture
 
 @fpga are reconfigurable integrated circuits whose logic function is defined after manufacturing by programming them with a configuration bitstream. Unlike @asic:pl (fixed at fabrication) or @cpu:pl (executing a fixed instruction set), an @fpga can be configured to implement any digital circuit within its resource budget, and reconfigured as requirements change @BB21. This flexibility carries an overhead: circuits realised from programmable logic alone are approximately $35 times$ larger and $4 times$ slower than equivalent @asic implementations @BB21. Modern @fpga:pl partially compensate by embedding dedicated *hard blocks* (@dsp multiplier-accumulators and block @sram) which deliver near-@asic efficiency for the specific operations they target. The combination of these hard blocks with the ability to instantiate many parallel compute units across the device fabric makes @fpga:pl a compelling platform for @cnn acceleration @B24, competitive with @gpu:pl on energy efficiency even at floating-point precision @NVSM17. A structural overview of the @fpga resource hierarchy is provided in @fig-fpga-hierarchy.
@@ -94,6 +108,16 @@ All three resource types (@dsp, M20K, @alm/routing) are finite and interact. Dou
 
 
 
+
+
+
+
+
+
+
+
+
+
 == SpinalHDL
 
 SpinalHDL is an open-source hardware description language embedded in Scala, a statically typed, multi-paradigm JVM language. Rather than being a standalone HDL, SpinalHDL is a library of Scala types and functions that describes hardware circuits; when the host Scala program is executed, an elaboration step traverses the circuit description and emits synthesisable @vhdl or Verilog @SpH-doc @SpH-repo. The generated @rtl is then processed by a standard vendor synthesis toolchain (in this framework, Intel Quartus Prime) without modification.
@@ -108,10 +132,60 @@ The convolutional layer used in this framework is parameterised by a case class 
 
 @nada is implemented entirely in SpinalHDL @KKS24 @KKS26, and this framework reuses that infrastructure directly. In this thesis context, SpinalHDL serves as the generation layer that maps convolution-layer parameter sets to concrete hardware variants without requiring manual @rtl rewriting for each configuration. Control, memory access, and accelerator integration are handled by reusable infrastructure components, while synthesis is performed through the standard Quartus flow. This enables systematic design-space exploration in which many configurations can be generated, synthesized, and evaluated under consistent conditions. With this implementation substrate established, the following section addresses how the convolutional computation is scheduled onto that hardware.
 
-== Hardeware Mapping
-- mapping convolution to hardware
-- parallelism factors
-- memory usage in FPGAs
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+== Hardware Mapping <sec-hardware-mapping>
+
+The preceding sections established that an @fpga exposes a fixed set of @dsp blocks, M20K @sram banks, and @alm fabric, all determined at synthesis time. What they left open is how the convolution computation should be allocated across those resources. A convolutional layer requires billions of @mac operations over a structured loop nest, far more than can be executed simultaneously, so the designer must decide which dimensions of the workload to *unroll* into dedicated parallel hardware, and which to *iterate* sequentially across a smaller number of units. This decision, called *hardware mapping*, governs @dsp count, on-chip memory consumption, memory access patterns, and energy consumption @ZLS15 @MCL17 @GZY19.
+
+The convolution loop nest spans seven dimensions: batch ($N$), output channels ($C_"out"$), input channels ($C_"in"$), output spatial positions $(O_h, O_w)$, and kernel positions $(k_h, k_w)$. Each innermost step performs one @mac. Unrolling a dimension by factor $P$ instantiates $P$ parallel hardware units and reduces the number of iterations by the same factor, so the total computation completes faster at the cost of proportionally more @dsp and memory resources. In the @nada convolution implementation reused in this work, the unrolling choices are exposed as three parallelism parameters: $P_"in"$, $P_"out"$, and $P_"spatial"$, detailed in the following subsection.
+
+// [FIGURE: 7-nested loop nest of convolution, annotated with which dimensions are unrolled (P_in, P_out, P_spatial) vs. iterated, and where tile boundaries fall.]
+
+=== Parallelism Dimensions and Resource Costs <sec-parallelism-dims>
+
+Three dimensions of the loop nest are unrolled in practice, each corresponding to a named parallelism factor @ZLS15 @MCL17:
+
+$P_"in"$ (_input channel parallelism_) unrolls the $C_"in"$ loop, instantiating $P_"in"$ parallel @dsp\-backed compute paths. Each path multiplies one input activation by one weight value and accumulates the result into a running partial sum.
+
+$P_"out"$ (_output channel parallelism_) unrolls the $C_"out"$ loop, replicating the $P_"in"$ compute paths $P_"out"$ times. Each group of $P_"in"$ paths accumulates into a distinct output channel, with partial sums held in @alm registers until a full output position is complete and the result is emitted and buffered in on-chip memory.
+
+$P_"spatial"$ (_spatial parallelism_) unrolls the $O_w$ dimension, reading $P_"spatial"$ pixel positions along a single input row in parallel, up to a maximum of $W_"out"$ (the full row width). The row dimension $O_h$ and all channel dimensions are still iterated.
+
+@dsp usage scales directly with the product $P_"in" times P_"out" times P_"spatial"$, making @dsp availability the primary binding resource constraint on parallelism @ZLS15 @MCL17. On-chip memory scales by the same factors, through a different mechanism: to sustain $P_"in" times P_"out"$ @mac:pl per clock cycle, the weight buffer must deliver $P_"in" times P_"out"$ distinct weight values simultaneously. This requires the weight buffer to supply $P_"in" times P_"out"$ values per clock cycle; the synthesizer satisfies this by mapping the wide memory across multiple M20K banks so that all values are available in a single read @GZY19. Activation buffers must similarly provide $P_"in"$ independent reads per cycle. M20K block consumption therefore scales with the parallelism product and the tile dimensions, making it the secondary binding constraint after @dsp:pl @MCL17.
+
+Throughput scales with the same product:
+
+$
+"throughput" prop P_"in" times P_"out" times P_"spatial"
+$
+
+The stages across the array are pipelined so that multiply, accumulate, and writeback operations on successive data overlap in time, sustaining one result per cycle at full utilisation. With $P_"spatial" = 1$, the dominant tradeoff is between $P_"in"$ and $P_"out"$: for a fixed product, both consume the same number of @dsp:pl, but they differ in memory access pattern. $P_"out"$ replicates the weight and activation reads across more independent accumulator groups, while $P_"in"$ increases the number of weight values fetched per cycle from a single group. The energy implications of this asymmetry at fixed @dsp count are a primary research question in Chapter 5.
+
+In the original @nada workflow, the specific $P_"in"$ and $P_"out"$ values for each layer are chosen by a CP-SAT-based planner subject to device resource constraints @KKS24 @KKS26. The solver's objective is throughput; it has no energy term. In this thesis, that planner infrastructure is omitted in favour of explicitly enumerating all feasible $(P_"in", P_"out", P_"spatial")$ tuples under the same resource constraints. Supplying the original planner with empirical energy data indexed by $(P_"in", P_"out")$, which this thesis provides, would enable energy-aware planning as a future extension.
+
+=== On-Chip Memory and Tiling
+
+When the full weight and activation tensors for a layer exceed available M20K capacity, the computation is *tiled*: each loop dimension is split into an outer loop over blocks (whose data resides in off-chip @dram) and an inner loop over elements within a block (which are buffered in M20K). Tile sizes are chosen to fit within the on-chip memory budget at the chosen parallelism factors. Since a @dram access costs orders of magnitude more energy per byte than an M20K read, the tiling strategy directly affects energy: larger tiles amortise the @dram access cost over more @mac operations before eviction @CKES16 @MCL17 @Sze17.
+
+The order in which tiles are loaded and processed determines the *dataflow* of the accelerator — that is, which operand (weights, input activations, or output partial sums) is reused most across consecutive cycles, and therefore which memory bus carries the dominant bandwidth demand. In *@ws dataflow* @CKES16 @Sze17, a set of kernel weights is loaded into on-chip registers once and held fixed while input activations stream past, maximising weight reuse and minimising weight-buffer bandwidth. In *@os dataflow*, partial output sums are accumulated in on-chip registers while both weights and activations stream through, eliminating partial-sum writeback to @sram at the cost of higher bandwidth on both input streams. Other strategies such as row-stationary @CKES16 @Sze17 optimise reuse across all three operands simultaneously, at the cost of more complex control.
+
+The original @nada framework uses a weight-stationary variant @KKS24, meaning weight tiles are loaded into M20K banks and held while all input activations for that tile are processed. This makes weight-buffer bandwidth the primary on-chip memory pressure and means @dram is accessed once per weight tile rather than once per output position. In the measurement setup used in this thesis, parameters and data are generated on-device and stored in on-chip memories, so external @dram traffic is largely absent; the tiling and dataflow patterns discussed here therefore serve as theoretical and architectural background for interpreting the observed on-chip resource tradeoffs.
+
 
 == Power and Energy
 - Power vs energy
