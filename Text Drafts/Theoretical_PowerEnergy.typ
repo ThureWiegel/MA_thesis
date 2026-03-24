@@ -6,9 +6,8 @@ $
 E = integral P(t) dif t
 $
 
-For accelerator configurations that differ in parallelism factor, and therefore in execution time for a fixed workload, power alone is an incomplete comparison metric. A high-parallelism configuration may draw more power but finish faster; whether it is more energy-efficient depends on the product of both. Energy is the correct figure of merit when comparing configurations that perform the same computational task, because it captures the full cost of completing that task regardless of how long it takes @GZY19. As a practical example: a configuration drawing 5 W for 20 ms consumes 100 mJ, while one drawing 8 W for 10 ms consumes only 80 mJ; the higher-power configuration is thus more energy-efficient.
+For accelerator configurations that differ in parallelism factor, and therefore in execution time for a fixed workload, power alone is an incomplete comparison metric. A high-parallelism configuration may draw more power but finish faster; whether it is more energy-efficient depends on the product of both. Energy is the correct figure of merit when comparing configurations that perform the same computational task, because it captures the full cost of completing that task regardless of how long it takes @GZY19.
 
-// [FIGURE: Power decomposition bar chart — device static / design static / design dynamic stacked, with baseline subtraction arrow showing the workload delta.]
 
 === Static Power
 
