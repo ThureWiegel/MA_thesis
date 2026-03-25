@@ -257,6 +257,20 @@ Note:      This is the ISSCC 2016 conference version (2-page paper).
            http://eyeriss.mit.edu/ if more detail is needed.
            Use key [CKES16] in Typst citations.
 
+[CKES17]
+Authors:   Chen, Y.; Emer, J.; Sze, V.
+Title:     Eyeriss: A Spatial Architecture for Energy-Efficient Dataflow for
+           Convolutional Neural Networks
+Journal:   IEEE Journal of Solid-State Circuits
+Year:      2017
+Volume:    52, Issue 1, pp. 127–138
+DOI:       https://doi.org/10.1109/JSSC.2016.2616357
+Status:    IN FOLDER — Theoretical/2.4_Hardware_Mapping/CKES17_Chen_Eyeriss_JSSC.pdf
+Filename:  CKES17_Chen_Eyeriss_JSSC.pdf
+Use for:   Extended Eyeriss reference with full architecture and energy-analysis
+           details; preferred source when more than brief dataflow taxonomy context
+           is needed.
+
 [ONNX17]
 Authors:   Facebook AI Research; Microsoft
 Title:     ONNX: Open Neural Network Exchange
@@ -494,6 +508,212 @@ Use for:   §2.3 SpinalHDL — introduces the TESSERA hardware framework for FPG
            introducing the SpinalHDL ecosystem and its use for accelerator development.
 
 
+── §3.1 CNN Accelerators ───────────────────────────────
+
+[Jou+17]  ← TPU: CANONICAL ASIC/NPU ACCELERATOR REFERENCE
+Authors:   Jouppi, N. P.; Young, C.; Patil, N.; Patterson, D. et al. (Google)
+Title:     In-Datacenter Performance Analysis of a Tensor Processing Unit
+Venue:     ISCA 2017 — 44th International Symposium on Computer Architecture
+Year:      2017
+Pages:     pp. 1–12
+arXiv:     https://arxiv.org/abs/1704.04760  (open access)
+DOI:       https://doi.org/10.1145/3079856.3080246
+Status:    IN FOLDER — 4. Related_Work/3.1_CNN_Accelerators/Jou17_Jouppi_TPU.pdf
+Filename:  Jou17_Jouppi_TPU.pdf
+Sort to:   4. Related_Work/3.1_CNN_Accelerators/
+Use for:   §3.1 platform comparison (GPU / ASIC / FPGA taxonomy). The canonical
+           ASIC accelerator: custom silicon optimised for matrix multiply, fixed
+           after tape-out — highest throughput per mm², no reconfigurability.
+           Provides concrete power/performance numbers for ASIC column of
+           platform comparison. Contrasts with FPGA reconfigurability and
+           programmability in the GPU/ASIC/FPGA tradeoff discussion.
+           NOTE: not yet in references.bib — add entry [Jou17] before use.
+
+[Sze17]  ← CROSS-REF FROM §2.4 — ALSO USED IN §3.1 AND §3.2
+[see §2.4 entry for full bibliographic details]
+Use for:   §3.1 — systematic platform taxonomy (CPU/GPU/ASIC/FPGA) and
+           analysis of why each platform has different compute density and
+           energy efficiency characteristics.
+           §3.2 — canonical dataflow taxonomy: weight-stationary (WS),
+           output-stationary (OS), row-stationary (RS); cite alongside CKES16.
+Status:    IN FOLDER — 3. Theoretical/2.4_Hardware_Mapping/Sze17_Sze_EfficientDNN.pdf
+Filename:  Sze17_Sze_EfficientDNN.pdf
+Sort to:   3. Theoretical/2.4_Hardware_Mapping/  (primary)
+           4. Related_Work/3.1_CNN_Accelerators/  (optional duplicate or symlink)
+
+[KR06]  ← ASIC VS FPGA POWER/SPEED/DENSITY BASELINE
+Authors:   Kuon, I.; Rose, J.
+Title:     Measuring the Gap Between FPGAs and ASICs
+Venue:     ACM/SIGDA International Symposium on Field Programmable Gate Arrays
+Year:      2006
+Pages:     pp. 21–30
+DOI:       https://doi.org/10.1145/1117201.1117205
+Status:    IN FOLDER — 4. Related_Work/3.1_CNN_Accelerators/KR06_Kuon_MeasuringGapFPGAvsASIC.pdf
+Filename:  KR06_Kuon_MeasuringGapFPGAvsASIC.pdf
+Use for:   §3.1 flexibility-vs-efficiency discussion; canonical quantitative
+           reference for area, speed, and power-density tradeoffs between
+           FPGA and ASIC implementations.
+
+[Red20]  ← STANDARDIZED INFERENCE BENCHMARK CONTEXT
+Authors:   Reddi, V. J.; Cheng, C.; Kanter, D.; Mattson, P. et al.
+Title:     MLPerf Inference Benchmark
+Venue:     IEEE/ACM International Symposium on Computer Architecture (ISCA)
+Year:      2020
+DOI:       https://doi.org/10.1109/ISCA45697.2020.00091
+arXiv:     https://arxiv.org/abs/1911.02549
+Status:    IN FOLDER — 4. Related_Work/3.1_CNN_Accelerators/Red20_Reddi_MLPerfInference.pdf
+Filename:  Red20_Reddi_MLPerfInference.pdf
+Use for:   §3.1/§3.4 standardized benchmarking context and comparability limits
+           across platforms and toolchains.
+
+[Mat20]  ← STANDARDIZED TRAINING BENCHMARK CONTEXT
+Authors:   Mattson, P.; Cheng, C.; Diamos, G.; Coleman, C. et al.
+Title:     MLPerf Training Benchmark
+Journal:   Neurocomputing
+Year:      2020
+Volume:    417, pp. 585–597
+DOI:       https://doi.org/10.1016/j.neucom.2020.08.040
+arXiv:     https://arxiv.org/abs/1910.01500
+Status:    IN FOLDER — 4. Related_Work/3.1_CNN_Accelerators/Mat20_Mattson_MLPerfTraining.pdf
+Filename:  Mat20_Mattson_MLPerfTraining.pdf
+Use for:   §3.1/§3.4 training-benchmark context; supports statements about
+           training-system evaluation practice and cross-study comparability.
+
+
+── §3.2 FPGA Accelerators ──────────────────────────────
+
+[ZLS+15]  ← CROSS-REF FROM §2.4 — PRIMARY CITATION IN §3.2 AND §3.5
+[see §2.4 entry for full bibliographic details]
+Use for:   §3.2 — foundational FPGA CNN roofline model; establishes DSP count
+           and off-chip memory bandwidth as the two binding constraints on
+           throughput. Nearly universally cited in FPGA CNN acceleration work.
+           The paper from which the field's standard parallelism notation derives.
+           §3.5 — Zhang et al. optimise the parallelism product for peak GOPS
+           with no energy objective; the P_in × P_out split is unconstrained
+           beyond resource limits. Direct research gap: this thesis shows the
+           split matters for energy even when the product (and DSP count) is fixed.
+Status:    PDF MISSING — institutional access (ACM DL)
+           DOI: https://doi.org/10.1145/2684746.2689060
+Filename:  ZLS15_Zhang_FPGARoofline.pdf
+Sort to:   4. Related_Work/3.2_FPGA_Accelerators/
+           (a copy in 3. Theoretical/2.4_Hardware_Mapping/ is also acceptable
+           given the paper is cited there; avoid duplicating if storage is a concern)
+
+[QWY+16]  ← GOING DEEPER — EMBEDDED FPGA CNN MILESTONE
+[Key: QWY16 — in bib since 2026-03-24]
+Authors:   Qiu, J.; Wang, J.; Yao, S.; Guo, K.; Li, B.; Zhou, E.; Yu, J.;
+           Tang, T.; Xu, N.; Song, S.; Wang, Y.; Yang, H.
+Title:     Going Deeper with Embedded FPGA Platform for Convolutional Neural Network
+Venue:     FPGA '16 — ACM/SIGDA International Symposium on FPGAs
+Year:      2016
+Pages:     pp. 26–35
+DOI:       https://doi.org/10.1145/2847263.2847265
+Status:    IN FOLDER — 4. Related_Work/3.2_FPGA_Accelerators/QWY16_Qiu_GoingDeeper.pdf
+Use for:   §3.2 FPGA milestone. First embedded FPGA implementation of a full
+           VGG-level CNN (Xilinx Zynq). Demonstrates mixed-precision (dynamic
+           fixed-point), layer-by-layer quantisation, and depth-first pipeline
+           scheduling on tightly resource-constrained hardware. Cite as evidence
+           that quantisation and inference-only scope have dominated the field;
+           this thesis uses fp32 and includes training — both deliberate departures.
+
+[SCD+16]  ← THROUGHPUT-OPTIMIZED OPENCL — HLS PARADIGM AND PARALLELISM BASELINE
+[Key: SCD16 — in bib since 2026-03-24]
+Authors:   Suda, N.; Chandra, V.; Dasika, G.; Mohanty, A.; Ma, Y.;
+           Vrudhula, S.; Seo, J.; Cao, Yu
+Title:     Throughput-Optimized OpenCL-based FPGA Accelerator for Large-Scale CNNs
+Venue:     FPGA '16 — ACM/SIGDA International Symposium on FPGAs
+Year:      2016
+Pages:     pp. 16–25
+DOI:       https://doi.org/10.1145/2847263.2847276
+Status:    IN FOLDER — 4. Related_Work/3.2_FPGA_Accelerators/SCD16_Suda_ThroughputOptimized.pdf
+Use for:   §3.2 — HLS paradigm: OpenCL as synthesizer-directed HLS where the
+           synthesizer decides structural implementation from behavioural
+           description. Contrast with SpinalHDL/NADA: explicit RTL generation
+           where P_in, P_out, P_spatial are direct structural parameters,
+           enabling systematic enumeration of configurations.
+           Also relevant for parallelism-strategy discussion: Suda et al. build
+           an analytical model to maximise DSP utilisation (peak GOPS) subject
+           to resource constraints — throughput objective, no energy term.
+           §3.5 — parallelism product optimised, not split. Direct research gap.
+
+[Umu18]
+Authors:   Umuroglu, Y.; Rasnayake, L.; Summers, C.; Vissers, K.; Leong, P.
+Title:     FINN-R: An End-to-End Deep-Learning Framework for Fast Exploration of Quantized Neural Networks
+Journal:   ACM Transactions on Reconfigurable Technology and Systems (TRETS)
+Year:      2018
+Volume:    11, Issue 3
+DOI:       https://doi.org/10.1145/3242897
+Status:    IN FOLDER — 4. Related_Work/3.2_FPGA_Accelerators/Umu18_Umuroglu_FINNR.pdf
+Filename:  Umu18_Umuroglu_FINNR.pdf
+Use for:   §3.2 post-FINN framework evolution; supports discussion of inference-
+           focused, quantized FPGA toolflows and explicit dataflow choices.
+
+[MCL+17]  ← CROSS-REF FROM §2.4 — ALSO USED IN §3.2
+[see §2.4 entry for full bibliographic details]
+Use for:   §3.2 — systematic loop-nest decomposition and dataflow analysis on
+           FPGA, demonstrated on Arria 10 GX 1150 (same device as this thesis).
+           Cite when discussing parallelism strategies and loop-ordering tradeoffs
+           in the FPGA accelerator context.
+Status:    IN FOLDER — 3. Theoretical/2.4_Hardware_Mapping/MCL+17_Ma_LoopDataflow.pdf
+
+[CKES16]  ← CROSS-REF FROM §2.4 — ALSO USED IN §3.2
+[see §2.4 entry for full bibliographic details]
+Use for:   §3.2 — row-stationary dataflow as canonical ASIC reference for
+           dataflow taxonomy. NOT an FPGA milestone (Eyeriss is an ASIC);
+           cite only as the canonical dataflow-taxonomy reference alongside Sze17.
+Status:    IN FOLDER — 3. Theoretical/2.4_Hardware_Mapping/CKES16_Chen_Eyeriss_ISSCC.pdf
+
+
+── §3.3 NADA ───────────────────────────────────────────
+
+[KKS24], [KKS26], [SS25] — see entries above.
+
+[Ste20]  ← UNDERLYING ACCELERATOR HARDWARE FRAMEWORK
+[see entry above — bib key Ste20]
+Note:      Minor/optional citation; Ste20 describes the socket/CCI/UDP layer
+           the NADA hardware shell builds on. Low priority for download.
+
+
+── §3.4 Energy Characterization of FPGA Accelerators ───
+
+[GZY19] — see entry above. PRIMARY energy survey for §3.4.
+
+[GZL+24]  ← POWER OF TRAINING — MOST DIRECTLY RELEVANT PRIOR WORK
+[Key: GZL24 — in bib]
+Note:      Accessible via the ARCS 2024 proceedings PDF already in folder
+           (KKS24_Kreowsky_NADA_ARCS2024.pdf, pp. 33–47 of the PDF body).
+           No separate download needed if you read it from the proceedings.
+           If you want a standalone file:
+             DOI: https://doi.org/10.1007/978-3-031-66146-4_3  (Springer, institutional)
+Filename:  GZL24_Geissler_PowerOfTraining.pdf  (if extracted/downloaded separately)
+Sort to:   4. Related_Work/3.4_Energy_Efficiency/
+Use for:   §3.4 — closest prior work: empirical energy measurement of DNN
+           training across different NN configurations on CPU/GPU hardware.
+           Shows energy is highly sensitive to configuration choices even at
+           fixed network topology. Motivates layer-level granularity and
+           systematic configuration sweeps in this thesis.
+
+[QCL+24]  ← IDLE IS THE NEW SLEEP — FPGA POWER MANAGEMENT
+[Key: QCL24 — in bib]
+Note:      Accessible via ARCS 2024 proceedings PDF (pp. 161–176 of PDF body).
+           No separate download needed.
+Use for:   §3.4 — evidence that FPGA DL accelerator power during inactivity
+           is non-trivial; supports the argument that power characterisation
+           at operating conditions is distinct from idle/static power.
+           Secondary citation; use only if section needs additional evidence.
+
+
+── §3.5 Research Gap ───────────────────────────────────
+
+No new papers required. The gap argument is built from:
+  ZLS15  — optimises P_in×P_out product, no energy term
+  SCD16  — same: throughput objective, parallelism split unconstrained
+  GZY19  — does not vary parallelism factors empirically
+  APSB18 — does not address P_in vs P_out energy asymmetry
+  GZL24  — training energy studied, but not FPGA, not layer-level parallelism
+  KKS26  — NADA planner has no energy objective (fills the gap this thesis addresses)
+
+
 ═══════════════════════════════════════════════════
 ALREADY IN FOLDER (not directly cited in thesis body
 but useful for CNN background context)
@@ -572,15 +792,35 @@ IN FOLDER — confirmed present
   Related_Work/
     [x] KKS24   KKS24_Kreowsky_NADA_ARCS2024.pdf           (32 MB, full proceedings)
         → also contains QCL+24 (pp. 161–176) and GZL+24 (pp. 33–47)
+    [x] Jou17   Jou17_Jouppi_TPU.pdf                       3.1_CNN_Accelerators/
+    [x] KR06    KR06_Kuon_MeasuringGapFPGAvsASIC.pdf      3.1_CNN_Accelerators/
+    [x] Red20   Red20_Reddi_MLPerfInference.pdf            3.1_CNN_Accelerators/
+    [x] Mat20   Mat20_Mattson_MLPerfTraining.pdf           3.1_CNN_Accelerators/
+    [x] NVSM17  NVSM17_Nurvitadhi_FPGAvsGPU.pdf            3.2_FPGA_Accelerators/
+    [x] ZLS15   ZLS15_Zhang_FPGARoofline.pdf                3.2_FPGA_Accelerators/
+    [x] QWY16   QWY16_Qiu_GoingDeeper.pdf                  3.2_FPGA_Accelerators/
+    [x] SCD16   SCD16_Suda_ThroughputOptimized.pdf          3.2_FPGA_Accelerators/
+    [x] Umu17   Umu17_Umuroglu_FINN.pdf                    3.2_FPGA_Accelerators/
+    [x] Umu18   Umu18_Umuroglu_FINNR.pdf                   3.2_FPGA_Accelerators/
+    [x] Dur18   Dur18_Duarte_hls4ml.pdf                    3.2_FPGA_Accelerators/
+    [x] APSB18  APSB18_Abdelouahab_SurveyFPGACNNInference.pdf  3.2_FPGA_Accelerators/
+    [x] VKB18   VKB18_Venieris_ToolflowsSurvey.pdf         3.2_FPGA_Accelerators/
+    [x] KKS26   KKS26_Kreowsky_LayerParallelCNNTraining.pdf 3.3_NADA/
+    [x] GZY19   GZY19_Guo_SurveyFPGANNAccelerators.pdf     3.4_Energy_Efficiency/
 
   Hardware_Mapping/
+    [x] Sze17   Sze17_Sze_EfficientDNN.pdf
     [x] Li25    Li25_Li_DataflowTiling.pdf
     [x] CKES16  CKES16_Chen_Eyeriss_ISSCC.pdf
+    [x] CKES17  CKES17_Chen_Eyeriss_JSSC.pdf
     [x] MCL+17  MCL+17_Ma_LoopDataflow.pdf
 
   Power_Energy/
     [x] AN04    AN04_Anderson_PowerEst.pdf
     [x] SKH02   SKH02_Shang_DynamicPower.pdf
+
+  Framework/
+    [x] Mar03   Mar03_Marsaglia_XorshiftRNGs.pdf
 
   Background_Context/
     [x] Zhu+21  Zhu+21_AreWeDoneWithImageNet.pdf           (5.4 MB)
@@ -592,25 +832,72 @@ DOWNLOAD CHECKLIST — still needed (download manually)
 NOTE: VM proxy blocks all external academic domains.
       Download on host machine and drop into the References/ folder.
 
-Open access — save with exact filename shown, into the subfolder indicated:
+── ALL CRITICAL PAPERS NOW IN FOLDER ───────────────────
 
-  CNN/
-  (all CNN open-access references now in folder)
+  All papers required for Related Work are now present.
+  One optional low-priority paper remains:
 
-  FPGA/
-  (all FPGA references now in folder)
+── INSTITUTIONAL ACCESS (low priority) ─────────────────
 
-  Related_Work/
-  [x] Umu17_Umuroglu_FINN.pdf         → 4. Related_Work/3.1_FPGA_Accelerators/
-  [x] Dur18_Duarte_hls4ml.pdf         → 4. Related_Work/3.1_FPGA_Accelerators/
+  [ ] Ste20_Steinert_NAADatacenter.pdf
+        Search: IEEE Xplore — "Steinert network-attached accelerators 2020"
+                Authors: Steinert, Schelten, Schulte, Stabernack (Kranj, Slovenia)
+        Sort:   4. Related_Work/3.3_NADA/
+        Priority: LOW — minor supporting citation for hardware infrastructure
+                  layer; not load-bearing for any argument.
 
-Institutional access (HAW Hamburg library / VPN):
+── COMPLETED (sorted 2026-03-25) ───────────────────────
+
+  [x] Jou17_Jouppi_TPU.pdf            → 4. Related_Work/3.1_CNN_Accelerators/
+        arXiv 1704.04760 — bib entry [Jou17] added.
+  [x] Sze17_Sze_EfficientDNN.pdf      → 3. Theoretical/2.4_Hardware_Mapping/
+        MIT EEMS free version — bib entry already present; verify volume/pages.
+  [x] ZLS15_Zhang_FPGARoofline.pdf    → 4. Related_Work/3.2_FPGA_Accelerators/
+        ACM DL — bib entry already present.
+        Priority: CRITICAL — §3.2 and §3.5 arguments depend on this paper.
+
+    [x] KR06_Kuon_MeasuringGapFPGAvsASIC.pdf  → 4. Related_Work/3.1_CNN_Accelerators/
+      DOI 10.1145/1117201.1117205 — sorted from root.
+    [x] Red20_Reddi_MLPerfInference.pdf       → 4. Related_Work/3.1_CNN_Accelerators/
+      arXiv 1911.02549 / ISCA 2020 — sorted from root.
+    [x] Mat20_Mattson_MLPerfTraining.pdf      → 4. Related_Work/3.1_CNN_Accelerators/
+      arXiv 1910.01500 / Neurocomputing 2020 — sorted from root.
+    [x] Umu18_Umuroglu_FINNR.pdf              → 4. Related_Work/3.2_FPGA_Accelerators/
+      DOI 10.1145/3242897 — sorted from root.
+    [x] CKES17_Chen_Eyeriss_JSSC.pdf          → 3. Theoretical/2.4_Hardware_Mapping/
+      DOI 10.1109/JSSC.2016.2616357 — sorted from root.
 
   [ ] RHW86_Rumelhart_Backprop.pdf
-        https://doi.org/10.1038/323533a0  (Nature)
+        DOI:    https://doi.org/10.1038/323533a0  (Nature)
+        Sort:   3. Theoretical/2.1_CNN/
+        Priority: LOW — one-sentence backprop citation, not in Related Work.
 
-  [ ] Ste+20_Steinert_NAADatacenter.pdf
-        Search IEEE Xplore: "Steinert network-attached accelerators 2020"
+  [ ] Ste20_Steinert_NAADatacenter.pdf
+        Search: IEEE Xplore — "Steinert network-attached accelerators 2020"
+                Authors: Steinert, Schelten, Schulte, Stabernack (Kranj, Slovenia)
+        Sort:   4. Related_Work/3.3_NADA/
+        Priority: LOW — minor supporting citation for hardware infrastructure
+                  layer; not load-bearing for any argument.
+
+── ALREADY IN FOLDER ────────────────────────────────────
+
+  [x] Umu17_Umuroglu_FINN.pdf               → 4. Related_Work/3.2_FPGA_Accelerators/
+  [x] Umu18_Umuroglu_FINNR.pdf              → 4. Related_Work/3.2_FPGA_Accelerators/
+  [x] Dur18_Duarte_hls4ml.pdf               → 4. Related_Work/3.2_FPGA_Accelerators/
+  [x] QWY16_Qiu_GoingDeeper.pdf             → 4. Related_Work/3.2_FPGA_Accelerators/
+  [x] SCD16_Suda_ThroughputOptimized.pdf    → 4. Related_Work/3.2_FPGA_Accelerators/
+  [x] GZY19_Guo_SurveyFPGANNAccelerators.pdf → 4. Related_Work/3.4_Energy_Efficiency/
+  [x] Mar03_Marsaglia_XorshiftRNGs.pdf      → 5. Framework/
+  [x] Jou17_Jouppi_TPU.pdf                  → 4. Related_Work/3.1_CNN_Accelerators/
+  [x] KR06_Kuon_MeasuringGapFPGAvsASIC.pdf  → 4. Related_Work/3.1_CNN_Accelerators/
+  [x] Red20_Reddi_MLPerfInference.pdf       → 4. Related_Work/3.1_CNN_Accelerators/
+  [x] Mat20_Mattson_MLPerfTraining.pdf      → 4. Related_Work/3.1_CNN_Accelerators/
+  [x] Sze17_Sze_EfficientDNN.pdf            → 3. Theoretical/2.4_Hardware_Mapping/
+  [x] CKES17_Chen_Eyeriss_JSSC.pdf          → 3. Theoretical/2.4_Hardware_Mapping/
+  [x] ZLS15_Zhang_FPGARoofline.pdf          → 4. Related_Work/3.2_FPGA_Accelerators/
+  [x] RHW86_Rumelhart_Backprop.pdf          → 3. Theoretical/2.1_CNN/
+      GZL24 (pp. 33–47 in KKS24 proceedings PDF) — accessible, no separate download needed
+      QCL24 (pp. 161–176 in KKS24 proceedings PDF) — accessible, no separate download needed
 
 
 ═══════════════════════════════════════════════════
@@ -619,10 +906,13 @@ BIBTEX FILE
 Location:  MA_thesis/references.bib
 Status:    GENERATED — all entries from this master are included.
 
-Three TODO items to resolve before final submission:
+TODO items to resolve before final submission:
   1. SpH-doc  → add your actual access date in the note field
   2. Ste+20   → confirm DOI via IEEE Xplore (cited as [21] in KKS24)
   3. Zhu+21   → add arXiv ID / DOI from the PDF in Background_Context/
+  4. Sze17    → verify volume/number/pages (flagged in bib comment)
+  5. CKES16/CKES17 → decide primary citation version (ISSCC short vs JSSC extended)
+  6. Jou17    → DONE (2026-03-25) — bib entry added to references.bib
 
 Key conflict note:
   HZRS16b is Howard et al. (MobileNets), NOT He et al. (ResNet = HZRS16).

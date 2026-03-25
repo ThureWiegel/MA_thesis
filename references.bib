@@ -279,6 +279,18 @@
                DOI:~10.1109/JSSC.2016.2616357},
 }
 
+@article{CKES17,
+  author  = {Chen, Yu-Hsin and Emer, Joel and Sze, Vivienne},
+  title   = {Eyeriss: A Spatial Architecture for Energy-Efficient Dataflow
+             for Convolutional Neural Networks},
+  journal = {{IEEE} Journal of Solid-State Circuits},
+  year    = {2017},
+  volume  = {52},
+  number  = {1},
+  pages   = {127--138},
+  doi     = {10.1109/JSSC.2016.2616357},
+}
+
 @misc{ONNX17,
   author       = {{ONNX Contributors}},
   title        = {{ONNX}: Open Neural Network Exchange},
@@ -380,6 +392,19 @@
   year      = {2017},
   pages     = {65--74},
   doi       = {10.1145/3020078.3021744},
+}
+
+@article{Umu18,
+  author  = {Umuroglu, Yaman and Rasnayake, Lahiru and Summers, Charlie and
+             Vissers, Kees and Leong, Philip~H.~W.},
+  title   = {{FINN-R}: An End-to-End Deep-Learning Framework for Fast
+             Exploration of Quantized Neural Networks},
+  journal = {{ACM} Transactions on Reconfigurable Technology and Systems
+             ({TRETS})},
+  year    = {2018},
+  volume  = {11},
+  number  = {3},
+  doi     = {10.1145/3242897},
 }
 
 @article{Dur18,
@@ -544,7 +569,79 @@
 }
 
 % ============================================================
-% §3.1 Related Work – FPGA Accelerators (added 2026-03-24)
+% §3.1 Related Work – CNN Accelerators
+% ============================================================
+
+% Canonical ASIC/NPU accelerator reference. Custom silicon optimised for
+% matrix multiply; fixed after tape-out. Used in §3.1 platform comparison
+% (GPU / ASIC / FPGA taxonomy). arXiv:1704.04760
+@inproceedings{Jou17,
+  author    = {Jouppi, Norman~P. and Young, Cliff and Patil, Nishant and
+               Patterson, David and Agrawal, Gaurav and Bajwa, Raminder and
+               Bates, Sarah and Bhatia, Suresh and Boden, Nan and Borchers, Al
+               and others},
+  title     = {In-Datacenter Performance Analysis of a Tensor Processing Unit},
+  booktitle = {Proceedings of the 44th International Symposium on Computer
+               Architecture ({ISCA})},
+  year      = {2017},
+  pages     = {1--12},
+  doi       = {10.1145/3079856.3080246},
+}
+
+@inproceedings{KR06,
+  author    = {Kuon, Ian and Rose, Jonathan},
+  title     = {Measuring the Gap Between {FPGAs} and {ASICs}},
+  booktitle = {Proceedings of the 2006 {ACM/SIGDA} International Symposium on
+               Field Programmable Gate Arrays ({FPGA} '06)},
+  year      = {2006},
+  pages     = {21--30},
+  doi       = {10.1145/1117201.1117205},
+}
+
+@inproceedings{Red20,
+  author    = {Reddi, Vijay Janapa and Cheng, Christine and Kanter, David and
+               Mattson, Peter and Schmuelling, Guenther and Wu, Carole-Jean and
+               Anderson, Brian and Breughe, Maximilien and Charlebois, Mark and
+               Chou, William and Chukka, Ramesh and Coleman, Cody and Davis,
+               Sam and Deng, Pan and Diamos, Gregory and Duke, Jared and Fick,
+               Dave and Gardner, J. S. and Hubara, Itay and Idgunji, Sreepathi
+               and Jablin, Thomas and Jiao, Jeff and John, Thomas St. and Kanwar,
+               Pankaj and Lee, David and Lee, Jae-Won and Lee, E. and Miahi,
+               Enrico and Mistry, Prit and Modi, Naveen and Moitra, Bharat and
+               Norrie, Thomas and O'Neill, Adam and Pekhimenko, Gennady and
+               Pentecost, Lorna and Reddi, Vijay Janapa and Saletore, Vikram and
+               Samsi, Siddharth and Schilder, Bram and Sequeira, Samantha and
+               Stoklosa, John and Tabaru, Takumi and Tao, M. and Wang, Gu-Yeon
+               and Wilcox, Paul and Xiao, Da and Xu, Mo and Yamada, Tsuguchika
+               and Yu, George and Zhong, Jason and Zhou, Carole and Zou, Xiaoya},
+  title     = {{MLPerf} Inference Benchmark},
+  booktitle = {Proceedings of the 2020 {ACM/IEEE} 47th Annual International
+               Symposium on Computer Architecture ({ISCA})},
+  year      = {2020},
+  pages     = {446--459},
+  doi       = {10.1109/ISCA45697.2020.00091},
+  url       = {https://arxiv.org/abs/1911.02549},
+}
+
+@article{Mat20,
+  author  = {Mattson, Peter and Cheng, Christine and Diamos, Gregory and
+             Coleman, Cody and Micikevicius, Paulius and Patterson, David and
+             Tang, Hanlin and Wei, Gu-Yeon and Bailis, Peter and Bittorf, Victor
+             and Brooks, David and Chen, Dehao and Dzhulgakov, Dmytro and
+             Duke, Jared and Fick, Dave and Gelado, Isaac and Ghaffari, Mahdi
+             and Groh, Blake and Hung, Chih-Hsien and Jasper, Andrew and Keutzer,
+             Kurt and Krishna, Tushar and LeGresley, Patrick and Liu, Jianmin
+             and Luo, Xiaoliang and Meierhans, Stefan and Peleato, Borja and
+             StJohn, Denis and Wu, Carole-Jean and Zhao, Lingjie},
+  title   = {{MLPerf} Training Benchmark},
+  journal = {Neurocomputing},
+  year    = {2020},
+  doi     = {10.1016/j.neucom.2020.08.040},
+  url     = {https://arxiv.org/abs/1910.01500},
+}
+
+% ============================================================
+% §3.2 Related Work – FPGA Accelerators (added 2026-03-24)
 % ============================================================
 
 @inproceedings{QWY16,

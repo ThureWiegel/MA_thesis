@@ -2,42 +2,98 @@
 
 == CNN Accelerators
 // ~1-2 pages
-- acceleration landscape — why general-purpose CPUs are insufficient for CNN inference and training, move toward dedicated hardware
-- platform comparison — GPU (parallelism, high bandwidth, high power), NPU (fixed function, efficient), ASIC (maximum efficiency, no flexibility), FPGA (reconfigurable, middle ground)
-- key tradeoffs — flexibility vs efficiency, development cost vs performance, the niche FPGAs occupy
-- optimization strategies common across platforms — quantization, pruning, operator fusion, brief mention as context for FPGA-specific strategies
+- acceleration landscape — motivate transition from general-purpose compute to accelerators
+	- use @Sze17 for cross-platform architecture framing (CPU/GPU/ASIC/FPGA)
+	- use @Jou17 as canonical ASIC/NPU datacenter accelerator reference
+	- use @NVSM17 to anchor FPGA relevance against GPU baselines in DNN workloads
+- platform comparison — establish role of each platform and position @fpga focus
+	- GPU: training throughput baseline and ecosystem maturity -> @Mat20
+	- ASIC/NPU: peak efficiency but low post-fabrication flexibility -> @Jou17 @KR06
+	- FPGA: reconfigurable middle ground with strong energy potential -> @NVSM17 @KR06
+	- benchmarking context and comparability caveat -> @Red20 @Mat20
+- key tradeoffs — flexibility vs efficiency, development effort vs performance, energy-per-op vs throughput
+	- use @KR06 for area/speed/efficiency gap framing between FPGA and ASIC
+	- use @GZY19 and @NVSM17 for energy-efficiency perspective vs throughput-centric reporting
+- optimization strategies common across platforms
+	- quantization/pruning context -> @LGW21 @APSB18
+	- connect to thesis operating point: fp32 inherited from NADA, not directly comparable to INT8-focused leaderboards -> @KKS24 @KKS26
 
 == FPGA Accelerators
 // ~3-4 pages
-- current state of FPGA CNN acceleration — where the field stands, key milestones (Eyeriss, FINN, hls4ml as reference points)
-- dataflow architectures — weight stationary, output stationary, row stationary implementations on FPGAs, how dataflow choice affects resource usage and energy
-- optimization techniques — loop unrolling, pipelining, memory tiling, quantization for FPGAs specifically
-- parallelism strategies in existing work — how prior accelerators handle P_in, P_out, spatial parallelism, what is known about parallelism tradeoffs (sets up research gap)
-- comparison to GPUs — throughput per watt, latency, reconfigurability tradeoffs
-- limitations and challenges — scaling to large models, memory bandwidth bottlenecks, synthesis time, lack of standardized benchmarking
+- key milestones in FPGA CNN acceleration
+	- roofline/resource-constrained design optimization -> @ZLS15
+	- embedded FPGA full-network deployment -> @QWY16
+	- throughput-optimized OpenCL flow -> @SCD16
+	- HLS/compiler-style flows -> @Dur18 @VKB18
+	- streaming/dataflow-specialized frameworks -> @Umu17 @Umu18
+	- synthesis paper-level landscape summary -> @APSB18 @VKB18
+	- emphasize common limitation: mostly inference-only focus -> @APSB18 @Umu17 @Dur18
+- dataflow architectures and memory movement implications
+	- taxonomy and theory (WS/OS/RS) -> @Sze17 @CKES16 @CKES17
+	- energy/data-movement framing -> @CKES17
+	- connect to FPGA mapping discussion and NADA weight-stationary variant -> @MCL17 @KKS24
+- parallelism strategies in prior FPGA work
+	- loop and dataflow optimization view -> @MCL17
+	- throughput-centric factor selection and roofline constraints -> @ZLS15 @SCD16
+	- key context statement: objective is throughput/GOPS, not energy minimization -> @ZLS15 @SCD16
+- HLS vs explicit RTL generation
+	- synthesizer-directed abstractions and productivity arguments -> @SCD16 @Dur18 @VKB18
+	- contrast with explicit parameterized hardware generation in SpinalHDL/NADA -> @KKS24 @SS25
+- limitations/challenges in prior work
+	- inference-only dominance -> @APSB18 @Umu17 @Dur18
+	- quantization-heavy reporting and limited fp32 comparability -> @APSB18 @GZY19
+	- lack of standardized layer-level energy methodology -> @VKB18 @Red20
 
 == NADA
 // ~2-3 pages
-- purpose and goal — network-attached accelerator framework, what problem it solves
-- workflow — planning, synthesis, deployment pipeline
-- CNN implementation specifics — how NADA maps convolution layers to FPGA hardware, the parallelism model (directly connects to P_in, P_out, P_spatial)
-- power estimation in NADA — what NADA currently does or does not do for power modeling, critical gap this thesis addresses
-- limitations — maximum throughput constraints, power estimation accuracy, scope of supported layers
-- relation to this thesis — framework as measurement extension of NADA, what is inherited and what is added
+- purpose and goal
+	- introduce NADA as network-attached FPGA framework for CNN training/inference -> @KKS24 @KKS26
+	- infrastructure context beneath NADA stack -> @Ste20 @SS25
+- workflow and toolchain
+	- planning, generation, synthesis, deployment flow -> @KKS24
+	- cluster-scale extension and scheduling/resource handling -> @KKS26
+- CNN implementation specifics relevant to this thesis
+	- explicit parallelism parameters and mapping model -> @KKS24 @KKS26
+	- fp32 operating point and implications for comparability/resource usage -> @KKS24
+	- weight-stationary orientation and data-movement implications -> @KKS24
+- energy modeling and planner objective
+	- throughput-driven objective, no empirical energy term in planner -> @KKS24
+	- argument for extending planner with empirical energy characterization -> bridge to this thesis contribution
+- limitations and relation to this thesis
+	- inherited constraints (layer support, mapping assumptions, fp32 datapath) -> @KKS24 @KKS26
+	- added by this thesis: automated measurement workflow, CI/CD orchestration, large empirical sweep, energy-indexed configuration dataset
 
-== Power Measurement Methodologies
-// ~2 pages
-- common measurement techniques — external power meters, board-level probes, on-chip power monitors (XADC/Intel power APIs)
-- on-chip vs board-level tradeoffs — granularity vs practicality, what each captures, accuracy considerations
-- analytical power models — roofline model and similar approaches, why analytical models are useful but insufficient for accurate empirical characterization
-- existing energy characterization studies on FPGAs — prior work that measures rather than estimates power, metrics used and comparability
-- evaluation metrics — power (W), energy (J), energy efficiency (GOPS/W), throughput-per-watt, why delta-power is appropriate metric for this study
+== Energy Characterization of FPGA Accelerators
+// ~1.5-2 pages
+// Note: basic power/energy theory (static vs dynamic, ΔP baseline subtraction) is covered in §2.5 and is not repeated here.
+// This section surveys what prior work has actually measured, how, and why those results are not directly comparable to this study.
+- empirical vs analytical characterization
+	- analytical power-model basis and interconnect-dominance context -> @AN04 @SKH02 @Int12
+	- motivation for board-level empirical measurement under realistic runtime behavior -> @AN04 @Int12
+- what prior FPGA CNN studies usually report
+	- full-network operating points and throughput-centric efficiency metrics (TOPS/W, GOPS/W, FPS/W) -> @NVSM17 @GZY19 @APSB18
+	- limited treatment of layer-level isolation and factor-by-factor sweeps -> @GZY19 @VKB18
+- training-energy context
+	- configuration-sensitive training energy evidence (non-FPGA baseline context) -> @GZL24 @Mat20
+	- gap statement for FPGA training-mode layer characterization remains -> connect to NADA/thesis scope
+- comparability limitations
+	- platform/toolchain/precision differences undermine direct cross-paper comparison -> @Red20 @Mat20 @GZY19
+	- no standard layer-level FPGA energy benchmark protocol -> @VKB18 @APSB18
 
 == Research Gap
-// ~1-2 pages
-- lack of layer-level characterization — existing work benchmarks full networks or fixed architectures, not isolated layers across systematic parameter space
-- comparability issues — different platforms, toolchains, measurement methods make cross-study comparison difficult, no standardized methodology
-- parallelism asymmetry unexplored — prior work optimizes for throughput, energy implications of parallelism factor imbalance (P_in vs P_out) not systematically studied
-- lack of automated measurement frameworks — existing characterization is manual and non-reproducible, no CI/CD integrated approach
-- benchmarking philosophy — peak throughput focus vs energy efficiency focus, most studies report maximum performance rather than characterizing behavior across operating space
-- contribution — automated, reproducible, layer-level energy characterization across real-world motivated parameter space on two FPGA platforms
+// ~1 page
+- lack of layer-level characterization
+	- prior work centered on full networks or selected operating points -> @APSB18 @GZY19 @NVSM17
+	- no systematic energy-first sweep over $(P_"in", P_"out", P_"spatial")$ across realistic layers
+- parallelism asymmetry unexplored
+	- throughput objective dominates factor selection in representative prior work -> @ZLS15 @SCD16 @MCL17
+	- energy implications of different splits at fixed product remain unmeasured
+- training-mode energy gap
+	- FPGA literature is predominantly inference-only -> @APSB18 @Umu17 @Dur18
+	- training adds backward/update traffic and compute, not isolated in prior FPGA layer-level studies -> @GZL24 context + NADA motivation
+- reproducibility and automation gap
+	- prior empirical studies are not CI/CD-style, large-scale, and layer-granular under a unified procedure -> @VKB18 @Red20
+- thesis contribution statement (tie to sources)
+	- empirical, automated, reproducible layer-level energy characterization in fp32
+	- covers inference and training modes on two Intel FPGA platforms
+	- produces energy-indexed configuration data potentially usable for NADA planner extension -> @KKS24 @KKS26

@@ -8,7 +8,6 @@ $
 
 For accelerator configurations that differ in parallelism factor, and therefore in execution time for a fixed workload, power alone is an incomplete comparison metric. A high-parallelism configuration may draw more power but finish faster; whether it is more energy-efficient depends on the product of both. Energy is the correct figure of merit when comparing configurations that perform the same computational task, because it captures the full cost of completing that task regardless of how long it takes @GZY19.
 
-
 === Static Power
 
 Static power draw in most integrated circuits arises from leakage current through transistor junctions regardless of switching activity. Intel @fpga:pl decompose static power into two distinct components @Int12. *Device static* is the baseline leakage of the unprogrammed silicon (a function of die area, process node, and junction temperature) and is constant for a given device at a given temperature. *Design static* is the additional leakage attributable to the programmed fabric: every @sram configuration cell, every routing multiplexer transistor, and every instantiated hard block (@dsp, M20K, I/O) contributes a small but non-zero leakage current. Design static therefore scales with the size and resource utilisation of the loaded bitstream: a configuration with a larger $P_"in" times P_"out"$ product instantiates more @dsp blocks, programs more routing multiplexers, and uses more M20K blocks, raising design static power even when no data is flowing through the design.

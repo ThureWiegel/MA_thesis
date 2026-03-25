@@ -1,5 +1,3 @@
-= Theoretical Background
-
 == Convolutional Neural Networks
 
 @cnn are a class of deep neural networks designed for data with spatial or local structure, most commonly two-dimensional images. Their architecture is built around two core design principles: *local connectivity*, where each neuron processes only a limited spatial neighborhood, and *weight sharing*, where the same learned kernel is applied across spatial positions. Relative to fully connected layers over the same spatial extent, these principles greatly reduce parameter count while preserving sensitivity to local spatial structure @GBC16. Since the introduction of LeNet @LBBH98 and the large-scale image-recognition breakthrough achieved by AlexNet @KSH12, @cnn:pl have become the dominant backbone of modern computer vision and are now used in applications ranging from medical imaging to autonomous driving @LBH15.
@@ -67,13 +65,7 @@ Mixed-precision alternatives remain highly relevant. For example, using fp32 wei
 
 
 
-
-
-
-
-
-
-== FPGA Architecture
+== Field Programmable Gate Arrays
 
 @fpga are reconfigurable integrated circuits whose logic function is defined after manufacturing by programming them with a configuration bitstream. Unlike @asic:pl (fixed at fabrication) or @cpu:pl (executing a fixed instruction set), an @fpga can be configured to implement any digital circuit within its resource budget, and reconfigured as requirements change @BB21. This flexibility carries an overhead: circuits realised from programmable logic alone are approximately $35 times$ larger and $4 times$ slower than equivalent @asic implementations @BB21. Modern @fpga:pl partially compensate by embedding dedicated *hard blocks* (@dsp multiplier-accumulators and block @sram) which deliver near-@asic efficiency for the specific operations they target. The combination of these hard blocks with the ability to instantiate many parallel compute units across the device fabric makes @fpga:pl a compelling platform for @cnn acceleration @B24, competitive with @gpu:pl on energy efficiency even at floating-point precision @NVSM17. A structural overview of the @fpga resource hierarchy is provided in @fig-fpga-hierarchy.
 
@@ -117,7 +109,6 @@ All three resource types (@dsp, M20K, @alm/routing) are finite and interact. Dou
 
 
 
-
 == SpinalHDL
 
 SpinalHDL is an open-source hardware description language embedded in Scala, a statically typed, multi-paradigm JVM language. Rather than being a standalone HDL, SpinalHDL is a library of Scala types and functions that describes hardware circuits; when the host Scala program is executed, an elaboration step traverses the circuit description and emits synthesisable @vhdl or Verilog @SpH-doc @SpH-repo. The generated @rtl is then processed by a standard vendor synthesis toolchain (in this framework, Intel Quartus Prime) without modification.
@@ -131,16 +122,6 @@ The convolutional layer used in this framework is parameterised by a case class 
 === Role in This Framework
 
 @nada is implemented entirely in SpinalHDL @KKS24 @KKS26, and this framework reuses that infrastructure directly. In this thesis context, SpinalHDL serves as the generation layer that maps convolution-layer parameter sets to concrete hardware variants without requiring manual @rtl rewriting for each configuration. Control, memory access, and accelerator integration are handled by reusable infrastructure components, while synthesis is performed through the standard Quartus flow. This enables systematic design-space exploration in which many configurations can be generated, synthesized, and evaluated under consistent conditions. With this implementation substrate established, the following section addresses how the convolutional computation is scheduled onto that hardware.
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -174,7 +155,7 @@ $
 "throughput" prop P_"in" times P_"out" times P_"spatial"
 $
 
-The stages across the array are pipelined so that multiply, accumulate, and writeback operations on successive data overlap in time, sustaining one result per cycle at full utilisation. With $P_"spatial" = 1$, the dominant tradeoff is between $P_"in"$ and $P_"out"$: for a fixed product, both consume the same number of @dsp:pl, but they differ in memory access pattern. $P_"out"$ replicates the weight and activation reads across more independent accumulator groups, while $P_"in"$ increases the number of weight values fetched per cycle from a single group. The energy implications of this asymmetry at fixed @dsp count are a primary research question in Chapter 5.
+The stages across the array are pipelined so that multiply, accumulate, and writeback operations on successive data overlap in time, sustaining one result per cycle at full utilisation. With $P_"spatial" = 1$, the dominant tradeoff is between $P_"in"$ and $P_"out"$: for a fixed product, both consume the same number of @dsp:pl, but they differ in memory access pattern. $P_"out"$ replicates the weight and activation reads across more independent accumulator groups, while $P_"in"$ increases the number of weight values fetched per cycle from a single group. Two configurations sharing the same $P_"in" times P_"out"$ product are therefore computationally equivalent — identical @dsp count and theoretical throughput — but may differ in energy because they impose different memory access patterns on the weight and activation buffers. The energy implications of this asymmetry at fixed @dsp count are a primary research question in @methodology.
 
 In the original @nada workflow, the specific $P_"in"$ and $P_"out"$ values for each layer are chosen by a CP-SAT-based planner subject to device resource constraints @KKS24 @KKS26. The solver's objective is throughput; it has no energy term. In this thesis, that planner infrastructure is omitted in favour of explicitly enumerating all feasible $(P_"in", P_"out", P_"spatial")$ tuples under the same resource constraints. Supplying the original planner with empirical energy data indexed by $(P_"in", P_"out")$, which this thesis provides, would enable energy-aware planning as a future extension.
 
@@ -187,7 +168,66 @@ The order in which tiles are loaded and processed determines the *dataflow* of t
 The original @nada framework uses a weight-stationary variant @KKS24, meaning weight tiles are loaded into M20K banks and held while all input activations for that tile are processed. This makes weight-buffer bandwidth the primary on-chip memory pressure and means @dram is accessed once per weight tile rather than once per output position. In the measurement setup used in this thesis, parameters and data are generated on-device and stored in on-chip memories, so external @dram traffic is largely absent; the tiling and dataflow patterns discussed here therefore serve as theoretical and architectural background for interpreting the observed on-chip resource tradeoffs.
 
 
-== Power and Energy
-- Power vs energy
-- power components: static, dynamic, leakage
-- power consumption modeling in FPGAs
+
+
+
+
+
+
+== Power and Energy <sec-power-energy>
+
+*Power* ($P$, in watts) is the instantaneous rate of energy transfer; *energy* ($E$, in joules) is its integral over time:
+
+$
+E = integral P(t) dif t
+$
+
+For accelerator configurations that differ in parallelism factor, and therefore in execution time for a fixed workload, power alone is an incomplete comparison metric. A high-parallelism configuration may draw more power but finish faster; whether it is more energy-efficient depends on the product of both. Energy is the correct figure of merit when comparing configurations that perform the same computational task, because it captures the full cost of completing that task regardless of how long it takes @GZY19.
+
+=== Static Power
+
+Static power draw in most integrated circuits arises from leakage current through transistor junctions regardless of switching activity. Intel @fpga:pl decompose static power into two distinct components @Int12. *Device static* is the baseline leakage of the unprogrammed silicon (a function of die area, process node, and junction temperature) and is constant for a given device at a given temperature. *Design static* is the additional leakage attributable to the programmed fabric: every @sram configuration cell, every routing multiplexer transistor, and every instantiated hard block (@dsp, M20K, I/O) contributes a small but non-zero leakage current. Design static therefore scales with the size and resource utilisation of the loaded bitstream: a configuration with a larger $P_"in" times P_"out"$ product instantiates more @dsp blocks, programs more routing multiplexers, and uses more M20K blocks, raising design static power even when no data is flowing through the design.
+
+Static power is temperature-dependent: leakage current increases with junction temperature as subthreshold conduction rises, so the static baseline of a running device drifts upward as it heats from its initial state to thermal equilibrium @Int12. This thermal drift must be accounted for in any power measurement methodology; the approach taken for this study is discussed in @sec-measurement.
+
+=== Dynamic Power
+
+Dynamic power is dissipated when logic nodes switch state, charging and discharging associated capacitances. The standard CMOS model is @AN04:
+
+$
+P_"dynamic" = alpha dot C dot V^2 dot f
+$
+
+where $alpha$ is the switching activity factor (the fraction of nodes that switch each clock cycle, $0 <= alpha <= 1$), $C$ is the total switched capacitance, $V$ is the supply voltage, and $f$ is the clock frequency. Voltage is fixed by the process node; frequency is a design parameter; $alpha$ and $C$ are determined by the circuit and how it is driven.
+
+In @fpga:pl, the dominant contributor to switched capacitance is the programmable routing fabric, not the logic cells themselves. Empirical measurements on commercial @fpga:pl consistently find that 50-70% of total dynamic power is dissipated in the interconnect network @SKH02. This result can be explained by the composition of @fpga routing: wire segments are longer than in equivalent @asic:pl (because programmable routing requires additional silicon area for @sram configuration cells and pass-transistor switches) and a large fraction of those switch capacitances are driven on every transition @AN04. As discussed in @sec-fpga-alm, programmable routing accounts for over 50% of total fabric area @BB21, which directly implies it carries the majority of switched capacitance. Intel-specific power modelling confirms routing as the dominant dynamic power component in Stratix- and Arria-family devices @Int12.
+
+The implication for @cnn accelerator design is that reducing data movement through the routing fabric, through improved dataflow, tiling, or reduced fanout, can lower dynamic power even while maintaining the same @mac throughput @AN04 @CKES16 @GZY19.
+
+=== Switching Activity and Data Movement
+
+The switching activity factor $alpha$ is not determined by the computation alone: it depends on how data moves through the fabric. Each clock cycle, the @mac array must be fed from on-chip buffers via routing wires. As established in @sec-parallelism-dims, the number of data transfers per cycle scales with $P_"in"$ and $P_"out"$: larger parallelism factors drive more values through more routing paths per cycle, increasing $alpha$ and therefore $P_"dynamic"$. This occurs even when total @mac count is held constant: two configurations performing the same total number of @mac:pl over the same workload can have different power profiles if their memory access patterns differ.
+
+This decoupling of compute and communication power is the fundamental reason that parallelism strategy affects energy independently of throughput, and it is the primary motivation for the empirical characterisation in @methodology. Analytical models that predict power from @mac count or resource utilisation alone cannot capture this effect, because $alpha dot C$ is layout-dependent and cannot be reliably predicted from the @rtl description before synthesis and place-and-route @AN04.
+
+=== Measurement and Baseline Subtraction <sec-measurement>
+
+Board-level power measurement (monitoring voltage and current on the @fpga's core supply rails) captures total device power: device static, design static, and design dynamic combined. It is the natural measurement approach for this framework because it accounts for all power components without assumptions about which are active; on-chip voltage sensors provide higher temporal resolution but measure only a subset of rails and may miss significant contributors @Int12.
+
+Since total board power includes a large static offset, the workload's dynamic contribution must be isolated by *baseline subtraction*: measuring idle power with the target bitstream loaded and all clocks running, then subtracting from the active-computation measurement:
+
+$
+Delta P = P_"active" - P_"idle"
+$
+
+This $Delta P$ isolates the switching activity introduced by the computation from both device static and design static @Int12. Because design static scales with the programmed design, not with data activity, it is present in both measurements and cancels in the subtraction, leaving only the dynamic workload component.
+
+Crucially, because design static varies between configurations (larger designs have higher design static @Int12), the baseline must be measured for each configuration individually using the same bitstream. A single universal idle floor cannot be subtracted across different parallelism settings without introducing a systematic error proportional to the design size difference.
+
+Temperature introduces a further subtlety: because leakage is temperature-dependent, a baseline measured before thermal equilibrium is reached will underestimate the true idle power at operating temperature, inflating the apparent $Delta P$. This is addressed in the measurement methodology by allowing both idle and active phases to reach thermal equilibrium within the same continuous test run before sampling, so that both measurements reflect the same junction temperature. The resulting workload energy for a single forward pass is then:
+
+$
+E_"workload" = Delta P times t_"execution"
+$
+
+where $t_"execution"$ is measured concurrently. The full measurement protocol, instrumentation setup, and validation procedure are described in Chapter 5.
