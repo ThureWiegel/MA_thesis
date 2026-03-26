@@ -78,7 +78,7 @@
 	- full-network operating points and throughput-centric efficiency metrics (TOPS/W, GOPS/W, FPS/W) -> @NVSM17 @GZY19 @APSB18
 	- limited treatment of layer-level isolation and factor-by-factor sweeps -> @GZY19 @VKB18
 - training-energy context
-	- configuration-sensitive training energy evidence (non-FPGA baseline context) -> @GZL24 @Mat20
+	- configuration-sensitive training energy evidence (non-FPGA baseline context) -> @GZL24
 	- gap statement for FPGA training-mode layer characterization remains -> connect to NADA/thesis scope
 - comparability limitations
 	- platform/toolchain/precision differences undermine direct cross-paper comparison -> @Red20 @Mat20 @GZY19
