@@ -510,6 +510,37 @@ Use for:   §2.3 SpinalHDL — introduces the TESSERA hardware framework for FPG
 
 ── §3.1 CNN Accelerators ───────────────────────────────
 
+[Che14]  ← cuDNN: GPU DL SOFTWARE ECOSYSTEM
+Authors:   Chetlur, S.; Woolley, C.; Vandermersch, P.; Cohen, J.; Tran, J.;
+           Catanzaro, B.; Shelhamer, E. (NVIDIA / Baidu Research / UC Berkeley)
+Title:     cuDNN: Efficient Primitives for Deep Learning
+arXiv:     https://arxiv.org/abs/1410.0759
+Year:      2014
+Status:    IN FOLDER — 4. Related_Work/3.1_CNN_Accelerators/Che14_Chetlur_cuDNN.pdf
+Use for:   §3.1 GPU ecosystem maturity — cuDNN is the library that made GPU DL
+           training practical at scale: optimised convolution, pooling, activation
+           primitives portable across NVIDIA GPU generations. Canonical citation
+           for the "mature GPU software stack" argument. Cite alongside @Mat20
+           when establishing GPU as the training throughput baseline.
+
+[HLL22]  ← CNN ACCELERATORS SURVEY: GPU / FPGA / ASIC
+Authors:   Hu, Y.; Liu, Y.; Liu, Z.
+Title:     A Survey on Convolutional Neural Network Accelerators: GPU, FPGA and ASIC
+Venue:     IEEE 14th International Conference on Computer Research and Development
+           (ICCRD 2022)
+Year:      2022
+Pages:     pp. 100–110
+DOI:       https://doi.org/10.1109/ICCRD54409.2022.9730377
+Status:    IN FOLDER — 4. Related_Work/3.1_CNN_Accelerators/HLL22_Hu_CNNAcceleratorsSurvey.pdf
+Use for:   §3.1 platform comparison — cross-platform energy/performance survey with
+           modern GPU specs (V100, A100), DianNao ASIC family (energy-efficient
+           inference ASICs), and FPGA roofline treatment. More recent than Sze17
+           (2017); useful for updating GPU and ASIC concrete numbers.
+           §3.1 key tradeoffs — supports FPGA vs ASIC vs GPU efficiency comparison.
+Note:      Venue is a regional IEEE conference (not top-tier). Use alongside Sze17
+           for platform taxonomy; rely on Sze17, NVSM17, KR06 for primary arguments.
+           HLL22 supplements with updated hardware generation comparisons.
+
 [Jou+17]  ← TPU: CANONICAL ASIC/NPU ACCELERATOR REFERENCE
 Authors:   Jouppi, N. P.; Young, C.; Patil, N.; Patterson, D. et al. (Google)
 Title:     In-Datacenter Performance Analysis of a Tensor Processing Unit
@@ -793,9 +824,11 @@ IN FOLDER — confirmed present
     [x] KKS24   KKS24_Kreowsky_NADA_ARCS2024.pdf           (32 MB, full proceedings)
         → also contains QCL+24 (pp. 161–176) and GZL+24 (pp. 33–47)
     [x] Jou17   Jou17_Jouppi_TPU.pdf                       3.1_CNN_Accelerators/
-    [x] KR06    KR06_Kuon_MeasuringGapFPGAvsASIC.pdf      3.1_CNN_Accelerators/
-    [x] Red20   Red20_Reddi_MLPerfInference.pdf            3.1_CNN_Accelerators/
-    [x] Mat20   Mat20_Mattson_MLPerfTraining.pdf           3.1_CNN_Accelerators/
+    [x] Che14   Che14_Chetlur_cuDNN.pdf                    3.1_CNN_Accelerators/
+    [x] HLL22   HLL22_Hu_CNNAcceleratorsSurvey.pdf         3.1_CNN_Accelerators/
+    [x] KR06    KR06_Kuon_MeasuringGapFPGAvsASIC.pdf       3.1_CNN_Accelerators/
+    [x] Red20   Red20_Reddi_MLPerfInference.pdf             3.1_CNN_Accelerators/
+    [x] Mat20   Mat20_Mattson_MLPerfTraining.pdf            3.1_CNN_Accelerators/
     [x] NVSM17  NVSM17_Nurvitadhi_FPGAvsGPU.pdf            3.2_FPGA_Accelerators/
     [x] ZLS15   ZLS15_Zhang_FPGARoofline.pdf                3.2_FPGA_Accelerators/
     [x] QWY16   QWY16_Qiu_GoingDeeper.pdf                  3.2_FPGA_Accelerators/

@@ -4,16 +4,20 @@
 // ~1-2 pages
 - acceleration landscape — motivate transition from general-purpose compute to accelerators
 	- use @Sze17 for cross-platform architecture framing (CPU/GPU/ASIC/FPGA)
+	- use @HLL22 as a complementary platform survey with more recent hardware (V100, A100, DianNao family)
 	- use @Jou17 as canonical ASIC/NPU datacenter accelerator reference
+	- use @Che14 for GPU DL software ecosystem (cuDNN as the library that made GPU training practical)
 	- use @NVSM17 to anchor FPGA relevance against GPU baselines in DNN workloads
 - platform comparison — establish role of each platform and position @fpga focus
-	- GPU: training throughput baseline and ecosystem maturity -> @Mat20
-	- ASIC/NPU: peak efficiency but low post-fabrication flexibility -> @Jou17 @KR06
-	- FPGA: reconfigurable middle ground with strong energy potential -> @NVSM17 @KR06
+	- GPU: training throughput baseline, ecosystem maturity (CUDA/cuDNN stack), high power -> @Mat20 @Che14
+	- ASIC/NPU: peak efficiency, fixed function post-fabrication, datacenter deployment -> @Jou17 @KR06 @HLL22
+	- FPGA: reconfigurable middle ground, competitive energy efficiency, fast iteration -> @NVSM17 @KR06
+	- use @HLL22 for cross-platform energy/performance comparison table (GPU V100/A100, DianNao ASIC, FPGA)
 	- benchmarking context and comparability caveat -> @Red20 @Mat20
 - key tradeoffs — flexibility vs efficiency, development effort vs performance, energy-per-op vs throughput
-	- use @KR06 for area/speed/efficiency gap framing between FPGA and ASIC
-	- use @GZY19 and @NVSM17 for energy-efficiency perspective vs throughput-centric reporting
+	- use @KR06 for quantified area/speed/power gap between FPGA and ASIC
+	- use @GZY19 @NVSM17 for energy-efficiency perspective vs throughput-centric reporting
+	- use @HLL22 for supporting cross-platform efficiency numbers with modern hardware (V100, A100, DianNao)
 - optimization strategies common across platforms
 	- quantization/pruning context -> @LGW21 @APSB18
 	- connect to thesis operating point: fp32 inherited from NADA, not directly comparable to INT8-focused leaderboards -> @KKS24 @KKS26
