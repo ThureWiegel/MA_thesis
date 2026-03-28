@@ -6,17 +6,17 @@ $
 E = integral P(t) dif t
 $
 
-For accelerator configurations that differ in parallelism factor, and therefore in execution time for a fixed workload, power alone is an incomplete comparison metric. A high-parallelism configuration may draw more power but finish faster; whether it is more energy-efficient depends on the product of both. Energy is the correct figure of merit when comparing configurations that perform the same computational task, because it captures the full cost of completing that task regardless of how long it takes @GZY19.
+For accelerator configurations that differ in parallelism factor, and therefore in execution time for a fixed workload, power alone is an incomplete comparison metric. A high-parallelism configuration using more device resources may draw more power but finish faster; whether it is more energy-efficient depends on the product of both. Energy is the correct metric when comparing configurations that perform the same computational task, because it captures the full cost of completing that task regardless of how long it takes @GZY19.
 
 === Static Power
 
-Static power draw in most integrated circuits arises from leakage current through transistor junctions regardless of switching activity. Intel @fpga:pl decompose static power into two distinct components @Int12. *Device static* is the baseline leakage of the unprogrammed silicon (a function of die area, process node, and junction temperature) and is constant for a given device at a given temperature. *Design static* is the additional leakage attributable to the programmed fabric: every @sram configuration cell, every routing multiplexer transistor, and every instantiated hard block (@dsp, M20K, I/O) contributes a small but non-zero leakage current. Design static therefore scales with the size and resource utilisation of the loaded bitstream: a configuration with a larger $P_"in" times P_"out"$ product instantiates more @dsp blocks, programs more routing multiplexers, and uses more M20K blocks, raising design static power even when no data is flowing through the design.
+Static power draw in most integrated circuits arises from leakage current through transistor junctions regardless of switching activity. Intel @fpga:pl decompose static power into two distinct components @Int12. *Device static* is the baseline leakage of the unprogrammed silicon (a function of die area, process node, and junction temperature) and is constant for a given device at a given temperature. *Design static* is the additional leakage attributable to the programmed fabric: every @sram configuration cell, every routing multiplexer transistor, and every instantiated hard block (@dsp, M20K) contributes a small but non-zero leakage current. Design static therefore scales with the size and resource utilisation of the loaded bitstream: a configuration with a larger $P_"in" times P_"out"$ product instantiates more @dsp blocks, programs more routing multiplexers, and uses more M20K blocks, raising design static power even when no data is flowing through the design.
 
-Static power is temperature-dependent: leakage current increases with junction temperature as subthreshold conduction rises, so the static baseline of a running device drifts upward as it heats from its initial state to thermal equilibrium @Int12. This thermal drift must be accounted for in any power measurement methodology; the approach taken for this study is discussed in @sec-measurement.
+Static power is temperature-dependent: leakage current increases with junction temperature as subthreshold conduction rises, so the static baseline of a running device drifts upward as it heats from its initial state to a thermal equilibrium defined by its specific cooling capacity @Int12. This thermal drift must be accounted for in any power measurement methodology; the approach taken for this study is discussed in @sec-measurement.
 
 === Dynamic Power
 
-Dynamic power is dissipated when logic nodes switch state, charging and discharging associated capacitances. The standard CMOS model is @AN04:
+Dynamic power is dissipated when logic nodes switch state, charging and discharging associated capacitances. The standard CMOS model @AN04 is:
 
 $
 P_"dynamic" = alpha dot C dot V^2 dot f
@@ -36,7 +36,7 @@ This decoupling of compute and communication power is the fundamental reason tha
 
 === Measurement and Baseline Subtraction <sec-measurement>
 
-Board-level power measurement (monitoring voltage and current on the @fpga's core supply rails) captures total device power: device static, design static, and design dynamic combined. It is the natural measurement approach for this framework because it accounts for all power components without assumptions about which are active; on-chip voltage sensors provide higher temporal resolution but measure only a subset of rails and may miss significant contributors @Int12.
+Board-level power measurement captures total device power: device static, design static, and design dynamic combined. It is the natural measurement approach for this framework because it accounts for all power components without assumptions about which are active; on-chip voltage sensors provide higher temporal resolution but measure only a subset of rails and may miss significant contributors @Int12.
 
 Since total board power includes a large static offset, the workload's dynamic contribution must be isolated by *baseline subtraction*: measuring idle power with the target bitstream loaded and all clocks running, then subtracting from the active-computation measurement:
 
@@ -54,4 +54,4 @@ $
 E_"workload" = Delta P times t_"execution"
 $
 
-where $t_"execution"$ is measured concurrently. The full measurement protocol, instrumentation setup, and validation procedure are described in Chapter 5.
+where $t_"execution"$ is measured concurrently. The full measurement protocol, instrumentation setup, and validation procedure are described in @sec-methodology.
