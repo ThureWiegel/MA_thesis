@@ -26,7 +26,7 @@ $
 
 The stages across the array are pipelined so that multiply, accumulate, and writeback operations on successive data overlap in time, sustaining one result per cycle at full utilisation. With $P_"spatial" = 1$, the dominant tradeoff is between $P_"in"$ and $P_"out"$: for a fixed product, both consume the same number of @dsp:pl, but they differ in memory access pattern. $P_"out"$ replicates the weight and activation reads across more independent accumulator groups, while $P_"in"$ increases the number of weight values fetched per cycle from a single group. Two configurations sharing the same $P_"in" times P_"out"$ product are therefore computationally equivalent — identical @dsp count and theoretical throughput — but may differ in energy because they impose different memory access patterns on the weight and activation buffers.
 
-Frameworks differ in how they select feasible $P_"in"$, $P_"out"$, and $P_"spatial"$ values under resource constraints. For example, the original @nada workflow uses a CP-SAT-based planner with a throughput-oriented objective and no explicit energy term @KKS24 @KKS26. This distinction between throughput-oriented and energy-aware mapping objectives motivates empirical energy characterisation across feasible parallelism tuples.
+Frameworks differ in how they select feasible $P_"in"$, $P_"out"$, and $P_"spatial"$ values under resource constraints. For example, the original @nada workflow uses a CP-SAT-based planner with a throughput-oriented objective and no explicit energy term @KKS24. This distinction between throughput-oriented and energy-aware mapping objectives motivates empirical energy characterisation across feasible parallelism tuples.
 
 === On-Chip Memory and Tiling
 
