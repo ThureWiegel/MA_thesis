@@ -28,9 +28,9 @@ FPGAs occupy a distinct point in this accelerator space, supporting both the sys
 
 Across platform classes, the literature presents a consistent tradeoff: software flexibility and ecosystem maturity favour @gpu:pl, peak efficiency per watt favours @asic:pl and @tpu:pl, and reconfigurability with moderate efficiency favours @fpga:pl @Sze17 @HLL22 @NVSM17. Reporting discipline is an additional concern. @Red20 cautions that direct numerical comparison across publications is frequently invalid unless workload scope, precision regime, and measurement boundaries are fully aligned. 
 
-The present thesis does not attempt to establish a universal cross-platform efficiency ranking. It is an energy-focused, mapping-level characterisation study conducted at fp32 under controlled and reproducible conditions, using the FPGA platform specifically because its reconfigurability enables systematic parameter variation. Accordingly, direct numerical comparisons are primarily valid for studies with closely matched precision regime, mapping assumptions, and measurement boundaries. However, the framework can be extended in future work to systematically explore alternative precision, mapping, and configuration spaces.
+The present thesis does not attempt to establish a universal cross-platform efficiency ranking. It is an energy-focused, mapping-level characterisation study conducted at fp32 under controlled and reproducible conditions, using the @fpga platform specifically because its reconfigurability enables the systematic parameter variation described in @sec-hardware-mapping. Direct numerical comparisons to prior work are therefore valid only for studies with closely matched precision, mapping assumptions, and measurement boundaries. The specific gaps in the existing literature that this scope addresses, and the contributions that follow from them, are identified in @sec-research-gap.
 
-#figure(
-	[Conceptual positioning diagram placeholder: place CPU, GPU, ASIC/TPU, and FPGA on a flexibility-efficiency axis; annotate software/algorithmic and hardware acceleration as distinct layers; mark the thesis operating region (fp32, mapping-level exploration, FPGA).],
-	caption: [Positioning of this thesis within the broader CNN execution and acceleration design space.]
-) <fig-cnn-acc-positioning>
+// #figure(
+// 	[Conceptual positioning diagram placeholder: place CPU, GPU, ASIC/TPU, and FPGA on a flexibility-efficiency axis; annotate software/algorithmic and hardware acceleration as distinct layers; mark the thesis operating region (fp32, mapping-level exploration, FPGA).],
+// 	caption: [Positioning of this thesis within the broader CNN execution and acceleration design space.]
+// ) <fig-cnn-acc-positioning>
