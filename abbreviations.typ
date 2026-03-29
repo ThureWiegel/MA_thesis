@@ -164,5 +164,9 @@
     short: "OS",
     long: "output-stationary",
   ),
-
+  (
+    key: "tpu",
+    short: "TPU",
+    long: "Tensor Processing Unit",
+  ),
 )
