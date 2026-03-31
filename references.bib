@@ -315,6 +315,19 @@
   doi     = {10.1109/TVLSI.2004.833387},
 }
 
+% Canonical source for energy cost per operation figures in 45nm CMOS:
+% 32-bit FP multiply ≈ 3.7 pJ, 32-bit SRAM access ≈ 5 pJ/bit (~160 pJ total),
+% DRAM access ≈ 1300–2600 pJ. Primary citation for "memory access costs orders
+% of magnitude more than arithmetic" claims. Plenary talk, ISSCC 2014.
+@inproceedings{Hor14,
+  author    = {Horowitz, Mark},
+  title     = {Computing's Energy Problem (and What We Can Do About It)},
+  booktitle = {{IEEE} International Solid-State Circuits Conference ({ISSCC})},
+  year      = {2014},
+  pages     = {10--14},
+  doi       = {10.1109/ISSCC.2014.6757323},
+}
+
 @inproceedings{SKH02,
   author    = {Shang, Li and Kaviani, Alireza~S. and Hasegawa, Kimmo},
   title     = {Dynamic Power Consumption in {Virtex-II} {FPGA} Family},
@@ -687,6 +700,23 @@
 %%  §3.2  Related Work — FPGA Accelerators
 %% ============================================================
 
+% Fused-layer dataflow: processes adjacent CNN layers together to keep
+% intermediate feature maps on-chip. Reduces off-chip data transfer by 95%
+% (from 77 MB to 3.6 MB per image on VGGNet-E first 5 layers) with 362 KB
+% on-chip storage overhead. Primary citation for cross-layer dataflow and
+% off-chip transfer reduction figures in §3.2 Dataflow subsection.
+% TODO: confirm DOI via IEEE Xplore before submission.
+@inproceedings{ACFM16,
+  author    = {Alwani, Manoj and Chen, Han and Ferdman, Michael and Milder, Peter},
+  title     = {Fused-Layer {CNN} Accelerators},
+  booktitle = {Proceedings of the 49th Annual {IEEE/ACM} International Symposium
+               on Microarchitecture ({MICRO} '16)},
+  year      = {2016},
+  pages     = {1--12},
+  doi       = {10.1109/MICRO.2016.7783723},
+  note      = {TODO: confirm DOI via IEEE Xplore},
+}
+
 @inproceedings{QWY16,
   author    = {Qiu, Jiantao and Wang, Jie and Yao, Song and Guo, Kaiyuan and
                Li, Boxun and Zhou, Erjin and Yu, Jincheng and Tang, Tianqi and
@@ -711,4 +741,21 @@
   pages     = {16--25},
   year      = {2016},
   doi       = {10.1145/2847263.2847276},
+}
+
+% Pipelined FPGA cluster approach for CNN inference with explicit energy-efficiency
+% framing. Uses deeply pipelined layer-parallel mapping across multiple FPGAs —
+% the same architectural idea NADA extends to training. Notable as a prior cluster
+% approach that is energy-titled but still operates at full-network granularity.
+% Cite in §3.2 Evolution subsection and gap closing paragraph.
+@inproceedings{ZWS16,
+  author    = {Zhang, Chen and Wu, Di and Sun, Jiayu and Sun, Guangyu and
+               Luo, Guojie and Cong, Jason},
+  title     = {Energy-Efficient {CNN} Implementation on a Deeply Pipelined
+               {FPGA} Cluster},
+  booktitle = {Proceedings of the 2016 {ACM/IEEE} International Symposium on
+               Low Power Electronics and Design ({ISLPED} '16)},
+  year      = {2016},
+  pages     = {326--331},
+  doi       = {10.1145/2934583.2934644},
 }

@@ -312,6 +312,22 @@ Filename:  AN04_Anderson_PowerEst.pdf
 Use for:   Formal analytical model P_dynamic ∝ α·C·V²·f, why interconnect
            dominates FPGA power. Formal evaluation metric discussion.
 
+[Hor14]
+Authors:   Horowitz, M.
+Title:     Computing's Energy Problem (and What We Can Do About It)
+Venue:     IEEE International Solid-State Circuits Conference (ISSCC 2014) — Plenary
+Year:      2014
+Pages:     pp. 10–14
+DOI:       https://doi.org/10.1109/ISSCC.2014.6757323
+Status:    IN FOLDER — Theoretical/2.5_Power_Energy/Hor14_Horowitz_ComputingsEnergyProblem.pdf
+Filename:  Hor14_Horowitz_ComputingsEnergyProblem.pdf
+Use for:   Canonical source for concrete energy cost figures in 45nm CMOS:
+           32-bit FP multiply ≈ 3.7 pJ; 32-bit SRAM access ≈ 5 pJ/bit (~160 pJ);
+           DRAM access ≈ 1300–2600 pJ. The primary citation behind the claim
+           that memory access costs one to two orders of magnitude more than
+           arithmetic. Cite in §3.2 Dataflow subsection alongside Sze17, and
+           in §3.4 Analytical Approaches subsection.
+
 
 ═══════════════════════════════════════════════════
 RELATED WORK (Chapter 3)
@@ -630,6 +646,23 @@ Sort to:   4. Related_Work/3.2_FPGA_Accelerators/
            (a copy in 3. Theoretical/2.4_Hardware_Mapping/ is also acceptable
            given the paper is cited there; avoid duplicating if storage is a concern)
 
+[ACFM16]  ← FUSED-LAYER DATAFLOW — OFF-CHIP TRANSFER REDUCTION
+[Key: ACFM16 — added 2026-03-31]
+Authors:   Alwani, M.; Chen, H.; Ferdman, M.; Milder, P.
+Title:     Fused-Layer CNN Accelerators
+Venue:     49th Annual IEEE/ACM International Symposium on Microarchitecture (MICRO '16)
+Year:      2016
+Pages:     pp. 1–12
+DOI:       https://doi.org/10.1109/MICRO.2016.7783723 (TODO: confirm via IEEE Xplore)
+Status:    IN FOLDER — 4. Related_Work/3.2_FPGA_Accelerators/ACFM16_Alwani_FusedLayerCNN.pdf
+Filename:  ACFM16_Alwani_FusedLayerCNN.pdf
+Use for:   §3.2 Dataflow subsection — fused-layer scheduling reduces off-chip
+           feature map transfers by 95% (77 MB → 3.6 MB per image on VGGNet-E
+           first five layers) using 362 KB on-chip storage. Strong concrete value
+           supporting the claim that memory access patterns and off-chip transfer
+           dominate energy in FPGA CNN accelerators. Cite alongside Sze17/Hor14
+           for the memory-movement argument.
+
 [QWY+16]  ← GOING DEEPER — EMBEDDED FPGA CNN MILESTONE
 [Key: QWY16 — in bib since 2026-03-24]
 Authors:   Qiu, J.; Wang, J.; Yao, S.; Guo, K.; Li, B.; Zhou, E.; Yu, J.;
@@ -667,6 +700,22 @@ Use for:   §3.2 — HLS paradigm: OpenCL as synthesizer-directed HLS where the
            to resource constraints — throughput objective, no energy term.
            §3.5 — parallelism product optimised, not split. Direct research gap.
 
+[ZWS16]  ← ENERGY-EFFICIENT FPGA CLUSTER — PRIOR PIPELINED CLUSTER APPROACH
+[Key: ZWS16 — added 2026-03-31]
+Authors:   Zhang, C.; Wu, D.; Sun, J.; Sun, G.; Luo, G.; Cong, J.
+Title:     Energy-Efficient CNN Implementation on a Deeply Pipelined FPGA Cluster
+Venue:     ACM/IEEE International Symposium on Low Power Electronics and Design (ISLPED '16)
+Year:      2016
+Pages:     pp. 326–331
+DOI:       https://doi.org/10.1145/2934583.2934644
+Status:    IN FOLDER — 4. Related_Work/3.2_FPGA_Accelerators/ZWS16_Zhang_EnergyEfficientFPGACluster.pdf
+Filename:  ZWS16_Zhang_EnergyEfficientFPGACluster.pdf
+Use for:   §3.2 Evolution subsection — prior deeply pipelined FPGA cluster approach
+           for CNN inference (same layer-parallel architecture NADA later extends to
+           training). Energy-titled but reports at full-network granularity; cite as
+           evidence that even energy-framed cluster work does not isolate mapping-level
+           effects. Also relevant in §3.2 gap closing paragraph alongside APSB18/VKB18.
+
 [Umu18]
 Authors:   Umuroglu, Y.; Rasnayake, L.; Summers, C.; Vissers, K.; Leong, P.
 Title:     FINN-R: An End-to-End Deep-Learning Framework for Fast Exploration of Quantized Neural Networks
@@ -686,6 +735,7 @@ Use for:   §3.2 — systematic loop-nest decomposition and dataflow analysis on
            Cite when discussing parallelism strategies and loop-ordering tradeoffs
            in the FPGA accelerator context.
 Status:    IN FOLDER — 3. Theoretical/2.4_Hardware_Mapping/MCL+17_Ma_LoopDataflow.pdf
+                     — 4. Related_Work/3.2_FPGA_Accelerators/MCL17_Ma_OptimizingLoopDataflow.pdf
 
 [CKES16]  ← CROSS-REF FROM §2.4 — ALSO USED IN §3.2
 [see §2.4 entry for full bibliographic details]
