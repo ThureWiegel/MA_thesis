@@ -1,6 +1,6 @@
 == FPGA Accelerators
 
-The body of work on @fpga/-based @cnn acceleration is both broad and technically mature, spanning mapping theory, hardware generation toolflows, and empirical performance studies. Across design approaches, dataflow strategies, parallelism selection, and toolflow choices, a consistent limitation emerges: systematic layer-level energy characterisation under controlled conditions remains uncommon, and energy is only rarely treated as the primary optimisation objective @APSB18 @VKB18.
+The body of work on @fpga\-based @cnn acceleration is both broad and technically mature, spanning mapping theory, hardware generation toolflows, and empirical performance studies. Across design approaches, dataflow strategies, parallelism selection, and toolflow choices, a consistent limitation emerges: systematic layer-level energy characterisation under controlled conditions remains uncommon, and energy is only rarely treated as the primary optimisation objective @APSB18 @VKB18.
 
 === Evolution of FPGA CNN Acceleration
 
@@ -16,7 +16,7 @@ For @fpga implementations specifically, this analysis is directly relevant becau
 
 === Parallelism Selection
 
-Parallelism factor selection is consistently framed across the @fpga @cnn literature as a throughput optimisation problem subject to resource feasibility: unrolling factors and replication depth are chosen to maximise troughput or minimise latency while satisfying @dsp count and on-chip memory limits @ZLS15 @SCD16 @MCL17. Under this framing, two configurations with the same compute product $P_"in" times P_"out"$ are treated as functionally equivalent, consuming identical hardware resources and delivering identical theoretical throughput.
+Parallelism factor selection is consistently framed across the @fpga @cnn literature as a throughput optimisation problem subject to resource feasibility: unrolling factors and replication depth are chosen to maximise throughput or minimise latency while satisfying @dsp count and on-chip memory limits @ZLS15 @SCD16 @MCL17. Under this framing, two configurations with the same compute product $P_"in" times P_"out"$ are treated as functionally equivalent, consuming identical hardware resources and delivering identical theoretical throughput.
 
 The present thesis departs from this framing. Configurations that share the same compute product differ in how they access weight and activation memory: a high-$P_"out"$, low-$P_"in"$ split replicates the weight fetch path across more output channels, while a high-$P_"in"$, low-$P_"out"$ split increases the number of weight values read per cycle from a single accumulator group. These differences in memory access pattern produce different switching activity and different on-chip data movement, which can translate into measurable energy differences even when throughput is held constant @AN04 @Sze17. This asymmetry has not been systematically isolated in prior layer-level @fpga literature @APSB18 @GZY19 @VKB18, and isolating it is one of the primary empirical contributions of this work.
 
