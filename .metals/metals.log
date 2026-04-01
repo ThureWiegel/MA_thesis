@@ -1774,3 +1774,15 @@ INFO: Unsupported notification method: $/setTrace
 2026.03.30 19:47:38 WARN  no build target for: /Users/thurewiegel/Documents/Master/MA_thesis/Misc data/nada/layers/Conv.scala
 2026.03.30 19:50:46 INFO  no build target found for /Users/thurewiegel/Documents/Master/MA_thesis/Misc data/nada/layers/Conv.scala. Using presentation compiler with project's scala-library version: 3.3.7
 2026.03.30 23:33:00 INFO  no build target found for /Users/thurewiegel/Documents/Master/MA_thesis/Misc data/nada/PowerMeasurement.scala. Using presentation compiler with project's scala-library version: 3.3.7
+2026.03.31 14:52:33 INFO  no build target found for /Users/thurewiegel/Documents/Master/MA_thesis/Misc data/nada/PowerMeasurement.scala. Using presentation compiler with project's scala-library version: 3.3.7
+2026.03.31 14:52:33 WARN  no build target for: /Users/thurewiegel/Documents/Master/MA_thesis/Misc data/nada/PowerMeasurement.scala
+2026.03.31 14:52:33 WARN  no build target for: /Users/thurewiegel/Documents/Master/MA_thesis/Misc data/nada/layers/Conv.scala
+2026.03.31 14:52:34 INFO  no build target found for /Users/thurewiegel/Documents/Master/MA_thesis/Misc data/nada/layers/Conv.scala. Using presentation compiler with project's scala-library version: 3.3.7
+2026.03.31 14:55:33 INFO  no build target found for /Users/thurewiegel/Documents/Master/MA_thesis/Misc data/nada/PowerMeasurement.scala. Using presentation compiler with project's scala-library version: 3.3.7
+2026.03.31 14:55:33 INFO  no build target found for /Users/thurewiegel/Documents/Master/MA_thesis/Misc data/nada/layers/Conv.scala. Using presentation compiler with project's scala-library version: 3.3.7
+2026.03.31 14:57:19 INFO  no build target found for /Users/thurewiegel/Documents/Master/MA_thesis/Misc data/nada/PowerMeasurement.scala. Using presentation compiler with project's scala-library version: 3.3.7
+2026.03.31 14:57:19 WARN  no build target for: /Users/thurewiegel/Documents/Master/MA_thesis/Misc data/nada/PowerMeasurement.scala
+2026.03.31 14:57:19 WARN  no build target for: /Users/thurewiegel/Documents/Master/MA_thesis/Misc data/nada/layers/Conv.scala
+2026.03.31 14:57:19 INFO  no build target found for /Users/thurewiegel/Documents/Master/MA_thesis/Misc data/nada/layers/Conv.scala. Using presentation compiler with project's scala-library version: 3.3.7
+2026.03.31 15:00:19 INFO  no build target found for /Users/thurewiegel/Documents/Master/MA_thesis/Misc data/nada/PowerMeasurement.scala. Using presentation compiler with project's scala-library version: 3.3.7
+2026.03.31 15:00:19 INFO  no build target found for /Users/thurewiegel/Documents/Master/MA_thesis/Misc data/nada/layers/Conv.scala. Using presentation compiler with project's scala-library version: 3.3.7
