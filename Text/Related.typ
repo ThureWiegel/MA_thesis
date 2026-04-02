@@ -174,8 +174,6 @@ Configuration sensitivity in training energy is supported by evidence from adjac
 
 == Research Gap <sec-research-gap>
 
-== Research Gap <sec-research-gap>
-
 The preceding sections establish that @fpga @cnn acceleration is a technically mature field with strong results in throughput scaling, dataflow optimisation, and framework automation. At the same time, they reveal a consistent asymmetry between what is optimised and what is measured. Most studies report aggregate throughput-normalised efficiency at full-network scale rather than layer-level energy (@sec-fpga-acc), parallelism factor selection treats splits at the same compute product as equivalent without isolating their energy implications @ZLS15 @SCD16 @MCL17 @APSB18 @GZY19, inference dominates reported evaluations while training-mode data movement costs remain largely uncharacterised on @fpga:pl @Hor14 @GZL24 @Umu17, and heterogeneous instrumentation boundaries make cross-study comparison unreliable for fine-grained mapping choices @Red20 @Int12 @VKB18.
 
 === Thesis Contributions

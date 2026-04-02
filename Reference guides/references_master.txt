@@ -728,6 +728,36 @@ Filename:  Umu18_Umuroglu_FINNR.pdf
 Use for:   §3.2 post-FINN framework evolution; supports discussion of inference-
            focused, quantized FPGA toolflows and explicit dataflow choices.
 
+[ZFL16]  ← FPGA TRAINING FRAMEWORK — F-CNN
+[Key: ZFL16 — added 2026-04-02]
+Authors:   Zhao, W.; Fu, H.; Luk, W.; Yu, T.; Wang, S.; Feng, B.; Ma, Y.; Yang, G.
+Title:     F-CNN: An FPGA-based Framework for Training Convolutional Neural Networks
+Venue:     IEEE ASAP 2016
+Year:      2016
+Pages:     107–114
+DOI:       https://doi.org/10.1109/ASAP.2016.7760779
+Status:    IN FOLDER — 4. Related_Work/3.2_FPGA_Accelerators/ZFL16_Zhao_FCNN_FPGATraining.pdf
+Filename:  ZFL16_Zhao_FCNN_FPGATraining.pdf
+Use for:   §Research Gap — evidence that FPGA training frameworks exist (fp32,
+           runtime-reconfigurable streaming datapath on Maxeler/Stratix V) but
+           report only aggregate energy efficiency (7.5× over GPU), not layer-level
+           or per-configuration energy decomposition. Strengthens gap claim.
+
+[GWS18]  ← FPGA CLUSTER TRAINING — FPDeep
+[Key: GWS18 — added 2026-04-02]
+Authors:   Geng, T.; Wang, T.; Sanaullah, A.; Yang, C.; Xu, R.; Patel, R.; Herbordt, M.
+Title:     FPDeep: Acceleration and Load Balancing of CNN Training on FPGA Clusters
+Venue:     IEEE FCCM 2018
+Year:      2018
+Pages:     81–84
+DOI:       https://doi.org/10.1109/FCCM.2018.00021
+Status:    IN FOLDER — 4. Related_Work/3.2_FPGA_Accelerators/GWS18_Geng_FPDeep.pdf
+Filename:  GWS18_Geng_FPDeep.pdf
+Use for:   §Research Gap — multi-FPGA cluster training framework (fix16, Virtex-7,
+           1-D pipeline topology with load balancing). Reports 3.4× energy efficiency
+           over K80 GPU at network level (GOPs/J), but no layer-level energy
+           decomposition or parallelism sweep. Strengthens gap claim alongside ZFL16.
+
 [MCL+17]  ← CROSS-REF FROM §2.4 — ALSO USED IN §3.2
 [see §2.4 entry for full bibliographic details]
 Use for:   §3.2 — systematic loop-nest decomposition and dataflow analysis on

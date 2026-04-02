@@ -1,6 +1,6 @@
 == Research Gap <sec-research-gap>
 
-The preceding sections establish that @fpga @cnn acceleration is a technically mature field with strong results in throughput scaling, dataflow optimisation, and framework automation. At the same time, they reveal a consistent asymmetry between what is optimised and what is measured. Most studies report aggregate throughput-normalised efficiency at full-network scale rather than layer-level energy (@sec-fpga-acc), parallelism factor selection treats splits at the same compute product as equivalent without isolating their energy implications @ZLS15 @SCD16 @MCL17 @APSB18 @GZY19, inference dominates reported evaluations while training-mode data movement costs remain largely uncharacterised on @fpga:pl @Hor14 @GZL24 @Umu17, and heterogeneous instrumentation boundaries make cross-study comparison unreliable for fine-grained mapping choices @Red20 @Int12 @VKB18.
+The preceding sections establish that @fpga @cnn acceleration is a technically mature field with strong results in throughput scaling, dataflow optimisation, and framework automation. At the same time, they reveal a consistent asymmetry between what is optimised and what is measured. Most studies report aggregate throughput-normalised efficiency at full-network scale rather than layer-level energy (@sec-fpga-acc), parallelism factor selection treats splits at the same compute product as equivalent without isolating their energy implications @ZLS15 @SCD16 @MCL17 @APSB18 @GZY19, and heterogeneous instrumentation boundaries make cross-study comparison unreliable for fine-grained mapping choices @Red20 @Int12 @VKB18. Training-mode @fpga frameworks do exist: F-CNN demonstrates fp32 training on a reconfigurable streaming datapath @ZFL16, FPDeep scales fixed-point training across multi-FPGA clusters with load balancing @GWS18, and @nada extends this to layer-parallel training on Ethernet-connected clusters @KKS24. However, all three report energy efficiency only at full-network aggregate level, without layer-level energy decomposition or systematic variation of parallelism parameters. The training-mode gap is therefore not the absence of @fpga training implementations, but the absence of layer-level, configuration-indexed energy characterisation within them @Hor14 @GZL24.
 
 === Thesis Contributions
 
@@ -15,7 +15,7 @@ The preceding sections establish that @fpga @cnn acceleration is a technically m
 		),
 		[Layer-level granularity missing from most FPGA CNN studies @APSB18 @GZY19], [Systematic sweep over feasible $(P_"in", P_"out", P_"spatial")$ tuples at layer level],
 		[Energy impact of parallelism asymmetry not isolated @ZLS15 @SCD16 @MCL17], [Empirical comparison of factor splits at fixed compute product under controlled fp32 conditions],
-		[Training-mode FPGA energy evidence limited @GZL24 @APSB18 @Umu17], [Characterisation in both inference and training execution modes],
+		[Training-mode FPGA layer-level energy uncharacterised @ZFL16 @GWS18 @KKS24], [Characterisation in both inference and training execution modes],
 		[No reproducible, large-scale measurement pipeline @VKB18 @Red20], [CI/CD-integrated pipeline: automated generation, synthesis, deployment, and measurement across all variants],
 	),
 	caption: [Identified gaps and corresponding thesis contributions.]
