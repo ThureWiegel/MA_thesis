@@ -9,7 +9,7 @@
 
 === Programmable Logic: ALMs and Routing <sec-fpga-alm>
 
-The Intel @fpga:pl this thesis is based on organise programmable logic into *@alm:pl*. Each @alm contains an @sram/-based, 8-input fracturable @lut (capable of implementing any 6-input boolean function, or two independent smaller functions simultaneously), paired with carry-chain adders and registers @BB21. Ten @alm:pl form a *@lab* that shares local routing and clock signals. @lab:pl tile the device alongside dedicated hard blocks, all connected by a programmable routing fabric. In typical @fpga designs this interconnect accounts for over 50% of both total fabric area and critical path delay @BB21, making routing the dominant bottleneck on achievable clock frequency and the primary concern at high resource utilisation.
+The Intel @fpga:pl this thesis is based on organise programmable logic into *@alm:pl*. Each @alm contains an @sram\-based, 8-input fracturable @lut (capable of implementing any 6-input boolean function, or two independent smaller functions simultaneously), paired with carry-chain adders and registers @BB21. Ten @alm:pl form a *@lab* that shares local routing and clock signals. @lab:pl tile the device alongside dedicated hard blocks, all connected by a programmable routing fabric. In typical @fpga designs this interconnect accounts for over 50% of both total fabric area and critical path delay @BB21, making routing the dominant bottleneck on achievable clock frequency and the primary concern at high resource utilisation.
 
 === DSP Blocks: MAC Units and Multipumping <sec-fpga-dsp>
 

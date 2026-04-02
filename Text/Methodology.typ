@@ -1,5 +1,5 @@
 
-= Measurement Methodology <methodology>
+= Measurement Methodology <sec-methodology>
 
 This chapter describes the experimental methodology used to characterize the energy behavior of @fpga\-based convolution layers. The goal is to obtain repeatable and comparable measurements across a broad range of convolution layer variations while balancing measurement execution time and hardware constraints. The methodology therefore combines systematic layer extraction from real-world models, constrained sampling of layer parameters, and automated deployment and measurement on two @fpga platforms.
 

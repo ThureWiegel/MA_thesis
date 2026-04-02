@@ -1,6 +1,14 @@
 == CNN Execution and Acceleration
 
-As established in @sec-cnn and @sec-hardware-mapping, the computational structure of a @cnn maps to a highly regular nested loop dominated by @mac operations. The primary energy cost, however, arises not from the arithmetic itself but from the movement of data needed to feed the compute units. Loading a weight value from @dram costs orders of magnitude more energy than performing the multiply-accumulate on it @Hor14 @Sze17 @AN04, and even reading from on-chip @sram is substantially more expensive than the operation it enables. In practice, the binding constraint is therefore not arithmetic-unit availability, but memory bandwidth and data reuse.
+As established in @sec-cnn and @sec-hardware-mapping, the computational structure of a @cnn maps to a highly regular nested loop dominated by @mac operations. The primary energy cost, however, arises not from the arithmetic itself but from the movement of data needed to feed the compute units. As illustrated in @fig-energy-hierarchy, loading a weight value from @dram costs orders of magnitude more energy than performing the multiply-accumulate on it @Hor14 @Sze17 @AN04, and even reading from on-chip @sram is substantially more expensive than the operation it enables. In practice, the binding constraint is therefore not arithmetic-unit availability, but memory bandwidth and data reuse.
+
+
+// Energy hierarchy figure placeholder: horizontal or vertical bar chart showing energy cost per operation in 45 nm CMOS. Bars (log scale): 32-bit integer ADD (~0.1 pJ), 32-bit float multiply (~3.7 pJ), 32-bit SRAM read 8 kB (~5 pJ), 32-bit SRAM read 32 kB (~20 pJ), 32-bit SRAM read 1 MB (~100 pJ), 32-bit DRAM access (~1300-2600 pJ). Source data from Horowitz 2014 keynote @Hor14, presentation style adapted from @Sze17 Figure 1.5.
+
+#figure(
+	[...],
+	caption: [Energy cost per operation across the memory hierarchy in 45 nm CMOS, based on data from @Hor14. The two to three orders of magnitude gap between arithmetic and @dram access underlies the data-movement dominance discussed throughout this chapter.]
+) <fig-energy-hierarchy>
 
 On general-purpose CPUs, this bottleneck is compounded by limited exploitation of loop-level parallelism. The core mismatch is between the regular, repeating multiply-accumulate operations dominant in @cnn workloads and CPU microarchitectures optimised for more irregular control flow @Sze17. Even with cache and compiler optimisations, intermediate activation tensors in modern networks frequently exceed on-chip cache capacity, forcing off-chip memory traffic and making bandwidth the practical bottleneck before peak arithmetic throughput is reached. The remainder of this section examines how prior work addresses these two constraints: high memory-movement energy and insufficient exploitation of available data-parallelism.
 
