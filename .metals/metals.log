@@ -1806,3 +1806,9 @@ INFO: Unsupported notification method: $/setTrace
 2026.04.07 12:36:39 WARN  Build server is not auto-connectable.
 Apr 07, 2026 12:52:10 PM org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint notify
 INFO: Unsupported notification method: $/setTrace
+Apr 07, 2026 4:08:01 PM org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint notify
+INFO: Unsupported notification method: $/setTrace
+Apr 07, 2026 4:08:01 PM org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint notify
+INFO: Unsupported notification method: $/setTrace
+Apr 07, 2026 4:08:03 PM org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint notify
+INFO: Unsupported notification method: $/setTrace
