@@ -24,7 +24,7 @@ Here, $P_"in"$, $P_"out"$, and $P_"spatial"$ denote input-channel, output-channe
 
 === On-Chip Memory
 
-High-throughput inference requires buffering weights, feature map tiles, and partial sums on-chip. Off-chip @dram access latency would stall the @dsp array regardless of parallelism. Both used platforms use *M20K* blocks (20 Kbit of dual-port @sram each, configurable in various aspect ratios) as the primary on-chip memory resource, collectively occupying a significant fraction of device area @BB21 @B24. Each device also provides *@mlab*, comprising 640-bit distributed buffers co-located within @lab:pl @BB21 @B24, which suit small FIFOs and shift registers but are too shallow for the weight and activation buffers a @cnn layer requires. M20K consumption scales with $P_"in"$, $P_"out"$, and tile size, making it the secondary binding constraint after @dsp:pl.
+High-throughput inference requires buffering weights, feature map tiles, and partial sums on-chip. Off-chip @dram access latency would stall the @dsp array regardless of parallelism. Both used platforms use *M20K* blocks (20 Kbit of dual-port @sram each, configurable in various aspect ratios) as the primary on-chip memory (@bram) resource, collectively occupying a significant fraction of device area @BB21 @B24. Each device also provides *@mlab*, comprising 640-bit distributed buffers co-located within @lab:pl @BB21 @B24, which suit small FIFOs and shift registers but are too shallow for the weight and activation buffers a @cnn layer requires. M20K consumption scales with $P_"in"$, $P_"out"$, and tile size, making it the secondary binding constraint after @dsp:pl.
 
 === Parallelism, Pipelining, and Resource Tradeoffs
 
