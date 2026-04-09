@@ -1812,3 +1812,21 @@ Apr 07, 2026 4:08:01 PM org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint notif
 INFO: Unsupported notification method: $/setTrace
 Apr 07, 2026 4:08:03 PM org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint notify
 INFO: Unsupported notification method: $/setTrace
+2026.04.07 16:21:05 INFO  Shutting down server
+2026.04.07 16:21:05 INFO  Memory monitor stopped
+2026.04.07 16:21:05 INFO  shutting down Metals
+2026.04.07 16:21:05 INFO  Exiting server
+2026.04.07 16:21:13 INFO  Started: Metals version 1.6.6 in folders '/Users/thurewiegel/Documents/Master/MA_thesis' for client Visual Studio Code 1.113.0.
+2026.04.07 16:21:13 INFO  Memory monitor started
+2026.04.07 16:21:14 WARN  Using H2 2.4.240 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026.04.07 16:21:14 WARN  no build tool detected in workspace '/Users/thurewiegel/Documents/Master/MA_thesis'. The most common cause for this problem is that the editor was opened in the wrong working directory, for example if you use sbt then the workspace directory should contain build.sbt. 
+2026.04.07 16:21:15 WARN  Build server is not auto-connectable.
+2026.04.08 15:39:10 INFO  Shutting down server
+2026.04.08 15:39:10 INFO  Memory monitor stopped
+2026.04.08 15:39:10 INFO  shutting down Metals
+2026.04.08 15:39:10 INFO  Exiting server
+2026.04.08 15:39:19 INFO  Started: Metals version 1.6.6 in folders '/Users/thurewiegel/Documents/Master/MA_thesis' for client Visual Studio Code 1.113.0.
+2026.04.08 15:39:19 INFO  Memory monitor started
+2026.04.08 15:39:19 WARN  Using H2 2.4.240 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026.04.08 15:39:19 WARN  no build tool detected in workspace '/Users/thurewiegel/Documents/Master/MA_thesis'. The most common cause for this problem is that the editor was opened in the wrong working directory, for example if you use sbt then the workspace directory should contain build.sbt. 
+2026.04.08 15:39:20 WARN  Build server is not auto-connectable.

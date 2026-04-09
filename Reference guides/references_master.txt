@@ -758,6 +758,25 @@ Use for:   §Research Gap — multi-FPGA cluster training framework (fix16, Virt
            over K80 GPU at network level (GOPs/J), but no layer-level energy
            decomposition or parallelism sweep. Strengthens gap claim alongside ZFL16.
 
+[NVAmp20]  ← GPU HARDWARE — NVIDIA AMPERE ARCHITECTURE
+[Key: NVAmp20 — added 2026-04-08]
+Author:    NVIDIA Corporation
+Title:     NVIDIA A100 Tensor Core GPU Architecture
+Type:      White Paper, V1.0
+Year:      2020
+Status:    IN FOLDER — 4. Related_Work/3.1_CNN_Accelerators/NVAmp_Nvidia_Ampere_whitepaper.pdf
+Filename:  NVAmp_Nvidia_Ampere_whitepaper.pdf
+Use for:   §3.1 CNN Acceleration — structured sparsity in hardware. The A100
+           (Ampere) introduces sparse tensor cores supporting the 2:4 sparsity
+           pattern: each block of four weights contains exactly two non-zero values,
+           allowing the hardware to skip half the multiply operations and achieve
+           up to 2× throughput on matching workloads. Cite for the claim that
+           GPU sparse tensor cores skip zero-valued operands at the ALU level and
+           for the 2:4 pattern specification and 2× throughput figure.
+           NOTE: fp32 implementations and dense dataflows (this thesis scope) are
+           outside the 2:4 sparsity domain — cited to contextualise the FPGA work
+           within the broader hardware acceleration landscape only.
+
 [MCL+17]  ← CROSS-REF FROM §2.4 — ALSO USED IN §3.2
 [see §2.4 entry for full bibliographic details]
 Use for:   §3.2 — systematic loop-nest decomposition and dataflow analysis on
