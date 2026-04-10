@@ -2,14 +2,22 @@
 
 0. Introduction, summary of tests, Arria as main tests, Agilex as control, opmodes
 1. General results, testing durations, failed test statistics,  <- one test fpga disconnected
+    - [successful/failed test table, total/failed runs per test]
 2. Overview, average power increase, max power increase
     - Device comparison, offsets, consistency (validation runs)
-    - average design dsp overhead over theoretical dsp usage (quartus value, check a few designs)
+    - [P vs DSP]
+    - [per device statistics (mean median max, n)]
+    - [validation run comparison, per device]
+    - [table showing dsp overhead vs theoretical]
 3.  hardware pressure scaling against baseline
+    - [P vs DSP baseline vs hw pressure scaling]
 4. Left/right channel par assymetry
-    - comparison with Agilex
+    - [J% offset vs assym factor]
+    - [delta J mirrors at same DSP]
+    - [comparison with Agilex]
 5. Spatial par impact
-    - comparison with Agilex
+    - [spatial impact on P at different dsp brackets]
+    - [comparison with Agilex]
 6. Special op modes
     - Skipcenter
-    - multipumping
+    - multipumpingv 
