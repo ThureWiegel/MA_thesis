@@ -16,6 +16,8 @@
     - [delta J mirrors at same DSP]
     - [comparison with Agilex]
 5. Spatial par impact
+    - [slope vs compute]
+        - [residuals vs assym factor]
     - [spatial impact on P at different dsp brackets]
     - [comparison with Agilex]
 6. Special op modes
