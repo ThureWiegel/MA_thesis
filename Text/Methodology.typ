@@ -366,7 +366,7 @@ The *power delta* $Delta P$ for a given configuration is defined as the differen
 $
 Delta P = P_"active" - P_"idle"
 $
-This metric captures the power consumption attributable to the layer's computation, isolated from baseline board and device power. $Delta P$ is used as the primary metric for comparing configurations across devices and parallelism settings. Configurations with $Delta P < 0.5 "W"$ are excluded from analysis as their signal falls within the residual noise floor of the measurement system.
+This metric captures the power consumption attributable to the layer's computation, isolated from baseline board and device power. $Delta P$ is used as the primary metric for comparing configurations across devices and parallelism settings.
 
 
 The collection process returns two datasets for analysis:
@@ -391,7 +391,7 @@ Several factors affect the internal and external validity of the measurements. T
 
 - *Scope of geometries and operating modes.* The main study focuses on convolution geometries that use small kernels and relatively low spatial resolutions and are executed in full training mode. Auxiliary tests (hardware-pressure, multipumping, skipcenter) are evaluated only on the baseline geometry and are reported separately. As a consequence, the quantitative parallelization results are most directly applicable to prevalent $3 times 3$, $14 times 14$ convolution layers under full-training execution, while the auxiliary experiments provide qualitative insight into how alternative, less common operating conditions affect energy behavior at fixed geometry.
 
-- *Measurement noise and jitter.* Raw power telemetry is noisy and shows device-specific jitter. Global smoothing reduces variance but does not remove all fluctuations. @tab:jitter shows the quantized residual (post-smoothing) deviations per device for Arria and Agilex boards, with ($"p2p"$) denoting the maximum measured deviation for the measurement window. Hence, configurations with small power deltas ($Delta P < 0.5 "W"$) are excluded from analysis to avoid noise-dominated results. Relatively long measurement periods of 60s (Arria $approx$ 3600 samples, Agilex $approx$ 300 interpolated samples) are used to average out transient spikes in measured device power draw.
+- *Measurement noise and jitter.* Raw power telemetry is noisy and shows device-specific jitter. Global smoothing reduces variance but does not remove all fluctuations. @tab:jitter shows the quantized residual (post-smoothing) deviations per device for Arria and Agilex boards, with ($"p2p"$) denoting the maximum measured deviation for the measurement window. Hence, configurations with small power deltas ($Delta P < 0.3 "W"$) are excluded from analysis to avoid residual noise impacting the results. Relatively long measurement periods of 60s (Arria $approx$ 3600 samples, Agilex $approx$ 300 interpolated samples) are used to average out transient spikes in measured device power draw.
 \
 #figure(
   table(
@@ -414,7 +414,7 @@ Several factors affect the internal and external validity of the measurements. T
 ) <tab:jitter>
 \
 
-- *Device offsets and board-to-board variance.* Baseline (idle) power differs between devices by up to ~1 W, and minor variance in cooling can shift power values. This is handled by subtracting per-run baseline power to report $Delta P$, but it limits comparability of absolute power across boards and configurations. Cross-device comparisons are therefore presented primarily in relative terms and trends rather than absolute efficiency changes.
+- *Device offsets and board-to-board variance.* Baseline (idle) power differs between devices by up to $approx 1.2 W$, and minor variance in cooling can shift power values. This is handled by subtracting per-run baseline power to report $Delta P$, but it limits comparability of absolute power across boards and configurations. Cross-device comparisons are therefore presented primarily in relative terms and trends rather than absolute efficiency changes.
 
 - *Synchronization and phase separation.* The telemetry stream is continuous while the experiment is phase-based (warm-up, baseline, active). Errors in phase alignment can bias averages. To mitigate this, phase transitions are controlled via explicit start/stop signals, and baseline/active windows are computed from stabilized regions, by avoiding data too close to the idle/active transition phase and omitting last 5 active seconds to avoid layer wind down artifacts.
 
