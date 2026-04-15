@@ -22,4 +22,4 @@
     - [comparison with Agilex]
 6. Special op modes
     - Skipcenter
-    - multipumpingv 
+    - multipumping
