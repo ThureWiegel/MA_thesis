@@ -201,7 +201,7 @@ The framework utilizes two classes of @fpga boards: the *Intel Arria 10 GX 1150*
     ),
     [Available devices (total/certified)], [8 / 3], [4 / 2],
     [Available M20K @bram blocks], [2313 (5.9 MB)], [12272 (31.4 MB)],
-    [@dsp blocks (total/available)], [1,515 / 1,212], [8,528 / 6,822],
+    [@dsp blocks], [1,515], [8,528],
     [$"DSP" f_"max" ("MHz")$], [383], [579],
     [$"DSP" f_"test" ("MHz")$], [150], [250],
   ),

@@ -287,7 +287,7 @@ Power measurement is triggered after baseline measurements complete by sending e
 
 
 
-== Data processing and metrics
+== Data processing and metrics <sec-metrics>
 
 Raw measurement results are obtained from each test job in @json format via the @mqtt telemetry interface. Each measurement sample contains the following data fields:
 
