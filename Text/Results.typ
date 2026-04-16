@@ -7,19 +7,19 @@
 2. Overview, average power increase, max power increase
     - Device comparison, offsets, consistency ✅
     - [P vs DSP] ✅
-    - [per device statistics (mean median max, n)] 
-    - [validation run comparison, per device] 
+    - [per device statistics (mean median max, n)] ✅
+    - [validation run comparison, per device] ✅
     - [table showing dsp overhead vs theoretical] ✅ (plot of actual vs theoretical)
 3.  hardware pressure scaling against baseline
-    - [P vs DSP baseline vs hw pressure scaling]
+    - [P vs DSP baseline vs hw pressure scaling] ✅
 4. Left/right channel par assymetry
     - [J% offset vs assym factor] ✅
     - [delta J mirrors at same DSP] (mirror pairs) ✅
-    - [comparison with Agilex] 
+    - [comparison with Agilex] ✅
 5. Spatial par impact
     - [slope vs compute] ✅
         - [residuals vs assym factor] 
-    - [spatial impact on P at different dsp brackets]
+    - [spatial impact on P at different dsp brackets] ✅
     - [comparison with Agilex]
 6. Special op modes
     - Skipcenter
@@ -47,12 +47,16 @@ From XX total runs for Arria class devices, after filtering, XX valid runs were 
 - Agilex devices similar grouping, @fig-power-scatter-agilex, but with a higher overall power increase compared to the baseline, jitter as shown in @sec-metrics. Agilex ranges from XX W to XX W, with an average increase of XX% / XX W compared to baseline. @tab-power-dsp-util-agilex shows the power increase for Agilex devices in context of used DSP blocks. 
 <fig-power-scatter-agilex> ✅
 <tab-power-dsp-util-agilex>
-Validation runs for Arria devices, as shown in @fig-validation-arria, confirm the consistency of measuring framework, with device1 and device3 showing tight grouping across seperate runs while deive2 shows light offsets, but with similar intra-run grouping compare to other devices. Overview of validation run measurements shown in @tab-validation-overview. Mean power increase differs by XX W (XX%) between validation runs
-<tab-validation-arria>
+Validation runs for Arria devices, as shown in @fig-validation-arria, confirm the consistency of the measuring framework. For tests same layer configuraitons used per device, but bitstreams regenerated to chekck across sperate test runs. For each device, test very consistent, with same trends and tight grouping for the same permutations across runs. @tab-validation-overview-arria shows the tested ranges for each device, and mean/median measured power deltas. Across all three devices, mean power differed by only 0.067W, which is within average p2p jitter for Arria devices. 
+<tab-validation-overview-arria>
 For Arria devices, DSP utilization overhead between theoretical (P) and measured is, as shown in @tab-dsp-overhead. Exemplary configurations chosen to cover full width of configuration space and theiretical harware usage. The overhead stays constant at avg 50 dsp over theoretical, for all configurations below 1000 theorethical dsp. over 1000, overhead jumps to of 270 dsp, with apparent roofline at approx 90% of avaialble. 
 <tab-dsp-overhead-arria><tab-dsp-overhead-agilex> ✅
 Power usage scales with DSP utilization, holds true at near max hardwar utilization, as shown in @fig-power-dsp-scaling, with a clear increase in power usage as DSP utilization approaches maximum. However, the rate of increase is not linear, with a more pronounced increase observed at higher DSP utilization levels.
 <fig-power-dsp-scaling>
+
+== hardware pressure scaling
+Comparing hwpressure test runs per device against whole baseline test set. As shown in @fig-hw-pressure-scaling, power usage increases with hardware pressure, average increase of 0.8W over whole Arria conigurations. Percentage increase stays approx constant at 30% over baseline throughout the DSP utilization range
+<fig-hw-pressure-scaling> ✅
 
 == Left/right channel parallelism
 Power increae compared to assymetry factor, as shown in @fig-assym-power. Factor derived from L/R channel parallelism, with 0 being balanced, negative values indicating left channel leaning assymetry, positive values indicating right channel dominance. Average power increase percentage derived from measurments power increase over most efficient configuration in relation to active power. 
