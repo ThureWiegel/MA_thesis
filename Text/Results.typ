@@ -55,7 +55,17 @@ Power usage scales with DSP utilization, holds true at near max hardwar utilizat
 <fig-power-dsp-scaling>
 
 == Left/right channel parallelism
-Power increae compared to assymetry factor, as shown in @fig-assym-power. Factor derived from L/R channel parallelism, with 0 being balanced, negative values indicating left channel leaning assymetry, positive values indicating right channel dominance. Average power increase percentage derived from measurments power increase over most efficient configuration in relation to active power. Data shows no clear side dependant impact of channel asymmetry, stronger asymmetry in both directions leads to slightly higher average power increase, 
+Power increae compared to assymetry factor, as shown in @fig-assym-power. Factor derived from L/R channel parallelism, with 0 being balanced, negative values indicating left channel leaning assymetry, positive values indicating right channel dominance. Average power increase percentage derived from measurments power increase over most efficient configuration in relation to active power. 
+For Arria devices, at high Asym factors assym > |0.8| on average 2-3% more increase compared to most efficent configuraion, Arria 1,2 show clear trends, Arria3 shows roughtly half the increae (1%) at high assym factors.
+<fig-assym-power> ✅
+Agilex devics show similar trend, with increase of 1-2% at high assym factors, but with more variability between devices. and fewer usable data points due to higher configuration spread.
+
+Left/right imbalance: mirror pairs with same Pspatial but opposite L/R par compared, over threshold assym factor: at Factor 0.8+, average power increase ouHeavy-inHeavy = 0.29W, By device: 0.27, 0.34, 0.21 W. This scales with assym factor, higher assym produces higher l/r power delta, vice versa. 
+<tab-mirror-pairs> ✅
+<plot-assym-offset-factor>  shows the per device relationship between asyym factor and in/out power delta. Arria2 is outlier, but as shown in @fig-assym-dist, lower assym factors arounf 0.4-0.7 not covered by many configurations, hence jitter and artifacts having more of an impact.
+Agilex show similar trend, but with higher increase of 0.55W at 0.8 assym factor. Likely due to total power delta spread being higher.
+
+
 
 
 Agilex: similar trend, at extreme asymmetries, average power increase over most efficient of 1-2% depending on device, 
@@ -69,3 +79,5 @@ While sscales linearly, slope/amount of increase for Pspatial changes with compu
 == Special operating modes
 - multipumping: multipumping mode shows a significant increase in power consumption with average increease in deltaP of 19.29% compared to baseline. THis increase is consistent across the whole device DSP utilization range, and across different boards with different layer permutations. Test was trughput controlled, with same numebr of frames calculated for both
 <fig-multipumping-power> shows like-for-like comparison between mp and baseline power. 
+
+-skipcenter: skipcenter mode
