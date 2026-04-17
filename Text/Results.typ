@@ -22,7 +22,7 @@
     - [spatial impact on P at different dsp brackets] ✅
     - [comparison with Agilex]
 6. Special op modes
-    - Skipcenter
+    - Skipcenter ✅
     - multipumping ✅
 
 
@@ -30,9 +30,15 @@ This section presents the results of the measurment campaign conducted on Arria 
 
 
 == General results
+- total runs, how many permutations, reminder: 80/device arria, 120/device agilex
+- @tab-results-overview-(arria/agilex) success (synthesis,tests) rates per device class, per device, for baseline runs
+- Runs with DeltaP < 0.3 W dropped from results, to limit impact of jitter and outliers, as discussed in @sec-metrics
+- .
+ 
+
 The testing campaign included a total of 10 measurment runs, as defined in @methodology, with 240 permutations tested for each run. @tab-results-overview summarizes the success rates for all tests, split by device group and test type. The overalll success rate for all test runs was 99%, with on 713/720 runs for Arria devices and 649/720 (90.1%) runs for Agilex devices completing successfully. This assessment doesn't account for outlier results and erronious measurments but counts all measurmeents that returned data successfully. During testing, one device of the Arria class experienced a disconnect, which lead to a failed measurement run. However, since bitsream generation had completed successfully, measurements could be restarted without the need for bitstream regeneration and changes to the tested configuration.
 
-As discussed in @sec-metrics, some devices experience significant jitter, making power measuremens imprecise and leading to outliers. To limit impact of such measurments, durting post processign results with Deplta P < 0.5 W were dropped from the results
+As discussed in @sec-metrics, some devices experience significant jitter, making power measuremens imprecise and leading to outliers. To limit impact of such measurments, durting post processign results with Deplta P < 0.3 W were dropped from the results
 
 In X of Y test runs the hardware completion signal was not received by the measurement client within the timeout window; in all such cases the active measurement period had elapsed and the recorded data was retained without modification. In Z of Y test runs the start signal failed to be registerd by the device, leading to the layer calculation never being intiated, recorded data therefore only contains the initial idle power measurment. No computaion means little change in P, therefore runs caught and removed by filtereing step mentioned above.
 
@@ -46,13 +52,13 @@ From XX total runs for Arria class devices, after filtering, XX valid runs were 
 <tab-power-dsp-util> ✅
 - Agilex devices similar grouping, @fig-power-scatter-agilex, but with a higher overall power increase compared to the baseline, jitter as shown in @sec-metrics. Agilex ranges from XX W to XX W, with an average increase of XX% / XX W compared to baseline. @tab-power-dsp-util-agilex shows the power increase for Agilex devices in context of used DSP blocks. 
 <fig-power-scatter-agilex> ✅
-<tab-power-dsp-util-agilex>
+<tab-power-dsp-util-agilex> ✅
 Validation runs for Arria devices, as shown in @fig-validation-arria, confirm the consistency of the measuring framework. For tests same layer configuraitons used per device, but bitstreams regenerated to chekck across sperate test runs. For each device, test very consistent, with same trends and tight grouping for the same permutations across runs. @tab-validation-overview-arria shows the tested ranges for each device, and mean/median measured power deltas. Across all three devices, mean power differed by only 0.067W, which is within average p2p jitter for Arria devices. 
-<tab-validation-overview-arria>
+<tab-validation-overview-arria> ✅
 For Arria devices, DSP utilization overhead between theoretical (P) and measured is, as shown in @tab-dsp-overhead. Exemplary configurations chosen to cover full width of configuration space and theiretical harware usage. The overhead stays constant at avg 50 dsp over theoretical, for all configurations below 1000 theorethical dsp. over 1000, overhead jumps to of 270 dsp, with apparent roofline at approx 90% of avaialble. 
-<tab-dsp-overhead-arria><tab-dsp-overhead-agilex> ✅
+<tab-dsp-overhead-arria>✅<tab-dsp-overhead-agilex> ✅
 Power usage scales with DSP utilization, holds true at near max hardwar utilization, as shown in @fig-power-dsp-scaling, with a clear increase in power usage as DSP utilization approaches maximum. However, the rate of increase is not linear, with a more pronounced increase observed at higher DSP utilization levels.
-<fig-power-dsp-scaling>
+<fig-power-dsp-scaling> ✅
 
 == hardware pressure scaling
 Comparing hwpressure test runs per device against whole baseline test set. As shown in @fig-hw-pressure-scaling, power usage increases with hardware pressure, average increase of 0.8W over whole Arria conigurations. Percentage increase stays approx constant at 30% over baseline throughout the DSP utilization range
@@ -66,7 +72,8 @@ Agilex devics show similar trend, with increase of 1-2% at high assym factors, b
 
 Left/right imbalance: mirror pairs with same Pspatial but opposite L/R par compared, over threshold assym factor: at Factor 0.8+, average power increase ouHeavy-inHeavy = 0.29W, By device: 0.27, 0.34, 0.21 W. This scales with assym factor, higher assym produces higher l/r power delta, vice versa. 
 <tab-mirror-pairs> ✅
-<plot-assym-offset-factor>  shows the per device relationship between asyym factor and in/out power delta. Arria2 is outlier, but as shown in @fig-assym-dist, lower assym factors arounf 0.4-0.7 not covered by many configurations, hence jitter and artifacts having more of an impact.
+
+<plot-assym-offset-factor> ✅ shows the per device relationship between asyym factor and in/out power delta. Arria2 is outlier, but as shown in @fig-assym-dist, lower assym factors arounf 0.4-0.7 not covered by many configurations, hence jitter and artifacts having more of an impact.
 Agilex show similar trend, but with higher increase of 0.55W at 0.8 assym factor. Likely due to total power delta spread being higher.
 
 
@@ -84,4 +91,4 @@ While sscales linearly, slope/amount of increase for Pspatial changes with compu
 - multipumping: multipumping mode shows a significant increase in power consumption with average increease in deltaP of 19.29% compared to baseline. THis increase is consistent across the whole device DSP utilization range, and across different boards with different layer permutations. Test was trughput controlled, with same numebr of frames calculated for both
 <fig-multipumping-power> shows like-for-like comparison between mp and baseline power. 
 
--skipcenter: skipcenter mode
+-skipcenter: skipcenter mode shows great efficiency improvements compared to baseline, accross whole dsp range average 58.1% decrease in delta P compared to baseline. When looking at more robust DSP>200 range, consistent decrease of 60-70%. 1/9 reduction in macs could only account for 11% decrease, and memory most impactful, this indicates skipcenter optimizing memory accces and dataflow more fundamentally, i.e. by improving tiling of parameters and activations on m20k blocks
