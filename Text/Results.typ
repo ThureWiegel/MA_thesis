@@ -36,8 +36,8 @@ This section presents the results of the measurment campaign conducted on Arria 
 - @tab-results-overview-(arria/agilex) success (synthesis,tests) rates per device class, per device, for baseline runs
 - Runs with DeltaP < 0.3 W dropped from results, to limit impact of jitter and outliers, as discussed in @sec-metrics
 - @fig-test-duration comparison Arria/Agilex test duration, with breakdown of phases
-- @power-power-scatter-arria DeltaP vs DSP, shows relatively tight grouping but variations at same DSP bracket
-- @tab-theoDSP-actualDSP Arria comparison between theo DSP and design DSP, shows consistent iverhead, avg 50 DSP, except over 1000 DSP, where stays near theoretical limit
+- @power-scatter-arria DeltaP vs DSP, shows relatively tight grouping but variations at same DSP bracket
+- @tab-theoDSP-actualDSP-arria Arria comparison between theo DSP and design DSP, shows consistent iverhead, avg 50 DSP, except over 1000 DSP, where stays near theoretical limit
 - @tab-device-stats Per device stats, mean/median/max
     - @tab-validation-baseline Validation runs for baseline configs (0.067W mean difference across runs and devices, range: 0.041-0.094 W)
     - @fig-avg-bin-dsp-repeat shows extremely tight grouping between runs for same configs
