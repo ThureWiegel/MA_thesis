@@ -416,7 +416,7 @@ Several factors affect the internal and external validity of the measurements. T
 ) <tab:jitter>
 \
 
-- *Device offsets and board-to-board variance.* Baseline (idle) power differs between devices by up to $approx 1.2 W$, and minor variance in cooling can shift power values. This is handled by subtracting per-run baseline power to report $Delta P$, but it limits comparability of absolute power across boards and configurations. Cross-device comparisons are therefore presented primarily in relative terms and trends rather than absolute efficiency changes.
+- *Device offsets and board-to-board variance.* Baseline (idle) power differs between devices by up to $approx 1.1 W$, and minor variance in cooling can shift power values. This is handled by subtracting per-run baseline power to report $Delta P$, but it limits comparability of absolute power across boards and configurations. Cross-device comparisons are therefore presented primarily in relative terms and trends rather than absolute efficiency changes.
 
 - *Synchronization and phase separation.* The telemetry stream is continuous while the experiment is phase-based (warm-up, baseline, active). Errors in phase alignment can bias averages. To mitigate this, phase transitions are controlled via explicit start/stop signals, and baseline/active windows are computed from stabilized regions, by avoiding data too close to the idle/active transition phase and omitting last 5 active seconds to avoid layer wind down artifacts.
 

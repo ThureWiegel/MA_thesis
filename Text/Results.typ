@@ -85,7 +85,7 @@ This section presents the results of the measurment campaign conducted on Arria 
 
 
 == Left/right channel parallelism
-- @norm-asym-powerovermin shows average power increase over most efficient configuration for normalized assym factor (normalized against l/rdsp to limit impact of small dsp configs)
+- @fig-norm-asym-powerovermin shows average power increase over most efficient configuration for normalized assym factor (normalized against l/rdsp to limit impact of small dsp configs)
 - @fig-assym-dist-percentage shows percentage of impact of assym factor on total power compared to most efficient device, slight trend towards higher assym factors drawing avg more power
 - @fig-mirror-pairs compares mirror l/r pairs (same pspatial), across all devices, at 0.8 assym+ approx 0.29W increase for p_out heavy configs
 
