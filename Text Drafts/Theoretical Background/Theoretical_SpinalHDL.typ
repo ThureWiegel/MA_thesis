@@ -1,6 +1,6 @@
 == SpinalHDL
 
-SpinalHDL is an open-source hardware description language embedded in Scala, a statically typed, multi-paradigm JVM language. Rather than being a standalone HDL, SpinalHDL is a library of Scala types and functions that describes hardware circuits; when the host Scala program is executed, an elaboration step traverses the circuit description and emits synthesisable @vhdl or Verilog @SpH-doc @SpH-repo. The generated @rtl is then processed by a standard vendor synthesis toolchain (in this framework, Intel Quartus Prime) without modification.
+SpinalHDL is an open-source hardware description language embedded in Scala, a statically typed, multi-paradigm JVM language. Rather than being a standalone @hdl, SpinalHDL is a library of Scala types and functions that describes hardware circuits. When the host Scala program is executed, an elaboration step traverses the circuit description and emits synthesisable @vhdl or Verilog @SpH-doc @SpH-repo. The generated @rtl is then processed by a standard vendor synthesis toolchain (in this framework, Intel Quartus Prime) without modification.
 
 === Parametric Hardware Generation
 

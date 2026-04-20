@@ -35,6 +35,11 @@
     long: "Gigabit Ethernet",
   ),
   (
+    key: "hdl",
+    short: "HDL",
+    long: "Hardware Description Language",
+  ),
+  (
     key: "lfsr",
     short: "LFSR",
     long: "Linear-Feedback Shift Register",
