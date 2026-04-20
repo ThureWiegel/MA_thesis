@@ -1,6 +1,8 @@
-= Measurement Results
+= Measurement Results <sec-results>
 
-0. Introduction, summary of tests, Arria as main tests, Agilex as control, opmodes
+This chapter presents the results of the automated measurement campaign described in @sec-methodology, covering 1440 baseline configurations across Arria 10 and Agilex 7 device families together with operating mode evaluations on a subset of Arria 10 configurations. Results are organised into four sections: general campaign statistics and power characteristics (@sec-general-results), the effect of channel parallelism asymmetry on power draw (@sec-lr-asymmetry), the scaling of power with spatial parallelism (@sec-spatial-par), and the impact of special operating modes (@sec-opmodes). Arria 10 forms the primary measurement platform, providing three certified devices and the full range of baseline, operating mode, and validation runs; Agilex 7 contributes baseline measurements that allow cross-platform comparison of key trends.
+
+// 0. Introduction, summary of tests, Arria as main tests, Agilex as control, opmodes
 1. General results, testing durations, failed test statistics, <- one test fpga disconnected
     - [successful/failed test table, total/failed runs per test] ✅
     - [total test duration dist by device class] ✅

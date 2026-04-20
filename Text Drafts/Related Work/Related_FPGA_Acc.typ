@@ -1,4 +1,4 @@
-== FPGA Accelerators <sec-fpga-acc>
+== FPGA CNN Accelerators <sec-fpga-acc>
 
 The body of work on @fpga\-based @cnn acceleration is both broad and technically mature, spanning mapping theory, hardware generation toolflows, and empirical performance studies. Across design approaches, dataflow strategies, parallelism selection, and toolflow choices, a consistent limitation emerges: systematic layer-level energy characterisation under controlled conditions remains uncommon, and energy is only rarely treated as the primary optimisation objective @APSB18 @VKB18.
 

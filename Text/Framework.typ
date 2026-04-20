@@ -20,7 +20,7 @@ This chapter examines the framework's hardware components, control infrastructur
 
 
 == Hardware Components
-The measurement framework employs a set of parametric hardware components implementing a convolution layer together with the required in-hardware support logic. All components are implemented in SpinalHDL @SpH-doc and instantiated during the generation of individual layer configurations. 
+The measurement framework employs a set of parametric hardware components implementing a convolution layer together with the required in-hardware support logic. All components are implemented in SpinalHDL @SpH-doc @SpH-repo, where configuration parameters are elaborated into synthesizable @rtl for each layer permutation. In this thesis, SpinalHDL is used as a practical generation layer rather than as a separate research subject. The following sections describe the key hardware components and their role in the framework.
 
 === Convolution Layer Implementation
 The convolutional layer hardware implementation serves as the primary DUT, with its implementation maximizing configurability while maintaining a consistent and reproducible hardware structure across a wide range of layer configurations.

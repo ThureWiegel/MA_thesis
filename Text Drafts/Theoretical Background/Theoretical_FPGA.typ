@@ -19,9 +19,6 @@ A key technique for increasing throughput without adding @dsp blocks is *multipu
 
 For this thesis, the key point is that fp32 support is more resource-intensive than fixed-point execution on @fpga:pl. Even when variable-precision @dsp modes are available, implementing IEEE 754 operations requires additional datapath logic for exponent alignment, normalisation, and rounding, which increases area and routing pressure relative to integer or fixed-point implementations @BB21 @B24. Because the measurement framework operates in fp32 throughout, this extra cost is treated as a fixed design condition rather than an independent variable.
 
-Here, $P_"in"$, $P_"out"$, and $P_"spatial"$ denote input-channel, output-channel, and spatial parallelism factors, respectively, as defined in @sec-parallelism-dims. 
-@dsp availability is the *primary binding constraint* on parallelism: the product $P_"in" times P_"out"$ (and any spatial unrolling) must not exceed the total @dsp count @MCL17.
-
 === On-Chip Memory
 
 High-throughput inference requires buffering weights, feature map tiles, and partial sums on-chip. Off-chip @dram access latency would stall the @dsp array regardless of parallelism. Both used platforms use *M20K* blocks (20 Kbit of dual-port @sram each, configurable in various aspect ratios) as the primary on-chip memory (@bram) resource, collectively occupying a significant fraction of device area @BB21 @B24. Each device also provides *@mlab*, comprising 640-bit distributed buffers co-located within @lab:pl @BB21 @B24, which suit small FIFOs and shift registers but are too shallow for the weight and activation buffers a @cnn layer requires. M20K consumption scales with $P_"in"$, $P_"out"$, and tile size, making it the secondary binding constraint after @dsp:pl.
