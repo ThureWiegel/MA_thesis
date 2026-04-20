@@ -1,3 +1,7 @@
+= Measurement Results <sec-results>
+
+This chapter presents the results of the automated measurement campaign described in @sec-methodology, covering 1440 baseline configurations across Arria 10 and Agilex 7 device families together with operating mode evaluations on a subset of Arria 10 configurations. Results are organised into four sections: general campaign statistics and convolution layer power characteristics (@sec-general-results), the effect of channel parallelism asymmetry on power draw (@sec-lr-asymmetry), the scaling of power with spatial parallelism (@sec-spatial-par), and the impact of special operating modes (@sec-opmodes). Arria 10 forms the primary measurement platform, providing three certified devices and the full range of baseline, operating mode, and validation runs; Agilex 7 contributes baseline measurements that allow cross-platform comparison of key trends.
+
 == General Results <sec-general-results>
 
 In total, the measurement campaign for this thesis comprised nine full measurement runs across the two device classes. As outlined in @sec-methodology, these runs were split into baseline measurements intended to characterise the overall power characteristics of a wide range of convolution layer configurations, and focused single measurements intended to explore special operating modes of the layer as well as provide validation and data quality checks.
@@ -116,7 +120,7 @@ and the real design @dsp count reported by Quartus following synthesis, for a re
 
 #figure(
   image("../../Graphics/Results/general/fig-dsp-overhead.pdf", width: 88%),
-  caption: [Theoretical versus synthesised @dsp count for representative Arria 10 configurations. The gap between lines represents synthesis overhead not captured by the theoretical estimate.],
+  caption: [Configured versus synthesised @dsp count for representative Arria 10 configurations. The gap between lines represents synthesis overhead not captured by the theoretical estimate.],
 ) <fig-dsp-overhead>
 
 #figure(
