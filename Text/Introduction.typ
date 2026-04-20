@@ -14,15 +14,15 @@ Despite the recognized importance of energy characterization in @fpga-based @cnn
 
 This thesis addresses this gap through the design and evaluation of an automated measurement framework targeting weight-stationary convolution layer implementations. The study is guided by the following research questions:
 
-+ How does the active power draw of a weight-stationary @fpga convolution layer scale with its parallelism parameters ($P_"in"$, $P_"out"$, $P_"spatial"$), and are these relationships consistent across device families?
++ How does the active power draw of a weight-stationary @fpga convolution layer scale with its parallelism parameters ($P_"in"$, $P_"out"$, $P_"spatial"$)?
 + What effect does asymmetry between input-channel and output-channel parallelism have on power consumption?
 + How do specialised operating modes — specifically skipcenter and @dsp multipumping — affect measured power draw relative to baseline configurations?
 
 == Engineering Goal
 
-To answer these questions, this thesis develops an automated measurement framework built on the hardware components of the @nada framework @KKS24. The framework takes user-defined convolution layer specifications, generates all feasible hardware permutations within device resource constraints, and automatically deploys and measures each configuration on certified @fpga devices. The measurement target is the differential active power $Delta P = P_"active" - P_"idle"$, isolating the convolution layer's contribution to device power draw from static and baseline consumption.
+To answer these questions, this thesis develops an automated measurement framework built on the hardware components of the @nada framework @KKS24. The framework takes user-defined convolution layer specifications, generates feasible hardware permutations within device resource constraints, and automatically deploys and measures each configuration on certified @fpga devices. The measurement target is the differential active power $Delta P = P_"active" - P_"idle"$, isolating the convolution layer's contribution to device power draw from static and baseline consumption.
 
-The framework automates the full pipeline from layer specification to processed measurement results, enabling consistent and reproducible characterization across configurations without manual intervention. It supports two @fpga device families — Intel Arria 10 and Intel Agilex 7 — and accommodates operating mode variants including inference-only execution, skipcenter, and @dsp multipumping. Configurations are derived from convolution layers extracted from widely used @dnn model libraries, ensuring that the measured parameter space reflects realistic deployment workloads.
+The framework automates the full pipeline from layer specification to processed measurement results, enabling consistent and reproducible characterization across large configuration spaces without manual intervention. It supports two @fpga device families, Intel Arria 10 and Intel Agilex 7, and accommodates operating mode variants including inference-only execution, skipcenter, and @dsp multipumping. Configurations are derived from convolution layers extracted from widely used @dnn model libraries, ensuring that the measured parameter space reflects realistic deployment workloads.
 
 == Contributions
 

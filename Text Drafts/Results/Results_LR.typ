@@ -18,11 +18,11 @@ The product $(P_"in" times P_"out")$ scales the raw relative imbalance by the ch
 
 === Overhead Distribution Across Asymmetry Range
 
-@fig-norm-assym-overmin-average shows the average power overhead per 0.2-wide $hat(alpha)$ bracket, pooled across all three Arria 10 devices. The distribution exhibits a clear U-shape: overhead is lowest for near-balanced configurations and rises at both extremes. In the central brackets ($hat(alpha) in [-0.2, 0.2)$), average overhead is around 0.37-0.40 W, indicating that balanced channel splits operate close to the minimum power configuration for their @dsp group. At the extreme brackets, overhead increases substantially: configurations in $hat(alpha) in [-1.0, -0.8)$ show an average overhead of 3.56 W, while those in $hat(alpha) in [0.8, 1.0)$ show 2.10 W.
+@fig-norm-assym-lr-diff shows the average power increase as a function of binned absolute normalized asymmetry $|hat(alpha)|$, plotted separately for all three Arria 10 devices. Across devices, power rises with increasing asymmetry magnitude: near-balanced configurations ($|hat(alpha)| approx 0.05$) are around 1.8-3.7 W, while highly asymmetric configurations ($|hat(alpha)| approx 0.95$) reach around 7.3-8.4 W. Although individual bins show local variation, the overall trend is increasing on all devices, indicating that larger channel imbalance is associated with higher power draw.
 #figure(
-  image("../../Graphics/Results/lr assym/norm-assym-overmin-average.png", width: 88%),
-  caption: [Average power overhead per 0.2-wide weighted asymmetry bracket, pooled across all three Arria 10 devices. The U-shape indicates that balanced configurations ($hat(alpha) approx 0$) are closest to optimal at their @dsp level, while extreme asymmetries in either direction carry increasing overhead. Left-heavy extremes ($hat(alpha) approx -1$) peak higher than right-heavy extremes ($hat(alpha) approx 1$).],
-) <fig-norm-assym-overmin-average>
+  image("../../Graphics/Results/lr assym/norm-assym-left-right-diff.png", width: 88%),
+  caption: [Average power increase versus binned absolute normalized asymmetry factor $|hat(alpha)|$ for Arria 10 devices. All three device curves show an overall rise from low asymmetry to high asymmetry, with minor bin-to-bin fluctuations.],
+) <fig-norm-assym-lr-diff>
 
 #figure(
   table(
