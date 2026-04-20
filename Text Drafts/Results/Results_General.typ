@@ -71,7 +71,7 @@ Per-run campaign duration averaged 956 minutes (15.9 hours) on Arria 10 and appr
   caption: [Mean idle power, peak active power, and peak power increase per device across baseline measurement runs.],
 ) <tab-power-characteristics>
 
-@fig-power-scatter-arria, @fig-power-scatter-agilex show measured $Delta P$ plotted against configured @dsp count for all valid Arria 10 and Agilex 7 baseline configurations respectively. $Delta P$ increases consistently with @dsp count, with a broadly linear trend visible across the full utilisation range. Within each @dsp bracket, a spread of $Delta P$ values is observed; this spread is the subject of the detailed analysis in @sec-lr-asymmetry and @sec-spatial-par. @tab-device-stats summarises the full $Delta P$ distribution statistics per device. Of note is the observed measurement cutoff for Agilex devices at $approx 60%$ of available @dsp blocks. This cutoff is not present on Arria devices, indicating device-specific constraints during HDL-generation.
+@fig-power-scatter-arria, @fig-power-scatter-agilex show measured $Delta P$ plotted against configured @dsp count for all valid Arria 10 and Agilex 7 baseline configurations respectively. $Delta P$ increases consistently with @dsp count, with a linear trend visible across the full utilisation range. Within each @dsp bracket, a spread of $Delta P$ values is observed; this spread is the subject of the detailed analysis in @sec-lr-asymmetry and @sec-spatial-par. @tab-device-stats summarises the full $Delta P$ distribution statistics per device. Of note is the observed measurement cutoff for Agilex devices at $approx 60%$ of available @dsp blocks. This cutoff is not present on Arria devices, indicating device-specific constraints during HDL-generation.
 
 #figure(
   image("../../Graphics/Results/general/power-scatter-arria.png", width: 100%),
@@ -108,7 +108,7 @@ Across the three Arria devices, mean $Delta P$ ranges from 2.53 W to 4.94 W, wit
 
 === DSP Utilisation Overhead
 
-@fig-dsp-overhead shows the relationship between configure @dsp count, computed as
+@fig-dsp-overhead shows the relationship between configured @dsp count, computed as
 $
 "DSP" = P_"in" times P_"out" times P_"spatial"
 $

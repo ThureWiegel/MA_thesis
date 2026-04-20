@@ -20,7 +20,7 @@ This chapter examines the framework's hardware components, control infrastructur
 
 
 == Hardware Components
-The measurement framework employs a set of parametric hardware components implementing a convolution layer together with the required in-hardware support logic. All components are implemented in SpinalHDL and instantiated during the generation of individual layer configurations. 
+The measurement framework employs a set of parametric hardware components implementing a convolution layer together with the required in-hardware support logic. All components are implemented in SpinalHDL @SpH-doc and instantiated during the generation of individual layer configurations. 
 
 === Convolution Layer Implementation
 The convolutional layer hardware implementation serves as the primary DUT, with its implementation maximizing configurability while maintaining a consistent and reproducible hardware structure across a wide range of layer configurations.
@@ -205,7 +205,7 @@ The framework utilizes two classes of @fpga boards: the *Intel Arria 10 GX 1150*
     [$"DSP" f_"max" ("MHz")$], [383], [579],
     [$"DSP" f_"test" ("MHz")$], [150], [250],
   ),
-  caption: [Device resource and @dsp frequency comparison between Arria 10 GX 1150 and Agilex 7 BittWare IA-840F.]
+  caption: [Device resource and @dsp frequency comparison between Arria 10 GX 1150 @IntA10 and Agilex 7 BittWare IA-840F @IntAgi7.]
 ) <tab:device-specs>
 \
 Here, the $f_"max"$ parameter denotes the theoretical maximum operating frequency for @dsp blocks as specified by the manufacturer, while $f_"test"$ represents the base clock frequency configured during testing. The latter includes headroom to accommodate a 2x multipumping clock domain, allowing for doubling of the computational throughput without exceeding the physical limitations of the @dsp blocks. The number of @dsp blocks available includes a safety margin set by the @nada framework of 300 blocks for Arria and 1000 blocks for Agilex.

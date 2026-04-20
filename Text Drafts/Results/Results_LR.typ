@@ -33,16 +33,16 @@ The product $(P_"in" times P_"out")$ scales the raw relative imbalance by the ch
       [*Avg. watt over min (W)*],
       [*n*],
     ),
-    [$[-1.0, -0.8)$], [3.561718],  [7],
-    [$[-0.8, -0.6)$], [1.602699],  [9],
-    [$[-0.6, -0.4)$], [1.048829],  [34],
-    [$[-0.4, -0.2)$], [0.724408],  [68],
-    [$[-0.2, -0.0)$], [0.370877],  [220],
-    [$[-0.0,  0.2)$], [0.395785],  [255],
-    [$[ 0.2,  0.4)$], [0.875439],  [66],
-    [$[ 0.4,  0.6)$], [1.057442],  [36],
-    [$[ 0.6,  0.8)$], [1.138607],  [11],
-    [$[ 0.8,  1.0)$], [2.103589],  [5],
+    [$[-1.0, -0.8)$], [3.562],  [7],
+    [$[-0.8, -0.6)$], [1.603],  [9],
+    [$[-0.6, -0.4)$], [1.049],  [34],
+    [$[-0.4, -0.2)$], [0.724],  [68],
+    [$[-0.2, -0.0)$], [0.371],  [220],
+    [$[-0.0,  0.2)$], [0.396],  [255],
+    [$[ 0.2,  0.4)$], [0.875],  [66],
+    [$[ 0.4,  0.6)$], [1.057],  [36],
+    [$[ 0.6,  0.8)$], [1.139],  [11],
+    [$[ 0.8,  1.0)$], [2.104],  [5],
   ),
   caption: [Average power overhead and sample count per weighted asymmetry bracket across all Arria baseline configurations.],
 ) <tab-assym-overhead>
@@ -58,9 +58,9 @@ The sample distribution in @tab-assym-overhead itself reflects the structure of 
 
 === Directional Asymmetry: Output-Channel Dominance
 
-To quantify further differences between P_"in"$ and $P_"out"$ heavy configurations, a mirror pair analysis was performed: for each pair of configurations sharing the same @dsp count, spatial parallelism factor, and device, but with $P_"in"$ and $P_"out"$ mirrored, the difference in $Delta P$ between the $P_"out"$-heavy and $P_"in"$-heavy member was computed. Only pairs with $|hat(alpha)| > 0.8$ are included to focus on configurations where the directional effect is most pronounced.
+To further quantify differences between $P_"in"$-heavy and $P_"out"$-heavy configurations, a mirror pair analysis was performed: for each pair of configurations sharing the same @dsp count, spatial parallelism factor, and device, but with $P_"in"$ and $P_"out"$ mirrored, the difference in $Delta P$ between the $P_"out"$-heavy and $P_"in"$-heavy member was computed. Only pairs with $|hat(alpha)| > 0.8$ are included to focus on configurations where the directional effect is most pronounced.
 
-@fig-left-right-heavy-diff shows the average $Delta P$ difference ($P_"out"$-heavy minus $P_"in"$-heavy) per device for all qualifying mirror pairs. All three devices show a positive average difference, indicating that $P_"out"$\-dominant configurations consistently draw more power than their $P_"in"$-dominant counterparts at equivalent @dsp utilisation. The per-device averages are 0.277 W (Arria1, $n=17$), 0.342 W (Arria2, $n=19$), and 0.219 W (Arria3, $n=10$), yielding an overall average of 0.291 W across all qualifying pairs. This trend scales with $|hat(alpha)|$, with lower assymetry factors producing less difference between pairs.
+@fig-left-right-heavy-diff shows the average $Delta P$ difference ($P_"out"$-heavy minus $P_"in"$-heavy) per device for all qualifying mirror pairs. All three devices show a positive average difference, indicating that $P_"out"$\-dominant configurations consistently draw more power than their $P_"in"$-dominant counterparts at equivalent @dsp utilisation. The per-device averages are 0.277 W (Arria1, $n=17$), 0.342 W (Arria2, $n=19$), and 0.219 W (Arria3, $n=10$), yielding an overall average of 0.291 W across all qualifying pairs. This trend scales with $|hat(alpha)|$, with lower asymmetry factors producing less difference between pairs.
 
 #figure(
   image("../../Graphics/Results/lr assym/left-right-heavy-diff.png", width: 80%),
