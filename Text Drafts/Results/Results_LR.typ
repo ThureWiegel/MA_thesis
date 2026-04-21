@@ -23,38 +23,17 @@ The product $(P_"in" times P_"out")$ scales the raw relative imbalance by the ch
   image("../../Graphics/Results/lr assym/norm-assym-left-right-diff.png", width: 88%),
   caption: [Average power increase versus binned absolute normalized asymmetry factor $|hat(alpha)|$ for Arria 10 devices. All three device curves show an overall rise from low asymmetry to high asymmetry, with minor bin-to-bin fluctuations.],
 ) <fig-norm-assym-lr-diff>
-
-#figure(
-  table(
-    columns: 3,
-    align: (center, center, center),
-    table.header(
-      [*$hat(alpha)$ bracket*],
-      [*Avg. watt over min (W)*],
-      [*n*],
-    ),
-    [$[-1.0, -0.8)$], [3.562],  [7],
-    [$[-0.8, -0.6)$], [1.603],  [9],
-    [$[-0.6, -0.4)$], [1.049],  [34],
-    [$[-0.4, -0.2)$], [0.724],  [68],
-    [$[-0.2, -0.0)$], [0.371],  [220],
-    [$[-0.0,  0.2)$], [0.396],  [255],
-    [$[ 0.2,  0.4)$], [0.875],  [66],
-    [$[ 0.4,  0.6)$], [1.057],  [36],
-    [$[ 0.6,  0.8)$], [1.139],  [11],
-    [$[ 0.8,  1.0)$], [2.104],  [5],
-  ),
-  caption: [Average power overhead and sample count per weighted asymmetry bracket across all Arria baseline configurations.],
-) <tab-assym-overhead>
+\
+The per-bracket average overhead and sample counts are listed in @tab-assym-overhead in @appendix-assym-overhead.
 
 The sample distribution in @tab-assym-overhead itself reflects the structure of the parallelism space: the two central brackets contain 475 of the 711 valid configurations, while the four extreme brackets ($|hat(alpha)| > 0.6$) together contain only 32. This concentration near balanced splits arises from the divisor structure of the channel counts: moderate $P_"in"$ and $P_"out"$ values are more numerous, whereas extreme splits require one factor to be very small relative to the other, which is only achievable for a small number of divisor combinations. Therefore the extreme-bracket averages are based on fewer samples.
 
-@fig-norm-assym-overmin shows the per-configuration power overhead values and per-device smoothed trend lines. The U-shape is visible in the trend lines for all three devices, with Arria 2 consistently showing higher absolute overhead than Arria 1 and Arria 3 throughout the range. This device-level offset reflects the difference in configuration sets allocated to each device rather than a hardware-specific effect, as the trend shape is consistent across all three.
+// @fig-norm-assym-overmin shows the per-configuration power overhead values and per-device smoothed trend lines. The U-shape is visible in the trend lines for all three devices, with Arria 2 consistently showing higher absolute overhead than Arria 1 and Arria 3 throughout the range. This device-level offset reflects the difference in configuration sets allocated to each device rather than a hardware-specific effect, as the trend shape is consistent across all three.
 
-#figure(
-  image("../../Graphics/Results/lr assym/norm-assym-overmin.png", width: 92%),
-  caption: [Power overhead versus weighted asymmetry factor $hat(alpha)$ for all valid Arria 10 baseline configurations. Individual points are shown with transparency; solid lines show per-device smoothed trends.],
-) <fig-norm-assym-overmin>
+// #figure(
+//   image("../../Graphics/Results/lr assym/norm-assym-overmin.png", width: 92%),
+//   caption: [Power overhead versus weighted asymmetry factor $hat(alpha)$ for all valid Arria 10 baseline configurations. Individual points are shown with transparency; solid lines show per-device smoothed trends.],
+// ) <fig-norm-assym-overmin>
 
 === Directional Asymmetry: Output-Channel Dominance
 
@@ -66,5 +45,5 @@ To further quantify differences between $P_"in"$-heavy and $P_"out"$-heavy confi
   image("../../Graphics/Results/lr assym/left-right-heavy-diff.png", width: 80%),
   caption: [Average power increase difference between $P_"out"$\-heavy and $P_"in"$\-heavy mirror configurations ($|hat(alpha)| > 0.8$) per Arria 10 device. All devices show a positive mean, with an overall average of 0.291 W (dashed line), indicating that output-channel-dominant configurations consistently draw more power than their input-channel-dominant counterparts at the same @dsp count.],
 ) <fig-left-right-heavy-diff>
-
+\
 The 0.291 W directional excess is consistent across devices and with the asymmetry in the overhead brackets visible in @tab-assym-overhead. The magnitude of the effect decreases as the asymmetry threshold is lowered toward zero, confirming that the directional difference is most pronounced at high asymmetry and converges near zero for balanced configurations. An equivalent mirror pair analysis on Agilex 7 devices shows the same direction of effect, with $P_"out"$\-heavy configurations averaging 0.56 W more than their $P_"in"$\-heavy counterparts, a larger absolute difference consistent with the greater overall $Delta P$ range on that platform.

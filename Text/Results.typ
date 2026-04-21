@@ -118,37 +118,12 @@ Across the three Arria devices, mean $Delta P$ ranges from 2.53 W to 4.94 W, wit
 $
 "DSP" = P_"in" times P_"out" times P_"spatial"
 $
-and the real design @dsp count reported by Quartus following synthesis, for a representative sample of Arria 10 configurations spanning the full utilisation range. @tab-dsp-overhead-arria provides the corresponding values.
+and the real design @dsp count reported by Quartus following synthesis, for a representative sample of Arria 10 configurations spanning the full utilisation range. The full set of values is tabulated in @appendix-dsp-overhead.
 
 #figure(
   image("../Graphics/Results/general/fig-dsp-overhead.pdf", width: 88%),
   caption: [Configured versus synthesised @dsp count for representative Arria 10 configurations. The gap between lines represents synthesis overhead not captured by the theoretical estimate.],
 ) <fig-dsp-overhead>
-
-#figure(
-  table(
-    columns: 4,
-    align: (center, center, center, center),
-    table.header(
-      [*Theoretical DSP*],
-      [*Actual DSP*],
-      [*Device util. (%)*],
-      [*Overhead*],
-    ),
-    [96],   [133],  [8.78],  [37],
-    [168],  [188],  [12.41], [20],
-    [264],  [316],  [20.86], [52],
-    [336],  [433],  [28.58], [97],
-    [462],  [491],  [32.41], [29],
-    [552],  [656],  [43.30], [104],
-    [759],  [797],  [52.61], [38],
-    [924],  [986],  [65.08], [62],
-    [966],  [1008], [66.53], [42],
-    [1056], [1340], [88.45], [284],
-    [1104], [1355], [89.44], [251],
-  ),
-  caption: [Theoretical versus actual @dsp count for representative Arria 10 configurations, with device utilisation as a percentage of the 1515 available @dsp blocks.],
-) <tab-dsp-overhead-arria>
 
 For configurations with a theoretical @dsp count below approximately 1000, the overhead between theoretical and actual @dsp usage remains broadly consistent, averaging approximately 53 @dsp blocks across the measured range. For the two highest utilisation points (1056 and 1104 @dsp, corresponding to 88.45% and 89.44% device utilisation), the overhead increases substantially to 284 and 251 @dsp respectively. As shown in @sec-power-characteristics, the near-linear relationship between $Delta P$ and @dsp count is preserved across this range, indicating that the overhead does not materially distort the power scaling behaviour.
 
@@ -230,37 +205,16 @@ The product $(P_"in" times P_"out")$ scales the raw relative imbalance by the ch
   caption: [Average power increase versus binned absolute normalized asymmetry factor $|hat(alpha)|$ for Arria 10 devices. All three device curves show an overall rise from low asymmetry to high asymmetry, with minor bin-to-bin fluctuations.],
 ) <fig-norm-assym-lr-diff>
 
-#figure(
-  table(
-    columns: 3,
-    align: (center, center, center),
-    table.header(
-      [*$hat(alpha)$ bracket*],
-      [*Avg. watt over min (W)*],
-      [*n*],
-    ),
-    [$[-1.0, -0.8)$], [3.562],  [7],
-    [$[-0.8, -0.6)$], [1.603],  [9],
-    [$[-0.6, -0.4)$], [1.049],  [34],
-    [$[-0.4, -0.2)$], [0.724],  [68],
-    [$[-0.2, -0.0)$], [0.371],  [220],
-    [$[-0.0,  0.2)$], [0.396],  [255],
-    [$[ 0.2,  0.4)$], [0.875],  [66],
-    [$[ 0.4,  0.6)$], [1.057],  [36],
-    [$[ 0.6,  0.8)$], [1.139],  [11],
-    [$[ 0.8,  1.0)$], [2.104],  [5],
-  ),
-  caption: [Average power overhead and sample count per weighted asymmetry bracket across all Arria baseline configurations.],
-) <tab-assym-overhead>
+The per-bracket average overhead and sample counts are listed in @appendix-assym-overhead.
 
 The sample distribution in @tab-assym-overhead itself reflects the structure of the parallelism space: the two central brackets contain 475 of the 711 valid configurations, while the four extreme brackets ($|hat(alpha)| > 0.6$) together contain only 32. This concentration near balanced splits arises from the divisor structure of the channel counts: moderate $P_"in"$ and $P_"out"$ values are more numerous, whereas extreme splits require one factor to be very small relative to the other, which is only achievable for a small number of divisor combinations. Therefore the extreme-bracket averages are based on fewer samples.
 
-@fig-norm-assym-overmin shows the per-configuration power overhead values and per-device smoothed trend lines. The U-shape is visible in the trend lines for all three devices, with Arria 2 consistently showing higher absolute overhead than Arria 1 and Arria 3 throughout the range. This device-level offset reflects the difference in configuration sets allocated to each device rather than a hardware-specific effect, as the trend shape is consistent across all three.
+// @fig-norm-assym-overmin shows the per-configuration power overhead values and per-device smoothed trend lines. The U-shape is visible in the trend lines for all three devices, with Arria 2 consistently showing higher absolute overhead than Arria 1 and Arria 3 throughout the range. This device-level offset reflects the difference in configuration sets allocated to each device rather than a hardware-specific effect, as the trend shape is consistent across all three.
 
-#figure(
-  image("../Graphics/Results/lr assym/norm-assym-overmin.png", width: 92%),
-  caption: [Power overhead versus weighted asymmetry factor $hat(alpha)$ for all valid Arria 10 baseline configurations. Individual points are shown with transparency; solid lines show per-device smoothed trends.],
-) <fig-norm-assym-overmin>
+// #figure(
+//   image("../Graphics/Results/lr assym/norm-assym-overmin.png", width: 92%),
+//   caption: [Power overhead versus weighted asymmetry factor $hat(alpha)$ for all valid Arria 10 baseline configurations. Individual points are shown with transparency; solid lines show per-device smoothed trends.],
+// ) <fig-norm-assym-overmin>
 
 === Directional Asymmetry: Output-Channel Dominance
 
@@ -378,9 +332,9 @@ The skipcenter mode omits the center-pixel multiply-accumulate in each 3$times$3
 
 === Multipumping
 
-@dsp multipumping assigns each @dsp block to a dedicated clock domain running at $2 times f_"clk"$, doubling the effective compute throughput per @dsp block without changing the number of instantiated blocks. In this measurement setup, the number of processed frames was held constant, so the experiment does not report throughput scaling; it reports the power overhead of enabling multipumping at fixed workload.
+@dsp multipumping assigns each @dsp block to a dedicated clock domain running at $2 times f_"clk"$, doubling the effective compute throughput per @dsp block without changing the number of instantiated blocks. In the @nada framework, multipumping is used to halve the required @dsp count at equivalent throughput: a layer requiring $N$ @dsp blocks in baseline mode requires only $N\/2$ with multipumping enabled @KKS24. In this measurement setup, the number of processed frames was held constant and the @dsp allocation was unchanged, so the experiment does not report throughput scaling; it isolates the power overhead of enabling multipumping at fixed workload and fixed configured @dsp count.
 
-@fig-avg-bin-dsp-mp shows the per-bin comparison between baseline and multipumped $Delta P$. Multipumping increases power draw across all 24 bins, with an average absolute overhead of 0.720 W (+20.1%). As with skipcenter, the lowest two bins diverge from the general trend (6.6% and 10.1% overhead at @dsp = 0 and 50 respectively), consistent with the noise-floor effect at low absolute $Delta P$. Above @dsp $approx$ 100, the percentage overhead is broadly stable in the range of 16–29% with no systematic trend. The @dsp = 250 bin is an outlier at 31.3%, but given the variability across neighbouring bins this is likely a sampling artefact. The ~20% average overhead is substantially below the factor-of-two increase in @dsp clock frequency that multipumping introduces.
+@fig-avg-bin-dsp-mp shows the per-bin comparison between baseline and multipumped $Delta P$. Multipumping increases power draw across all 24 bins, with an average absolute overhead of 0.720 W (+20.1%). As with skipcenter, the lowest two bins diverge from the general trend (6.6% and 10.1% overhead at @dsp = 0 and 50 respectively), consistent with the noise-floor effect at low absolute $Delta P$. Above @dsp $approx$ 100, the percentage overhead is broadly stable in the range of 16–29% with no systematic trend. The @dsp = 250 bin is an outlier at 31.3%, but given the variability across neighbouring bins this is likely a sampling artefact. The ~20% average overhead is substantially below the factor-of-two increase in @dsp clock frequency that multipumping introduces. Under the approximately linear $Delta P$-@dsp relationship established in @sec-power-characteristics, a throughput-equivalent comparison with multipumping at $N\/2$ @dsp blocks against a baseline at $N$ yields an estimated net $Delta P$ reduction of approximately 40% relative to the full-@dsp baseline, combining the halved resource allocation with the observed overhead.
 
 #figure(
   image("../Graphics/Results/Special opmodes/fig-avg-bin-dsp-mp.png", width: 92%),

@@ -12,15 +12,15 @@ The skipcenter mode omits the center-pixel multiply-accumulate in each 3$times$3
   image("../../Graphics/Results/Special opmodes/fig-avg-bin-dsp-skipcenter.png", width: 92%),
   caption: [Per-bin comparison of mean $Delta P$ for baseline and skipcenter configurations on Arria 10, binned by theoretical @dsp count. Skipcenter reduces power draw in every bin; the absolute gap widens with @dsp count while the percentage reduction stabilises above @dsp $approx$ 100.],
 ) <fig-avg-bin-dsp-skipcenter>
-
+\
 === Multipumping
 
-@dsp multipumping assigns each @dsp block to a dedicated clock domain running at $2 times f_"clk"$, doubling the effective compute throughput per @dsp block without changing the number of instantiated blocks. In this measurement setup, the number of processed frames was held constant, so the experiment does not report throughput scaling; it reports the power overhead of enabling multipumping at fixed workload.
+@dsp multipumping assigns each @dsp block to a dedicated clock domain running at $2 times f_"clk"$, doubling the effective compute throughput per @dsp block without changing the number of instantiated blocks. In the @nada framework, multipumping is used to halve the required @dsp count at equivalent throughput: a layer requiring $N$ @dsp blocks in baseline mode requires only $N\/2$ with multipumping enabled @KKS24. In this measurement setup, the number of processed frames was held constant and the @dsp allocation was unchanged, so the experiment does not report throughput scaling; it isolates the power overhead of enabling multipumping at fixed workload and fixed configured @dsp count.
 
-@fig-avg-bin-dsp-mp shows the per-bin comparison between baseline and multipumped $Delta P$. Multipumping increases power draw across all 24 bins, with an average absolute overhead of 0.720 W (+20.1%). As with skipcenter, the lowest two bins diverge from the general trend (6.6% and 10.1% overhead at @dsp = 0 and 50 respectively), consistent with the noise-floor effect at low absolute $Delta P$. Above @dsp $approx$ 100, the percentage overhead is broadly stable in the range of 16–29% with no systematic trend. The @dsp = 250 bin is an outlier at 31.3%, but given the variability across neighbouring bins this is likely a sampling artefact. The ~20% average overhead is substantially below the factor-of-two increase in @dsp clock frequency that multipumping introduces.
+@fig-avg-bin-dsp-mp shows the per-bin comparison between baseline and multipumped $Delta P$. Multipumping increases power draw across all 24 bins, with an average absolute overhead of 0.720 W (+20.1%). As with skipcenter, the lowest two bins diverge from the general trend (6.6% and 10.1% overhead at @dsp = 0 and 50 respectively), consistent with the noise-floor effect at low absolute $Delta P$. Above @dsp $approx$ 100, the percentage overhead is broadly stable in the range of 16-29% with no systematic trend. The @dsp = 250 bin is an outlier at 31.3%, but given the variability across neighbouring bins this is likely a sampling artefact.
 
 #figure(
   image("../../Graphics/Results/Special opmodes/fig-avg-bin-dsp-mp.png", width: 92%),
   caption: [Per-bin comparison of mean $Delta P$ for baseline and multipumped configurations on Arria 10. Multipumping increases power draw in every bin; the absolute gap grows with @dsp count while the percentage overhead stabilises above @dsp $approx$ 100.],
 ) <fig-avg-bin-dsp-mp>
-
+\
