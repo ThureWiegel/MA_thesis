@@ -12,7 +12,7 @@ The framework automates the testing process. Layer specifications provided by th
 This chapter examines the framework's hardware components, control infrastructure, measurement protocols, and test execution flow. @framefig illustrates the end-to-end architecture and data flow within the framework. It highlights the modular design that splits the measurement control client from the hardware generation pipeline, and the limited direct interaction between the framework and the @fpga devices during testing.
 
 #figure(
-  image("../Graphics/testDiagram.drawio.pdf", width: 100%),
+  image("../Graphics/testDiagram.drawio.pdf", width: 90%),
   caption: [The measurement framework architecture]
 ) <framefig>
 
@@ -130,7 +130,7 @@ A toplevel handles the board's networking and monitoring as well as memory arbit
 The measurement framework runs on dedicated GitLab @cicd infrastructure to offload computation and enable the use of distributed hardware for parallel synthesis operations. A parent job generates hardware projects according to the provided layer configurations, after which a child pipeline is triggered to synthesize, program, and measure individual permutations, with a focus on consistent conditions and comparability.
 
 === External interfaces
-Layer configurations are presented to the @ci via a @json manifest containing named convolution layer definitions. Each entry specifies the layer geometry, hardware operating flags (`use_multipumping`, `inference_only`), and test duration and frequency. An optional top-level `filters` object can be used to further constrain the permutations generated for a given run. A representative manifest excerpt is provided in @appendixmanifest. The measuring process is started by setting a @ci variable denoting the number of samples/permutations per layer. Once the pipeline starts, interaction is constrained to these inputs and to the retrieval of result artifacts once all tests have been completed.
+Layer configurations are presented to the @ci via a @json manifest containing named convolution layer definitions. Each entry specifies the layer geometry, hardware operating flags (*use_multipumping*, *inference_only*), and test duration and frequency. An optional top-level *filters* object can be used to further constrain the permutations generated for a given run. A representative manifest excerpt is provided in @appendixmanifest. The measuring process is started by setting a @ci variable denoting the number of samples/permutations per layer. Once the pipeline starts, interaction is constrained to these inputs and to the retrieval of result artifacts once all tests have been completed.
 Artifacts collect testing results and present them as easily parsable time series data. They also contain snapshots of the synthesis process to facilitate local testing and auditing should individual layer configurations behave anomalously.
 
 === Internal Control

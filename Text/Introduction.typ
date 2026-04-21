@@ -4,7 +4,7 @@
 
 Field-programmable gate arrays have become an attractive platform for deploying deep neural network inference workloads, offering a balance of reconfigurability, parallelism, and energy efficiency that positions them between general-purpose processors and fixed-function accelerators. Among deep neural network architectures, convolutional neural networks remain dominant across image classification, object detection, and segmentation tasks, and their regular, data-parallel structure maps naturally to spatial dataflow implementations on @fpga hardware.
 
-Effective deployment, however, requires more than a functionally correct implementation. Energy consumption is a first-order constraint in edge and embedded inference scenarios, where thermal envelopes and power budgets are tightly bounded. Understanding how design choices — parallelism configuration, operating frequency, and specialised operating modes — translate into measurable power draw is therefore essential for efficient design space exploration. Yet this understanding cannot be derived analytically in a straightforward way: the interaction between architectural parameters, device resources, and actual dynamic power is complex and device-specific, making empirical characterization the most reliable path to actionable insight.
+Effective deployment, however, requires more than a functionally correct implementation. Energy consumption is a first-order constraint in edge and embedded inference scenarios, where thermal envelopes and power budgets are tightly bounded. Understanding how design choices (parallelism configuration, operating frequency, and specialised operating modes) translate into measurable power draw is therefore essential for efficient design space exploration. Yet this understanding cannot be derived analytically in a straightforward way: the interaction between architectural parameters, device resources, and actual dynamic power is complex and device-specific, making empirical characterization the most reliable path to actionable insight.
 
 Systematic empirical characterization, however, presents a practical challenge. The configuration space defined by a convolution layer's geometry, its hardware parallelism parameters, and available operating mode variants is large. Individually synthesizing, deploying, and measuring each candidate configuration is time-intensive and prone to experimental inconsistencies. An automated and reproducible measurement infrastructure is therefore a prerequisite for meaningful coverage of this space.
 
@@ -16,7 +16,7 @@ This thesis addresses this gap through the design and evaluation of an automated
 
 + How does the active power draw of a weight-stationary @fpga convolution layer scale with its parallelism parameters ($P_"in"$, $P_"out"$, $P_"spatial"$)?
 + What effect does asymmetry between input-channel and output-channel parallelism have on power consumption?
-+ How do specialised operating modes — specifically skipcenter and @dsp multipumping — affect measured power draw relative to baseline configurations?
++ How do specialised operating modes (specifically skipcenter and @dsp multipumping) affect measured power draw relative to baseline configurations?
 
 == Engineering Goal
 
