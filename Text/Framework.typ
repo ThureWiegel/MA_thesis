@@ -81,7 +81,7 @@ While there is some resource overhead associated with in-hardware @rng:pl, this 
   }
 ) <algoRNG>
 
-=== Configuration and Control Interface
+=== Configuration and Control Interface <sec-cci>
 The hardware exposes a minimal Command/Control Interface (@cci) to synchronize execution with the external measurement system. The interface accepts:
 
 - a master seed value to initialize parameter and data generation

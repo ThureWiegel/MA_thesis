@@ -366,16 +366,24 @@ P_"active" = 1/N_"active" sum_(t = T_"max" - 65) ^ (T_"max" - 5) P_t
 $
 where $N_"active"$ denotes the number of samples collected for the active phase.
 
+Two complementary metrics are derived from the averaged power values and used throughout the analysis.
+
 The *power delta* $Delta P$ for a given configuration is defined as the difference between the average active and baseline power:
 $
 Delta P = P_"active" - P_"idle"
 $
-This metric captures the power consumption attributable to the layer's computation, isolated from baseline board and device power. $Delta P$ is used as the primary metric for comparing configurations across devices and parallelism settings. Configurations with $Delta P < 0.5 "W"$ are excluded from analysis as their signal falls within the residual noise floor of the measurement system.
+$Delta P$ captures the instantaneous power draw attributable to the layer's computation, isolated from static board and device power. It is the relevant metric for configurations that must satisfy a power budget or thermal constraint, where peak power draw determines feasibility regardless of how much useful work is performed. Configurations with $Delta P < 0.5 "W"$ are excluded from analysis as their signal falls within the residual noise floor of the measurement system.
+
+The *energy efficiency* $E_"frame"$ is defined as the energy consumed per processed frame:
+$
+E_"frame" = Delta P / "frames"
+$
+where $"frames"$ is the layer's frame rate in frames per second as devined in @sec-cci, $f_"clk"$ is the device clock frequency in MHz, and $"CPF"$ (cycles per frame) is the number of clock cycles required to process one frame, derived analytically from the layer geometry and configured parallelism factors during layer generation. $E_"frame"$ captures energy efficiency normalised to the amount of useful work performed.
 
 
 The collection process returns two datasets for analysis:
 - *Smoothed time series data* for each permutation as a @json
-- *Measurement summaries* for all measurements within a test run as a CSV file that contains the main measurement parameter values for each test: averaged power values for the baseline and active phases and the total energy usage in joules for the active phase. In addition, to help layer analysis, the summary file also contains the identifier of the measured device, as well as the detailed layer configuration permutations including convolutional geometries, the tested parallelism factors and operating mode flags.
+- *Measurement summaries* for all measurements within a test run as a .CSV file that contains the main measurement parameter values for each test: averaged power values for the baseline and active phases and the total energy usage in joules for the active phase. In addition, to help layer analysis, the summary file also contains the identifier of the measured device, as well as the detailed layer configuration permutations including convolutional geometries, the tested parallelism factors and operating mode flags.
 
 
 
