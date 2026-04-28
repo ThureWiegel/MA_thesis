@@ -8,10 +8,11 @@ As established in @sec-cnn and @sec-hardware-mapping, the primary energy cost in
 // Energy hierarchy figure placeholder: horizontal or vertical bar chart showing energy cost per operation in 45 nm CMOS. Bars (log scale): 32-bit integer ADD (~0.1 pJ), 32-bit float multiply (~3.7 pJ), 32-bit SRAM read 8 kB (~5 pJ), 32-bit SRAM read 32 kB (~20 pJ), 32-bit SRAM read 1 MB (~100 pJ), 32-bit DRAM access (~1300-2600 pJ). Source data from Horowitz 2014 keynote @Hor14, presentation style adapted from @Sze17 Figure 1.5.
 
 #figure(
-	[...],
-	caption: [Energy cost per operation across the memory hierarchy in 45 nm CMOS, based on data from @Hor14. The two to three orders of magnitude gap between arithmetic and @dram access underlies the data-movement dominance discussed throughout this chapter.]
+	image("../Graphics/EnergyCostsOperations.pdf", width: 88%),
+	caption: [Energy cost per operation across the memory hierarchy in 45 nm CMOS, based on data from @Hor14. The two to three orders of magnitude gap between arithmetic and @dram access underlies the data-movement dominance discussed throughout this chapter.
+	TODO: replace with proper, make log scale]
 ) <fig-energy-hierarchy>
-
+\
 Responses to this challenge span software optimisations, including @gpu library primitives @Che14, operator fusion, and algorithmic reformulations such as im2col @CPS06, as well as model compression through quantisation, pruning, and architectural factorisation @APSB18 @HZRS16b @LGW21. Fixed-function accelerators such as Google's @tpu @Jou17 and NVIDIA's sparse tensor cores @NVAmp20 push efficiency further by co-designing dataflow and precision at fabrication time, at the cost of inflexibility. Streaming @fpga pipelines such as FINN @Umu17 @Umu18 achieve high throughput at ultra-low precision but are bound to a single network at synthesis time. Results in this thesis are scoped to dense, fp32 implementations; gains from reduced-precision or sparsity-optimised designs are outside the scope of direct comparison, and cross-publication comparisons require aligned precision and measurement boundaries @Red20.
 
 @fpga:pl occupy a distinct point in this space: reconfigurable across compilation runs, supporting both systolic-array-style and streaming compute models, and competitive with @gpu:pl on energy efficiency even at floating-point precision @NVSM17 @KR06. This reconfigurability is precisely what enables the systematic parameter variation this thesis requires. The @fpga @cnn acceleration literature is both broad and technically mature, spanning mapping theory, hardware generation toolflows, and empirical performance studies. Across approaches, a consistent limitation emerges: systematic layer-level energy characterisation under controlled conditions remains uncommon, and energy is only rarely treated as the primary optimisation objective @APSB18 @VKB18.
@@ -69,7 +70,7 @@ The hardware infrastructure underlying this flow was originally developed in @St
 	[NADA workflow figure placeholder: planning -> generation -> synthesis -> deployment -> measurement],
 	caption: [The @nada workflow as described in @KKS24.]
 ) <fig-nada-workflow>
-
+\
 === Implementation Properties
 
 Three properties of the NADA framework are directly inherited in this thesis. First, the explicit exposure of parallelism parameters $P_"in"$, $P_"out"$, and $P_"spatial"$ in the generation model. These parameters control the degree of input-channel, output-channel, and spatial parallelism, as described in @sec-parallelism-dims, and therefore directly influence both resource utilisation and data movement characteristics @KKS24.
@@ -84,13 +85,13 @@ In addition, the @nada framework supports an optional center-masking optimisatio
 
 The CP-SAT planner in @nada is explicitly throughput-oriented: feasible configurations are evaluated based on estimated throughput under the given resource and bandwidth constraints, without incorporating an energy-related objective term @KKS24. As a result, multiple configurations with equivalent compute throughput may be considered interchangeable by the planner, even if they differ significantly in their memory access behaviour and therefore in their actual energy consumption.
 
-This limitation exposes a gap between performance-oriented mapping and energy-efficient execution, particularly in @fpga-based systems where memory and data movement costs are dominant.
+This limitation exposes a gap between performance-oriented mapping and energy-efficient execution, particularly in @fpga\-based systems where memory and data movement costs are dominant.
 
 === Relation to the Present Thesis
 
 Building on this limitation, this thesis provides energy measurements indexed by layer-level mapping parameters, forming a dataset that can support future energy-aware optimisation strategies.
 
-Implementation-level specifics and reuse of existing @nada infrastructure are detailed in @sec-framework, while the measurement protocol, sweep design, and evaluation procedure are specified in @methodology. In particular, the study contributes a reproducible full-factorial sweep over feasible $(P_"in", P_"out", P_"spatial")$ combinations, including center-skipping and related operating modes, and reports results scoped to configurations expressible within the inherited @nada framework.
+Implementation-level specifics and reuse of existing @nada infrastructure are detailed in @sec-framework, while the measurement protocol, sweep design, and evaluation procedure are specified in @sec-methodology. In particular, the study contributes a reproducible full-factorial sweep over feasible $(P_"in", P_"out", P_"spatial")$ combinations, including center-skipping and related operating modes, and reports results scoped to configurations expressible within the inherited @nada framework.
 
 
 
@@ -164,6 +165,7 @@ The preceding sections establish that @fpga @cnn acceleration is a technically m
 	),
 	caption: [Identified gaps and corresponding thesis contributions.]
 ) <tab-gap-contribution-map>
+#align(center)[`\`] 
 
 Accordingly, this thesis contributes an fp32, energy-indexed configuration dataset derived from automated layer-level measurements on two Intel @fpga platforms, implemented as an extension of the @nada generation-and-execution pipeline @KKS24. The dataset covers both inference and training execution modes, spans a systematic range of parallelism configurations per layer, and is produced under a single measurement protocol that ensures internal comparability across all reported results.
 

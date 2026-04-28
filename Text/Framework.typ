@@ -15,10 +15,7 @@ This chapter examines the framework's hardware components, control infrastructur
   image("../Graphics/testDiagram.drawio.pdf", width: 90%),
   caption: [The measurement framework architecture]
 ) <framefig>
-
-
-
-
+\
 == Hardware Components
 The measurement framework employs a set of parametric hardware components implementing a convolution layer together with the required in-hardware support logic. All components are implemented in SpinalHDL @SpH-doc @SpH-repo, where configuration parameters are elaborated into synthesizable @rtl for each layer permutation. In this thesis, SpinalHDL is used as a practical generation layer rather than as a separate research subject. The following sections describe the key hardware components and their role in the framework.
 
@@ -115,7 +112,7 @@ Once all frames have been processed, a completion flag (5) monitored by the meas
     Annotated layer calculation for 5 frames. The top block of signals represents the devices IO interface, the bottom block represents the internal control flow during testing.
   ],
 )<waveform>\
-
+\
 
 A toplevel handles the board's networking and monitoring as well as memory arbitration. It provisions an Ethernet/MAC interface for communication, a @udp control and monitoring protocol, the @cci interface, and the necessary clock domains for the layer to operate in (including multipumping). The setup adapts to different hardware and network components by selecting the corresponding configuration.
 
@@ -177,7 +174,7 @@ This chapter focuses on the design and implementation of the measurement framewo
   [Measurement flow figure placeholder. Replace with final flow diagram.],
   caption: [Per-configuration measurement flow and control handoff between client and device.]
 ) <fig-measurement-flow>
-
+\
 
 
 

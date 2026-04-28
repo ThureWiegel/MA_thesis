@@ -50,7 +50,7 @@ To ensure measurements stay applicable and relevant to real-world workloads, the
 
 Because a model's spatial input resolution directly affects the convolutional geometry of layers contained inside it, all models are instantiated to fit the standardized ImageNet input RGB image ($224 times 224$ pixels spatially, 3 input channels) during extraction.
 
-Although PyTorch offers a built-in model summary feature, this output is not available for Keras and is not designed for machine parsing. It omits and inconsistently reports attributes required for hardware configuration (e.g. padding and layer input shape). Instead, architectures are exported into the @onnx interchange format @ONNX17. @onnx provides a unified graph representation of neural networks that is framework agnostic and allows for training, storing and inference of models across a wide range of supported frameworks. PyTorch models are exported to @onnx via the built-in @onnx\-export workflow (`torch.onnx.export`), while Keras exports are converted using the tf2onnx package#footnote[version 1.16.1, accessed Dec. 2025]. The resulting @onnx graphs are parsed to identify convolution nodes and extract the layer parameters required for later statistical analysis and sampling, including kernel size, stride, padding, and input/output spatial dimensions.
+Although PyTorch offers a built-in model summary feature, this output is not available for Keras and is not designed for machine parsing. It omits and inconsistently reports attributes required for hardware configuration (e.g. padding and layer input shape). Instead, architectures are exported into the @onnx interchange format. @onnx provides a unified graph representation of neural networks that is framework agnostic and allows for training, storing and inference of models across a wide range of supported frameworks. PyTorch models are exported to @onnx via the built-in @onnx\-export workflow (`torch.onnx.export`), while Keras exports are converted using the tf2onnx package#footnote[version 1.16.1, accessed Dec. 2025]. The resulting @onnx graphs are parsed to identify convolution nodes and extract the layer parameters required for later statistical analysis and sampling, including kernel size, stride, padding, and input/output spatial dimensions.
 
 Channel counts are inferred from the shape of the convolution weight tensor stored in the @onnx initializers, and parameter weights are dropped as they are not used further in this study. Prior to analysis, the resulting layer specifications are filtered to remove pointwise convolutions ($1 times 1$ kernels) and spatially collapsed layers ($1 times 1$ feature maps), as these represent special cases.
 
@@ -121,7 +121,7 @@ The comparison reveals at most a $5.5%$ difference in layer coverage between the
   ),
   caption: [Percentage of layers fitting device @bram by overhead factor.]
 ) <tab:memory-fitting>
-
+\
 
 While memory usage per test can be controlled as described above, total @dsp usage cannot. As configured, parallelism factors are maximized for each permutation while remaining within resource constraints. This also means that total @dsp usage for full and inference-only operating modes cannot be directly compared, as the latter allows higher parallelism factors and therefore higher @dsp usage in the forward path by not provisioning @dsp resources for the backward pass.
 
@@ -188,29 +188,40 @@ Based on the distributional analysis of feasible layers derived from ImageNet-si
 
 2. *Symmetric and moderately large channel counts.* Channel configurations tend to be symmetric ($C_"in" = C_"out"$) in approximately 72% of extracted layers, and the most common channel counts fall in the range of 200-300 input/output channels. Larger channel counts are desirable from a measurement perspective because they enable a wider range of parallelism factors and therefore better exploration of varying device hardware utilization. However, channel counts must remain within device memory constraints, particularly for the smaller Arria 10 device.
 
-3. *Device-specific resource profiles.* The two target device platforms differ substantially in available resources: the Arria 10 GX board provides approximately 5.9 MB of usable on-chip memory @IntA10, while the Agilex 7 board provides approximately 31 MB @IntAgi7. This difference necessitates device-specific test configurations to maximize resource utilization and measurement coverage on each platform. However, the relative resource utilization between the different devices should remain similar to allow for better result comparison and highlight potential trends in power usage.
+3. *Device-specific resource profiles.* The two target device platforms differ substantially in available resources: the Arria 10 GX board provides approximately 5.9 MB of usable on-chip memory, while the Agilex 7 board provides approximately 31 MB. This difference necessitates device-specific test configurations to maximize resource utilization and measurement coverage on each platform. However, the relative resource utilization between the different devices should remain similar to allow for better result comparison and highlight potential trends in power usage.
 
 === Test configuration design
 
-To systematically explore the parameter space while respecting these constraints, the study employs two measurement scenarios: *baseline* configurations on both device classes, and *special operating mode* configurations on a subset of Arria 10 baseline configurations. Together, these scenarios cover representative real-world layer geometries across a broad range of parallelism factors. The baseline configuration acts as the anchor from which variations are derived for testing.
+To systematically explore the parameter space while respecting these constraints, the study employs three measurement scenarios on Arria 10: *baseline*, *frequency-sweep*, and *special operating mode* configurations. Agilex 7 is evaluated with baseline configurations to focus measurement resources on the smaller device's resource constraints. Together, these scenarios cover representative real-world layer geometries as well as regimes that push @dsp utilization and on-chip memory usage toward device limits. The baseline configurations act as "anchors" from which variations are derived for testing.
 
-*Baseline configurations* are designed to represent the most common layer geometries observed in the distributional analysis. These configurations use moderate channel counts that fit comfortably within device memory constraints, allowing for rapid synthesis and enabling a large number of parallelism permutations. For Arria 10, the baseline uses $C_"in" = C_"out" = 88$, while for Agilex 7, the larger memory budget allows $C_"in" = C_"out" = 200$. Both configurations use a $3 times 3$ kernel and $14 times 14$ spatial resolution to cover the most common real-world configurations. For each device class, the baseline test set comprises 960 configuration-level test runs and forms the primary dataset for the parallelization optimization study.
+*Baseline configurations* are designed to represent the most common layer geometries observed in the distributional analysis. These configurations use moderate channel counts that fit comfortably within device memory constraints, allowing for rapid synthesis and enabling a large number of parallelism permutations. 
 
-*Special operating mode configurations* explore alternative execution styles on a subset of baseline configurations on Arria devices. These auxiliary test runs are conducted with @dsp multipumping and skip-center behavior enabled respectively, using identical layer geometry ($3 times 3$ kernel, $14 times 14$ spatial resolution) and baseline channel counts to enable direct comparison. The execution style is modified to isolate the impact of each operating mode on power draw and energy efficiency at fixed parallelism and frequency. Because these modes change the effective workload and execution semantics, the resulting measurements are reported separately from the baseline results.
+The baseline set forms the core of the measurement campaign and is used to establish general trends in energy behavior across a broad range of configurations. For Arria 10, the baseline uses $C_"in" = C_"out" = 88$, while for Agilex 7, the larger memory budget allows $C_"in" = C_"out" = 200$. 
 
-@tab:anchor-configs summarizes the geometric anchor configurations for each device, including the estimated memory requirements for weight storage using fp32 parameters.
+Both configurations use $3 times 3$ kernel and $14 times 14$ spatial resolution to cover the most common real-world configurations. For each device class, the baseline test set comprises 960 configuration-level test runs and forms the primary dataset for the parallelization optimization study.
+
+*Special operating mode configurations* explore alternative execution styles on a subset of baseline configurations on Arria devices. These auxiliary test runs are conducted with @dsp multipumping and center-masking behavior enabled respectively, using identical layer geometry ($3 times 3$ kernel, $14 times 14$ spatial resolution) and baseline channel counts to enable direct comparison. To isolate the effect of these operating modes on @dsp operations, they are tested in inference only mode which prevents the unaffected gradient update operations from confounding the results.
+
+The execution style is modified to isolate the impact of each operating mode on power draw and energy efficiency at fixed parallelism and frequency. Because these modes change the effective workload and execution semantics, the resulting measurements are reported separately from the baseline results.
+
+*Frequency-sweep configurations* are designed to represent the baseline behaviour at different operating frequencies. For this, the first test in the baseline configuration set is redone at a lower, and higher operaing frequency compared to the baseline set, which shows the troughput scaling behaviour of the device for different operating conditions.
+// to push @dsp and memory usage toward device limits by maximizing channel counts while staying within the selected memory constraints. These configurations enable higher parallelism factors and therefore higher hardware and memory resource utilization. This is particularly relevant for understanding the scaling behavior of energy consumption with computational load under near-saturated device resource usage. The max-channel configuration used is $C_"in" = C_"out" = 280$ for Arria 10 devices. Convolutional geometries retain the $3 times 3$ kernel and $14 times 14$ spatial dimensions used in baseline tests to isolate the effect of channel-based hardware usage and parallelism from spatial and kernel-size effects. To maximize @dsp utilization within the memory budget, these tests are performed using the inference-only operating mode described in @hardwareparams, which skips the layer's backward pass and parameter updates and therefore requires fewer memory resources.
+
+@tab:anchor-configs summarizes the geometric anchor configurations for each device and test set, including the estimated memory requirements for weight storage using fp32 parameters.
 \
 #figure(
   table(
     columns: 9,
     align: (left, left, center, center, center, center, center, center, center),
     table.header(
-      [*Device*], [*Test Set*], [$bold(k_h)$], [$bold(k_w)$], [$bold(H_"in")$], [$bold(W_"in")$], [$bold(C_"in")$], [$bold(C_"out")$], [*Memory (MB)*]
+      [*Device*], [*Test Set*], [$bold(k_h)$], [$bold(k_w)$], [$bold(H_"in")$], [$bold(W_"in")$], [$bold(C_"in")$], [$bold(C_"out")$],
     ),
-    [*Arria 10 GX*], [Baseline], [3], [3], [14], [14], [88], [88], [0.25],
-    [*Agilex 7*], [Baseline], [3], [3], [14], [14], [200], [200], [1.28],
+    [*Arria 10 GX*], [Baseline], [3], [3], [14], [14], [88], [88],
+    [], [Special op-mode], [3], [3], [14], [14], [80], [84],
+    [], [Frequency sweep], [3], [3], [14], [14], [80], [84],
+    [*Agilex 7*], [Baseline], [3], [3], [14], [14], [200], [200],
   ),
-  caption: [Anchor configurations for baseline test sets. Memory cost computed as $"Mem"_"bytes" eq C_"in" dot C_"out" dot k_h dot k_w dot 4$, representing forward-pass only memory requirements.]
+  caption: [Anchor configurations for baseline, operating-mode, and frequency-sweep test sets.]
 ) <tab:anchor-configs>
 \
 
@@ -218,7 +229,7 @@ To systematically explore the parameter space while respecting these constraints
 
 To extend coverage beyond the anchor configurations and to capture finer-grained variation in parallelism factors and hardware utilization, test runs are generated by varying channel counts around the baseline anchor. Specifically, $C_"in"$ and $C_"out"$ are independently varied within an $approx 10%$ range of the respective anchor values. This approach generates configurations with slightly different arithmetic properties, which in turn produce different parallelism factor enumerations during automated configuration generation.  The variation range is densely sampled at regular intervals around each anchor point to produce a grid of $(C_"in", C_"out")$ pairs. A complete listing of all tested permutations is provided in @appendixtested. This strategy increases the diversity of measured configurations without requiring an exhaustive grid search across the full parameter space.
 
-The variation strategy is applied primarily to the baseline test set, as this set forms the bulk of the measurement campaign. Special operating-mode configurations are tested with fewer variations due to synthesis time constraints and the ability to project power-usage trend changes from relatively fewer samples when compared to the extensive baseline test results.
+The variation strategy is applied primarily to the baseline test sets, as these form the bulk of the measurement campaign. Auxilliary tests, such as the frequency sweep, as well as special operating-mode configurations, are tested on just the first baseline test due to synthesis time constraints and the ability to project power-usage trend changes from relatively fewer samples when compared to the extensive baseline test results.
 
 === Configuration generation and parallelism enumeration
 
@@ -240,7 +251,8 @@ for some threshold $tau_"min" > 2$. This avoids channel counts that are prime or
 
 === Hardware operating parameters and experimental controls
 
-To ensure comparability across measurements, all configurations tested in this study are performed using identical hardware operating parameters for each device. For Arria 10, the operating frequency is set to 150 MHz, while for Agilex 7, it is set to 250 MHz. These frequencies represent stable operating points that have been validated during framework development and are chosen to balance power consumption against sufficient overhead to support special operating modes such as @dsp multipumping and skip-center behavior. On Arria 10, the same frequency is used for both baseline and special operating mode configurations. On Agilex 7, only baseline configurations are executed at the fixed 250 MHz operating point.
+To ensure comparability across measurements, all configurations tested in this study are performed using identical hardware operating parameters for each device. For Arria 10, the operating frequency is set to 150 MHz, while for Agilex 7, it is set to 250 MHz. These frequencies represent stable operating points that have been validated during framework development and are chosen to balance power consumption against sufficient overhead to support special operating modes such as @dsp multipumping and skip-center behavior. On Arria 10, the same frequency is used for baseline, special operating mode configurations. Frequency sweep tests are performed at 100 MHz and 200 Mhz to enable scaling behaviout at perfect 2x scaling points.
+ On Agilex 7, only baseline configurations are executed at the fixed 250 MHz operating point.
 
 To assess measurement repeatability and stability and detect potential systematic drift, a subset of baseline configurations is measured twice on each device. This is achieved by executing the same measuring pipeline twice, using the identical manifest to avoid any changes in operating modes. These measurements are exclusively used to determine the quality of the main measurements and are not used for final analysis.
 
@@ -258,19 +270,19 @@ To assess measurement repeatability and stability and detect potential systemati
 
 == Measurement procedure <sec-measurement-procedure>
 
-All tests follow a unified measurement procedure. Baseline measurement runs include layer definitions for both device classes, while special operating mode and non-baseline validation runs are executed on Arria 10 only. Layer definitions are offset based on the test's anchor layer as described above, and layers within each run are synthesized and tested together via batched child-jobs to ensure similar testing conditions. Per run, Arria 10 devices execute 80 configurations each, while Agilex 7 devices execute 120 configurations each due to the smaller number of available Agilex devices. Each synthesis batch contained two layer configurations.
+All tests follow a unified measurement procedure. Baseline measurement runs include layer definitions for both device classes, frequency-sweep, special operating mode, and non-baseline validation runs are executed on Arria 10 only. Layer definitions are offset based on the test's anchor layer as described above, and layers within each run are synthesized and tested together via batched child-jobs to ensure similar testing conditions. Per run, Arria 10 devices execute 80 configurations each, while Agilex 7 devices execute 120 configurations each due to the smaller number of available Agilex devices. Each synthesis batch contained two layer configurations.
 
-Four measurement runs were performed based on the baseline anchor layer, yielding 960 permutation measurements for the baseline layer on both Arria 10 and Agilex 7. Special operating-mode measurements and baseline validation runs were executed on Arria 10 only, with one measurement run per test set yielding 240 permutation measurements each.
+Three measurement runs were performed based on the baseline anchor layer, yielding 720 permutation measurements for the baseline layer on both Arria 10 and Agilex 7. Auxiliary tests executed on Arria 10 yielded 240 permutation measurements each.
 
 The testing control flow is consistent across all measurements. The per-configuration phase sequence and timeslots are summarized in @fig-procedure. For each synthesized layer permutation, the assigned device is flashed by the control script. Once flashing succeeds, a pause is introduced to allow the device to warm up from cold and for idle temperatures to stabilize. To account for residual heat in the device heat sinks for subsequent measurements, the warm-up time is reduced from 120 seconds for the first test to 90 seconds for all later tests. After the allotted warm-up time completes, baseline measurements are taken for 60 seconds.
 
 Power measurement is triggered after baseline measurements complete by sending each test's randomly generated seed and @rng strategy values via the @cci. A listening agent starts recording the test-finished flag of the device. Once it is received, measurements are stopped and results are recorded in CSV format. After a 5 second pause, the next permutation bitstream is flashed to the device and the control flow starts again. For this study, all tests were configured to calculate 240 seconds worth of frames on both devices. During exploration, this test duration was deemed necessary to allow device thermal conditions to settle.
 
 #figure(
-  [Measurement procedure timeline placeholder.],
+  [Measurement procedure timeline placeholder. Replace with the final timeline figure.],
   caption: [Per-configuration measurement procedure timeline with phase durations and control events.]
 ) <fig-procedure>
-
+\
 
 
 
@@ -297,7 +309,7 @@ Once measurements are completed, the raw telemetry data and layer permutation me
 #linebreak()
 #figure(
   table(
-    columns: 3,
+    columns: (0.6fr, 0.75fr, 0.75fr),
     align: (left, center, center),
     table.header(
       [*Probe*], [$"mean" F_S$], [$sigma$]
@@ -315,7 +327,7 @@ The lower power Arria 10-class devices receive their entire energy budged via a 
 To obtain comparable power values for each device class, the three power streams of Agilex 7 devices are linearly interpolated to a common timestamp base of 5 Hz and summed to obtain true total power for the device. 
 
 #figure(
-  image("../Graphics/power__by_rail_agilex.png", width: 94%),
+  image("../Graphics/power_by_rail_agilex.png", width: 94%),
   caption: [
     Agilex power probe behavior during layer computation.
   ]
@@ -323,7 +335,7 @@ To obtain comparable power values for each device class, the three power streams
 \
 *Timestamp normalization.* To enable temporal comparison across measurements, all timestamps $T$ are offset such that each measurement begins at $T = 0$. Given that phase durations (baseline, active measurement) remain constant across tests, this normalization simplifies the identification and extraction of measurement windows for baseline and active phases.
 
-*Noise characteristics and smoothing.* Raw power values exhibit significant noise and device-specific jitter. Average peak-to-peak deviations for both devices raw and unfiltered power data are shown in @tab:jitter.
+*Noise characteristics and smoothing.* Raw power values exhibit significant noise and device-specific jitter. Average peak-to-peak deviations for both devices raw and unfiltered power data are shown in @tab-jitter.
 
 To remove measurement outliers and excessive jitter while preserving fundamental power trends, Butterworth filtering is applied to the raw power trace $P(t)$. A second-order low-pass Butterworth filter was chosen for its balance between effective jitter and oscillation reduction while preserving the overall shape of the power trace. Due to their differing sampling rates, measurements from the two device classes are filtered independently using device-specific cutoff frequencies. For Arria 10 measurements, a 0.1 Hz cutoff frequency provides effective smoothing while preserving the overall power trend, while for Agilex 7 measurements, a lower cutoff frequency of 0.04 Hz is used to account for the lower sampling rate. This split reduces jitter to a minimum for both devices while preserving overall trends in the data. @rawsmootharria and @rawsmoothagilex show the effect smoothing has on the raw power trace for measurements on both devices, with baseline and active measurement phases highlighted in green.
 
@@ -358,13 +370,12 @@ The *power delta* $Delta P$ for a given configuration is defined as the differen
 $
 Delta P = P_"active" - P_"idle"
 $
-This metric captures the power consumption attributable to the layer's computation, isolated from baseline board and device power. $Delta P$ is used as the primary metric for comparing configurations across devices and parallelism settings.
+This metric captures the power consumption attributable to the layer's computation, isolated from baseline board and device power. $Delta P$ is used as the primary metric for comparing configurations across devices and parallelism settings. Configurations with $Delta P < 0.5 "W"$ are excluded from analysis as their signal falls within the residual noise floor of the measurement system.
 
 
-The collection process returns three datasets for analysis:
+The collection process returns two datasets for analysis:
 - *Smoothed time series data* for each permutation as a @json
 - *Measurement summaries* for all measurements within a test run as a CSV file that contains the main measurement parameter values for each test: averaged power values for the baseline and active phases and the total energy usage in joules for the active phase. In addition, to help layer analysis, the summary file also contains the identifier of the measured device, as well as the detailed layer configuration permutations including convolutional geometries, the tested parallelism factors and operating mode flags.
-- *Synthesis resource reports* generated by Quartus for each successfully synthesised permutation, used to verify actual @dsp and memory utilisation against the theoretical estimates derived from the parallelism parameters.
 
 
 
@@ -382,9 +393,9 @@ Several factors affect the internal and external validity of the measurements. T
 
 - *Thermal effects and drift.* During testing, device power draw increases significantly with temperature due to rising leakage current and conductor resistance in the @fpga @soc. Prolonged runs are therefore required to reach thermal equilibrium by heat soaking the device heat sink. Because on-die temperature telemetry is not consistently available across devices, temperature cannot be explicitly controlled or reported; instead, longer warm-up and measurement windows are used to reduce drift and reach a stable temperature regime. Run order is randomized to avoid coupling specific configurations with early/late thermal states.
 
-- *Scope of geometries and operating modes.* The main study focuses on convolution geometries that use small kernels and relatively low spatial resolutions and are executed in full training mode. Auxiliary operating mode tests (multipumping, skipcenter) are evaluated only on the baseline geometry and are reported separately. As a consequence, the quantitative parallelization results are most directly applicable to prevalent $3 times 3$, $14 times 14$ convolution layers under full-training execution, while the auxiliary experiments provide qualitative insight into how alternative operating conditions affect energy behavior at fixed geometry.
+- *Scope of geometries and operating modes.* The main study focuses on convolution geometries that use small kernels and relatively low spatial resolutions and are executed in full training mode. Auxiliary tests (frequency, multipumping, skipcenter) are evaluated only on one baseline geometry and are reported separately. As a consequence, the quantitative parallelization results are most directly applicable to prevalent $3 times 3$, $14 times 14$ convolution layers under full-training execution, while the auxiliary experiments provide qualitative insight into how alternative, less common operating conditions affect energy behavior at fixed geometry.
 
-- *Measurement noise and jitter.* Raw power telemetry is noisy and shows device-specific jitter. Global smoothing reduces variance but does not remove all fluctuations. @tab:jitter shows the quantized residual (post-smoothing) deviations per device for Arria and Agilex boards, with ($"p2p"$) denoting the maximum measured deviation for the measurement window. Hence, configurations with small power deltas ($Delta P < 0.3 "W"$) are excluded from analysis to avoid residual noise impacting the results. Relatively long measurement periods of 60s (Arria $approx$ 3600 samples, Agilex $approx$ 300 interpolated samples) are used to average out transient spikes in measured device power draw.
+- *Measurement noise and jitter.* Raw power telemetry is noisy and shows device-specific jitter. Global smoothing reduces variance but does not remove all fluctuations. @tab-jitter shows the quantized residual (post-smoothing) deviations per device for Arria and Agilex boards, with ($"p2p"$) denoting the maximum measured deviation for the measurement window. Hence, configurations with small power deltas ($Delta P < 0.5 "W"$) are excluded from analysis to avoid noise-dominated results. Relatively long measurement periods of 60s (Arria $approx$ 3600 samples, Agilex $approx$ 300 interpolated samples) are used to average out transient spikes in measured device power draw.
 \
 #figure(
   table(
@@ -398,18 +409,16 @@ Several factors affect the internal and external validity of the measurements. T
     [device arria1], [0.006844], [0.035202], [0.019544],
     [device arria2], [0.012737], [0.063008], [0.035408],
     [device arria3], [0.026483], [0.147329], [0.082695],
-    [Average], [0.015355], [0.081846], [0.045882],
 
     [*Agilex 7*], [], [], [],
     [device agilex1], [0.104016], [0.339557], [0.200332],
     [device agilex2], [0.008945], [0.030164], [0.017620],
-    [Average], [0.056481], [0.184861], [0.108976],
   ),
   caption: [Average post-smoothing deviation in W for all Arria 10 and Agilex 7 devices, during active measurements]
-) <tab:jitter>
+) <tab-jitter>
 \
 
-- *Device offsets and board-to-board variance.* Baseline (idle) power differs between devices by up to $approx 1.1 W$, and minor variance in cooling can shift power values. This is handled by subtracting per-run baseline power to report $Delta P$, but it limits comparability of absolute power across boards and configurations. Cross-device comparisons are therefore presented primarily in relative terms and trends rather than absolute efficiency changes.
+- *Device offsets and board-to-board variance.* Baseline (idle) power differs between devices by up to ~0.87 W for Arria and ~2.2 W for Agilex, and minor variance in cooling can shift power values. This is handled by subtracting per-run baseline power to report $Delta P$, but it limits comparability of absolute power across boards and configurations. Cross-device comparisons are therefore presented primarily in relative terms and trends rather than absolute efficiency changes.
 
 - *Synchronization and phase separation.* The telemetry stream is continuous while the experiment is phase-based (warm-up, baseline, active). Errors in phase alignment can bias averages. To mitigate this, phase transitions are controlled via explicit start/stop signals, and baseline/active windows are computed from stabilized regions, by avoiding data too close to the idle/active transition phase and omitting last 5 active seconds to avoid layer wind down artifacts.
 
