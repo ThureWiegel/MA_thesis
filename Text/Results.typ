@@ -171,8 +171,15 @@ Across all three devices, the mean absolute difference between baseline and repe
 
 === Frequency Scaling
 
-Two seperate frequency scaling tests were performed on Arria 10 devices. For this, the first basleine configuration was retested at 100 MHz and 200 MHz, in contrast to the 150 MHz used for the main testing campaign and other auxilliary tests. 
+Two separate frequency-scaling experiments were conducted on Arria 10 devices. In both cases, the first baseline configuration was remeasured at 100 MHz and 200 MHz, compared with the 150 MHz operating frequency used for the main measurement campaign and other auxiliary tests. @fig-avg-bin-freq-sweep summarises the measured energy efficiency at these operating points. Across the two sweeps, the higher-frequency measurements consistently exhibit lower energy efficiency, with an average offset of approximately $0.0012$ J/frame between the 100 MHz and 200 MHz runs. Restricted to the more stable @dsp $> 300$ range, this corresponds to an average efficiency difference of approximately 11.6% between 100 MHz and 200 MHz.
 
+The same pattern is reflected in the power measurements: the absolute $Delta P$ offset remains close to 120%, rather than the 100% expected under ideal linear scaling with frequency. This indicates a non-linear relationship between operating frequency and measured power over the tested range.
+
+
+#figure(
+  image("../Graphics/Results/general/baselineVrepeat.svg", width: 88%),
+  caption: [Average Joule/frame for first baseline configuration, at 100 MHz, 150 MHz, and 200 MHz.],
+) <fig-avg-bin-freq-sweep>
 
 
 
