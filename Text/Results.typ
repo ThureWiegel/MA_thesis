@@ -50,11 +50,11 @@ For Arria devices, 80 permutations were tested per available device and run, whi
 \
 Arria 10 devices achieved an overall synthesis success rate of 98.89% and a test success rate of 97.92%. Agilex 7 devices achieved a lower average success rate of 89.13% for synthesis and 89.00% for testing. During testing, one Arria device experienced a temporary network disconnect, interrupting one measurement run. As bitstream generation had completed successfully at the point of disconnect, measurements were restarted on the same bitstreams without requiring regeneration, and no configuration data was lost. In a small number of test runs across both device classes, the hardware completion signal was not received by the measurement client within the timeout window; in all such cases the active measurement period had elapsed and the recorded data was retained without modification. In a further subset of runs, the layer start signal failed to register on the device, meaning computation was never initiated; these runs were identified and removed by the $Delta P < 0.3$ W filtering step described in @sec-metrics, as uninitiated layers produced no measurable change in power draw from their idle state.
 
-Per-run campaign duration averaged 956 minutes ($approx$ 15.9 hours) on Arria 10 and 3552 minutes ($approx$ 59.2 hours) on Agilex 7, a 3.7$times$ increase attributable primarily to longer @hdl generation and synthesis times on the larger Agilex fabric; hardware testing time was similar in absolute terms across both platforms at approximately 8.2 and 7.3 minutes per permutation respectively.
+Per-run campaign duration averaged 956 minutes ($approx$ 15.9 hours) on Arria 10 and 3552 minutes ($approx$ 59.2 hours) on Agilex 7, a 3.7$times$ increase attributable primarily to longer @hdl generation and synthesis times on the larger Agilex fabric; hardware testing duration was comparable in absolute terms across both platforms at approximately 8.2 and 7.3 minutes per permutation respectively.
 
 === Power Characteristics <sec-power-characteristics>
 
-To characterise inter-device measurement variability, a validation run was performed that tested same configuration on all available devices. @tab-power-characteristics summarises the resulting idle and peak active power observed during these validation runs. Arria 10 devices exhibited a mean idle power of 21.12-21.99 W, with an inter-device spread of approximately 0.87 W. Agilex 7 devices showed a higher mean idle power of 31.95-34.11 W, reflecting the larger fabric and associated static power draw, with a wider inter-device spread of approximately 2.2 W. Peak active power reached 30.06-30.68 W on Arria 10 and 78.59-79.09 W on Agilex 7, corresponding to the highest-parallelism configurations measured on each platform.
+To characterise inter-device measurement variability, a validation run was performed that tested the same configuration on all available devices of each class. @tab-power-characteristics summarises the resulting idle and peak active power observed during this validation run. Arria 10 devices exhibited a mean idle power of 21.12-21.99 W, with an inter-device spread of approximately 0.87 W. Agilex 7 devices showed a higher mean idle power of 31.95-34.11 W, reflecting the larger fabric and associated static power draw, with a wider inter-device spread of approximately 2.2 W. Peak active power reached 30.06-30.68 W on Arria 10 and 78.59-79.09 W on Agilex 7, corresponding to the highest-parallelism configurations measured on each platform.
 
 #figure(
   table(
@@ -77,15 +77,15 @@ To characterise inter-device measurement variability, a validation run was perfo
   caption: [Mean idle power, peak active power, and peak power increase per device across baseline measurement runs.],
 ) <tab-power-characteristics>
 \
-@fig-power-scatter-arria, @fig-power-scatter-agilex show measured $Delta P$ plotted against configured @dsp count for all valid Arria 10 and Agilex 7 baseline configurations respectively. $Delta P$ increases consistently with @dsp count, with a linear trend visible across the full utilisation range. Within each @dsp bracket, a spread of $Delta P$ values is observed; this spread is the subject of the detailed analysis in @sec-lr-asymmetry and @sec-spatial-par. @tab-device-stats summarises the full $Delta P$ distribution statistics per device. Of note is the observed measurement cutoff for Agilex devices at $approx 60%$ of available @dsp blocks. This cutoff is not present on Arria devices, indicating device-specific constraints during HDL-generation.
+@fig-power-scatter-arria and @fig-power-scatter-agilex show measured $Delta P$ plotted against their configured @dsp count for all valid Arria 10 and Agilex 7 baseline configurations respectively. $Delta P$ increases consistently with @dsp count, with a linear trend visible across the full utilisation range. Within each @dsp bracket, a proportional spread of $Delta P$ values is observed. @tab-device-stats summarises the full $Delta P$ distribution statistics per device. Of note is the observed measurement cutoff for Agilex devices at $approx 60%$ of available @dsp blocks. This cutoff is not present on Arria devices, indicating device-specific constraints during HDL-generation.
 
 #figure(
-  image("../Graphics/Results/general/power-scatter-arria.png", width: 100%),
+  image("../Graphics/Results/general/power-scatter-arria.pdf", width: 100%),
   caption: [Measured power increase ($Delta P$) versus @dsp count for all valid baseline configurations on Arria 10 devices. Each point represents one permutation; colours indicate the measurement run (baseline1, baseline2, and baseline3).],
 ) <fig-power-scatter-arria>
 \
 #figure(
-  image("../Graphics/Results/general/power-scatter-agilex.png", width: 100%),
+  image("../Graphics/Results/general/power-scatter-agilex.pdf", width: 100%),
   caption: [Measured power increase ($Delta P$) versus @dsp count for all valid baseline configurations on Agilex 7 devices. Each point represents one permutation; colours indicate the measurement run (baseline1, baseline2, and baseline3).],
 ) <fig-power-scatter-agilex>
 \
@@ -110,6 +110,12 @@ To characterise inter-device measurement variability, a validation run was perfo
   caption: [Per-device $Delta P$ statistics for baseline configurations after $Delta P < 0.3$ W filtering.],
 ) <tab-device-stats>
 \
+Across both devices, the measured energy consumption per frame $E_"frame"$ as defined in @sec-metrics ranges from $approx 0.22 J/"frame"$ to $approx 0.0064 J/"frame"$ for Arria devices. On Agilex devices, $E_"frame"$ ranges from $approx 10.11 J/"frame"$ to $approx 0.0049 J/"frame"$. On both devices, The energy cost per frame is monotonically decreasing with higher resourece utilization, indicating higher operating efficiency near full device utilization. @fig-joule-frame-arria illustrates this relationship for Arria 10 devices, showing the near exponential trend of decreasing $E_"frame"$ with increasing @dsp count. The same trend is observed on Agilex 7 devices, albeit with a steeper initial decline and a more pronounced tail at high @dsp counts, reflecting the higher absolute power draw and increased device energy consumption overhead.
+
+#figure(
+  image("../Graphics/Results/general/joule-frame-arria.pdf", width: 100%),
+  caption: [Measured energy efficiency in J/frame for Arria devices, across the measured @dsp range.],
+) <fig-joule-frame-arria>
 
 === DSP Utilisation Overhead
 
@@ -174,7 +180,6 @@ Across all three devices, the mean absolute difference between baseline and repe
 Two separate frequency-scaling experiments were conducted on Arria 10 devices. In both cases, the first baseline configuration was remeasured at 100 MHz and 200 MHz, compared with the 150 MHz operating frequency used for the main measurement campaign and other auxiliary tests. @fig-avg-bin-freq-sweep summarises the measured energy efficiency at these operating points. Across the two sweeps, the higher-frequency measurements consistently exhibit lower energy efficiency, with an average offset of approximately $0.0012$ J/frame between the 100 MHz and 200 MHz runs. Restricted to the more stable @dsp $> 300$ range, this corresponds to an average efficiency difference of approximately 11.6% between 100 MHz and 200 MHz.
 
 The same pattern is reflected in the power measurements: the absolute $Delta P$ offset remains close to 120%, rather than the 100% expected under ideal linear scaling with frequency. This indicates a non-linear relationship between operating frequency and measured power over the tested range.
-
 
 #figure(
   image("../Graphics/Results/general/baselineVrepeat.svg", width: 88%),
@@ -332,29 +337,31 @@ with $R^2 = 0.900$ across the measured domain $x in [1, 303]$. The positive quad
 
 == Special Operating Modes <sec-opmodes>
 
-Two alternative operating modes were evaluated on a subset of the Arria 10 baseline configurations: @dsp *multipumping* and *skipcenter*. As described in @sec-measurement-procedure, each mode is applied to the same set of layer geometries and parallelism factors as the baseline, so that any difference in $Delta P$ is attributable solely to the change in operating mode rather than to a change in hardware resource allocation. The two modes represent opposite modifications to the convolution's execution: multipumping increases the effective throughput of each @dsp block by running it at twice the device clock frequency, whereas skipcenter reduces the arithmetic workload by omitting the multiply-accumulate operation for the center pixel of each 3$times$3 kernel. Both evaluations use the same binning and filtering as the general results: per-device means are computed within 50-DSP-wide bins, and results are compared against the matched baseline bins.
+Two alternative operating modes were evaluated on a subset of Arria 10 baseline configurations: @dsp *multipumping* and *skipcenter*. As described in @sec-measurement-procedure, each mode is applied to the same set of layer geometries and parallelism factors as the baseline, so that any difference in energy efficiency is attributable solely to the change in operating mode rather than to a change in hardware resource allocation. The two modes represent opposite modifications to the convolution's execution: multipumping increases @dsp troughput by running blocks at twice the device clock frequency, whereas skipcenter reduces the arithmetic workload by omitting the multiply-accumulate operation for the center pixel of each 3$times$3 kernel. As outlined in @sec-fpga-dsp, the present implementation halves the number of @dsp blocks with multipumping enabled, keeping the expected troughput the same as for the baseline configuration. Since all operating modes directly measure the effect of changes in @dsp usage, all tests including the baseline were conducted in inference only mode, which removes the unaffected parameter update phase from the results. Both evaluations use the same binning and filtering as the general results: per-device means are computed within 50-DSP-wide bins, and results are compared against the matched baseline bins.
 
-=== Skipcenter
+=== Center masking
 
-The center-masked convolution mode omits the center-pixel multiply-accumulate in each 3$times$3 convolution kernel, reducing required @dsp operations by one ninth at fixed parallelism.
+The center-masked convolution mode omits the center-pixel multiply-accumulate in each 3$times$3 convolution kernel, reducing required @dsp operations and the associated memory access by one ninth at fixed parallelism. 
 
-@fig-avg-bin-dsp-skipcenter shows the per-bin comparison of $Delta P$ between the baseline and skipcenter configurations. Skipcenter consistently reduces $Delta P$ across all 24 overlapping bins, with an average absolute reduction of 2.167 W ($-$58.2%). The two lowest bins show smaller reductions ($-$24.6% and $-$17.0%), consistent with the noise-floor effect at low absolute $Delta P$ seen throughout the results. Above @dsp $approx$ 100, both the absolute reduction and the percentage saving stabilise, with the percentage remaining in the range of $-$44% to $-$71% and showing no systematic trend across the @dsp range.
+@fig-avg-bin-energy-skipcenter shows the per-bin comparison of $E_"frame"$ between the baseline and center maskied configurations. Center masking reduces energy consumpterion by an average of 27.94% across the full @dsp range, with more pronounced absolute savings at lower @dsp counts. Measured $Delta P$ remains the same between baseline and center masking runs as the latter achieves higher troughput at fixed @dsp count.
+
 
 #figure(
-  image("../Graphics/Results/Special opmodes/fig-avg-bin-dsp-skipcenter.png", width: 92%),
-  caption: [Per-bin comparison of mean $Delta P$ for baseline and skipcenter configurations on Arria 10, binned by theoretical @dsp count. Skipcenter reduces power draw in every bin; the absolute gap widens with @dsp count while the percentage reduction stabilises above @dsp $approx$ 100.],
-) <fig-avg-bin-dsp-skipcenter> 
+  image("../Graphics/Results/Special opmodes/fig-avg-bin-energy-skipcenter.pdf", width: 92%),
+  caption: [Per-bin comparison of mean $Delta P$ for baseline and centerm masked configurations on Arria 10, binned by theoretical @dsp count. Skipcenter reduces power draw in every bin; the absolute gap widens with @dsp count while the percentage reduction stabilises above @dsp $approx$ 100.],
+) <fig-avg-bin-energy-skipcenter> 
 \
 === Multipumping
 
 @dsp multipumping assigns each @dsp block to a dedicated clock domain running at $2 times f_"clk"$, doubling the effective compute throughput per @dsp block without changing the number of instantiated blocks. In the @nada framework, multipumping is used to halve the required @dsp count at equivalent throughput: a layer requiring $N$ @dsp blocks in baseline mode requires only $N\/2$ with multipumping enabled @KKS24. In this measurement setup, the number of processed frames was held constant and the @dsp allocation was unchanged, so the experiment does not report throughput scaling; it isolates the power overhead of enabling multipumping at fixed workload and fixed configured @dsp count.
 
-@fig-avg-bin-dsp-mp shows the per-bin comparison between baseline and multipumped $Delta P$. Multipumping increases power draw across all 24 bins, with an average absolute overhead of 0.720 W (+20.1%). As with skipcenter, the lowest two bins diverge from the general trend (6.6% and 10.1% overhead at @dsp = 0 and 50 respectively), consistent with the noise-floor effect at low absolute $Delta P$. Above @dsp $approx$ 100, the percentage overhead is broadly stable in the range of 16-29% with no systematic trend. The @dsp = 250 bin is an outlier at 31.3%, but given the variability across neighbouring bins this is likely a sampling artefact.
+@fig-avg-bin-energy-mp shows per bin $E_"frame"$ comparison between baseline and multipumped configurations. Especially in more stable high-@dsp regimes no measurable difference in energy efficiency. At lower @dsp use, some efficiency improvements compard to baseline, but this is likely a noise-floor effect as the absolute $Delta P$ values are lowesr in this region. Between baseline and multipumped tests, $Delta P$ is consitently $approx 26.2%$ higher for multipumped configurations, with no clear trend across the @dsp range.
 
 #figure(
-  image("../Graphics/Results/Special opmodes/fig-avg-bin-dsp-mp.png", width: 92%),
+  image("../Graphics/Results/Special opmodes/fig-avg-bin-energy-mp.pdf", width: 92%),
   caption: [Per-bin comparison of mean $Delta P$ for baseline and multipumped configurations on Arria 10. Multipumping increases power draw in every bin; the absolute gap grows with @dsp count while the percentage overhead stabilises above @dsp $approx$ 100.],
-) <fig-avg-bin-dsp-mp>
+) <fig-avg-bin-energy-mp>
 \
+
 
 
