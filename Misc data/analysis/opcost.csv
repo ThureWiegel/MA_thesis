@@ -1,0 +1,7 @@
+operation,cost
+Integer addition, 0.10
+Floating multiplication, 3.70
+SRAM read 8kb, 5.00
+SRAM read 32kb, 20.00
+SRAM read 1MB, 100.00
+DRAM access, 2000.00

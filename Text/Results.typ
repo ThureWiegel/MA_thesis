@@ -126,7 +126,7 @@ $
 and the real design @dsp count reported by Quartus following synthesis, for a representative sample of Arria 10 configurations spanning the full utilisation range. The full set of values is tabulated in @appendix-dsp-overhead.
 
 #figure(
-  image("../Graphics/Results/general/fig-dsp-overhead.pdf", width: 88%),
+  image("../Graphics/Results/general/dsp_overhead_comparison.pdf", width: 88%),
   caption: [Configured versus synthesised @dsp count for representative Arria 10 configurations. The gap between lines represents synthesis overhead not captured by the theoretical estimate.],
 ) <fig-dsp-overhead>
 \
@@ -135,6 +135,9 @@ For configurations with a configured @dsp count below approximately 1000, the ov
 An equivalent overhead analysis was performed for the Agilex 7 devices; however, the resulting values are anomalous and cannot be interpreted within the same framework. Reported synthesised @dsp counts deviate from the theoretical estimate in both directions without a consistent trend, including cases where actual utilisation is reported as substantially higher than theoretical and others where it falls to near zero. Neither direction is consistent with the corresponding $Delta P$ measurements, which show a monotonically increasing trend with theoretical @dsp count similar in character to Arria 10.
 
 === Measurement Repeatability
+
+power : as shown
+energy: 0.25% absolute difference in bin energy consumption
 
 To assess the repeatability of the measurement framework and the consistency of the layer's hardware implementation, the first baseline configuration set was re-synthesised and re-measured on all Arria 10 devices in a dedicated validation run. No equivalent validation run was conducted for Agilex 7; repeatability on that platform is inferred from the internal consistency of the $Delta P$ trends across the measurement campaign. @tab-validation-baseline summarises the $Delta P$ statistics for each Arria 10 device across the baseline and repeat runs, along with the absolute mean and median differences.
 
@@ -179,16 +182,15 @@ Across all three devices, the mean absolute difference between baseline and repe
 
 Two separate frequency-scaling experiments were conducted on Arria 10 devices. In both cases, the first baseline configuration was remeasured at 100 MHz and 200 MHz, compared with the 150 MHz operating frequency used for the main measurement campaign and other auxiliary tests. @fig-avg-bin-freq-sweep summarises the measured energy efficiency at these operating points. Across the two sweeps, the higher-frequency measurements consistently exhibit lower energy efficiency, with an average offset of approximately $0.0012$ J/frame between the 100 MHz and 200 MHz runs. Restricted to the more stable @dsp $> 300$ range, this corresponds to an average efficiency difference of approximately 11.6% between 100 MHz and 200 MHz.
 
-The same pattern is reflected in the power measurements: the absolute $Delta P$ offset remains close to 120%, rather than the 100% expected under ideal linear scaling with frequency. This indicates a non-linear relationship between operating frequency and measured power over the tested range.
+The same pattern is reflected in the power measurements: the absolute $Delta P$ offset remains close to 89%, rather than the 100% expected under ideal linear scaling with frequency. This indicates a non-linear relationship between operating frequency and measured power over the tested range.
 
 #figure(
-  image("../Graphics/Results/general/baselineVrepeat.svg", width: 88%),
+  image("../Graphics/Results/general/100V200MHz.pdf", width: 88%),
   caption: [Average Joule/frame for first baseline configuration, at 100 MHz, 150 MHz, and 200 MHz.],
 ) <fig-avg-bin-freq-sweep>
 
 
-
-
+Energy 200MHZ - average approx 107.512% increase over 100MHz energy per frame
 
 
 
@@ -337,7 +339,7 @@ with $R^2 = 0.900$ across the measured domain $x in [1, 303]$. The positive quad
 
 == Special Operating Modes <sec-opmodes>
 
-Two alternative operating modes were evaluated on a subset of Arria 10 baseline configurations: @dsp *multipumping* and *skipcenter*. As described in @sec-measurement-procedure, each mode is applied to the same set of layer geometries and parallelism factors as the baseline, so that any difference in energy efficiency is attributable solely to the change in operating mode rather than to a change in hardware resource allocation. The two modes represent opposite modifications to the convolution's execution: multipumping increases @dsp troughput by running blocks at twice the device clock frequency, whereas skipcenter reduces the arithmetic workload by omitting the multiply-accumulate operation for the center pixel of each 3$times$3 kernel. As outlined in @sec-fpga-dsp, the present implementation halves the number of @dsp blocks with multipumping enabled, keeping the expected troughput the same as for the baseline configuration. Since all operating modes directly measure the effect of changes in @dsp usage, all tests including the baseline were conducted in inference only mode, which removes the unaffected parameter update phase from the results. Both evaluations use the same binning and filtering as the general results: per-device means are computed within 50-DSP-wide bins, and results are compared against the matched baseline bins.
+Two alternative operating modes were evaluated on a subset of Arria 10 baseline configurations: @dsp *multipumping* and *center masking*. As described in @sec-measurement-procedure, each mode is applied to the same set of layer geometries and parallelism factors as the baseline, so that any difference in energy efficiency is attributable solely to the change in operating mode rather than to a change in hardware resource allocation. The two modes represent opposite modifications to the convolution's execution: multipumping increases @dsp troughput by running blocks at twice the device clock frequency, whereas skipcenter reduces the arithmetic workload by omitting the multiply-accumulate operation for the center pixel of each 3$times$3 kernel. As outlined in @sec-fpga-dsp, the present implementation halves the number of @dsp blocks with multipumping enabled, keeping the expected troughput the same as for the baseline configuration. Since all operating modes directly measure the effect of changes in @dsp usage, all tests including the baseline were conducted in inference only mode, which removes the unaffected parameter update phase from the results. Both evaluations use the same binning and filtering as the general results: per-device means are computed within 50-DSP-wide bins, and results are compared against the matched baseline bins.
 
 === Center masking
 
@@ -346,11 +348,14 @@ The center-masked convolution mode omits the center-pixel multiply-accumulate in
 @fig-avg-bin-energy-skipcenter shows the per-bin comparison of $E_"frame"$ between the baseline and center maskied configurations. Center masking reduces energy consumpterion by an average of 27.94% across the full @dsp range, with more pronounced absolute savings at lower @dsp counts. Measured $Delta P$ remains the same between baseline and center masking runs as the latter achieves higher troughput at fixed @dsp count.
 
 
+
 #figure(
   image("../Graphics/Results/Special opmodes/fig-avg-bin-energy-skipcenter.pdf", width: 92%),
   caption: [Per-bin comparison of mean $Delta P$ for baseline and centerm masked configurations on Arria 10, binned by theoretical @dsp count. Skipcenter reduces power draw in every bin; the absolute gap widens with @dsp count while the percentage reduction stabilises above @dsp $approx$ 100.],
 ) <fig-avg-bin-energy-skipcenter> 
 \
+- 0.753% average increase in energy consumption copared to baseline with skipcenter
+
 === Multipumping
 
 @dsp multipumping assigns each @dsp block to a dedicated clock domain running at $2 times f_"clk"$, doubling the effective compute throughput per @dsp block without changing the number of instantiated blocks. In the @nada framework, multipumping is used to halve the required @dsp count at equivalent throughput: a layer requiring $N$ @dsp blocks in baseline mode requires only $N\/2$ with multipumping enabled @KKS24. In this measurement setup, the number of processed frames was held constant and the @dsp allocation was unchanged, so the experiment does not report throughput scaling; it isolates the power overhead of enabling multipumping at fixed workload and fixed configured @dsp count.
@@ -363,5 +368,6 @@ The center-masked convolution mode omits the center-pixel multiply-accumulate in
 ) <fig-avg-bin-energy-mp>
 \
 
+- 25.470% average increase in energy consmption copared to baseline with mp
 
 

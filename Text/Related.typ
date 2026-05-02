@@ -8,7 +8,7 @@ As established in @sec-cnn and @sec-hardware-mapping, the primary energy cost in
 // Energy hierarchy figure placeholder: horizontal or vertical bar chart showing energy cost per operation in 45 nm CMOS. Bars (log scale): 32-bit integer ADD (~0.1 pJ), 32-bit float multiply (~3.7 pJ), 32-bit SRAM read 8 kB (~5 pJ), 32-bit SRAM read 32 kB (~20 pJ), 32-bit SRAM read 1 MB (~100 pJ), 32-bit DRAM access (~1300-2600 pJ). Source data from Horowitz 2014 keynote @Hor14, presentation style adapted from @Sze17 Figure 1.5.
 
 #figure(
-	image("../Graphics/EnergyCostsOperations.pdf", width: 88%),
+	image("../Graphics/operationM_costs.pdf", width: 88%),
 	caption: [Energy cost per operation across the memory hierarchy in 45 nm CMOS, based on data from @Hor14. The two to three orders of magnitude gap between arithmetic and @dram access underlies the data-movement dominance discussed throughout this chapter.
 	TODO: replace with proper, make log scale]
 ) <fig-energy-hierarchy>
