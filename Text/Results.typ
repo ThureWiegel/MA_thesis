@@ -177,11 +177,11 @@ Across all three devices, the mean absolute difference between baseline and repe
 
 === Frequency Scaling
 
-Two separate frequency-scaling measurment runs were conducted on Arria 10 devices, where the first baseline configuration was remeasured at 100 MHz and 200 MHz respectively, compared with the 150 MHz operating frequency used for the main measurement campaign and other auxiliary tests. @fig-avg-bin-freq-sweep summarises the measured energy efficiency at these operating points. Higher operating frequency consistently results in better energy efficiency: on average, $E_"frame"$ at 200 MHz is approximately 46% lower than at 100 MHz across the full @dsp range.
+Two frequency-scaling measurement runs were conducted on Arria 10 devices, remeasuring the first baseline configuration at 100 MHz and 200 MHz respectively, compared with the 150 MHz operating frequency used for the main campaign. In both runs the layer was kept continuously active throughout the measurement window by scaling the total number of calculated frames, ensuring that $Delta P$ reflects steady-state active compute power at each frequency. @fig-avg-bin-freq-sweep summarises the measured energy efficiency at these two operating points. Higher frequency consistently yields better energy efficiency: $E_"frame"$ at 200 MHz is on average 43.47% lower than at 100 MHz across the full @dsp range. This occurs despite $Delta P$ more than doubling at 200 MHz (+114.6%), as the halved frame time reduces the total device energy accumulated per frame across both active and idle power components.
 
 #figure(
   image("../Graphics/Results/general/100v200sweep.pdf", width: 88%),
-  caption: [Average $E_"frame"$ (J/frame) for the first baseline configuration at 100 MHz and 200 MHz on Arria 10.],
+  caption: [Average $E_"frame"$ (J/frame) for the first baseline configuration at 100 MHz and 200 MHz on Arria 10. Both runs kept the layer continuously active throughout the measurement window.],
 ) <fig-avg-bin-freq-sweep>
 
 
