@@ -374,11 +374,11 @@ Delta P = P_"active" - P_"idle"
 $
 $Delta P$ captures the instantaneous power draw attributable to the layer's computation, isolated from static board and device power. It is the relevant metric for configurations that must satisfy a power budget or thermal constraint, where peak power draw determines feasibility regardless of how much useful work is performed. Configurations with $Delta P < 0.5 "W"$ are excluded from analysis as their signal falls within the residual noise floor of the measurement system.
 
-The *energy efficiency* $E_"frame"$ is defined as the energy consumed per processed frame:
+The *energy efficiency* $Delta E_"frame"$ is defined as the energy consumed per processed frame:
 $
-E_"frame" = Delta P / "frames"
+Delta E_"frame" = Delta P / "frames"
 $
-where $"frames"$ is the layer's frame rate in frames per second as devined in @sec-cci, $f_"clk"$ is the device clock frequency in MHz, and $"CPF"$ (cycles per frame) is the number of clock cycles required to process one frame, derived analytically from the layer geometry and configured parallelism factors during layer generation. $E_"frame"$ captures energy efficiency normalised to the amount of useful work performed.
+where $"frames"$ is the layer's frame rate in frames per second as devined in @sec-cci, $f_"clk"$ is the device clock frequency in MHz, and $"CPF"$ (cycles per frame) is the number of clock cycles required to process one frame, derived analytically from the layer geometry and configured parallelism factors during layer generation. $Delta E_"frame"$ captures energy efficiency normalised to the amount of useful work performed.
 
 
 The collection process returns two datasets for analysis:
