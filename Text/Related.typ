@@ -67,7 +67,7 @@ The @nada tool flow consists of four main stages: planning, implementation (gene
 The hardware infrastructure underlying this flow was originally developed in @Ste20, which provides the low-level accelerator shell (a @cci, a high-speed data bus, and a 40~Gb/s RoCEv2/UDP network interface) that @nada builds on for inter-device communication @KKS24. A subsequent open-source generalisation of the framework, TESSERA, formalises this infrastructure into a reusable SpinalHDL library with a hardware abstraction layer supporting multiple device families and an explicit RoCEv2 network stack.
 
 #figure(
-	[NADA workflow figure placeholder: planning -> generation -> synthesis -> deployment -> measurement],
+	image("../Graphics/NadaFlow.drawio.pdf", width: 105%),
 	caption: [The @nada workflow as described in @KKS24.]
 ) <fig-nada-workflow>
 \

@@ -12,7 +12,7 @@ The framework automates the testing process. Layer specifications provided by th
 This chapter examines the framework's hardware components, control infrastructure, measurement protocols, and test execution flow. @framefig illustrates the end-to-end architecture and data flow within the framework. It highlights the modular design that splits the measurement control client from the hardware generation pipeline, and the limited direct interaction between the framework and the @fpga devices during testing.
 
 #figure(
-  image("../Graphics/testDiagram.drawio.pdf", width: 90%),
+  image("../Graphics/testDiagram.drawio.pdf", width: 100%),
   caption: [The measurement framework architecture]
 ) <framefig>
 \
@@ -166,12 +166,12 @@ Each test is divided into distinct phases: flashing, passive warm-up, passive ba
 
 Following warm-up, a baseline (idle) measurement is taken. For each configuration, the device is first kept idle while the measurement client records power values from the telemetry stream. This baseline is later used to calculate the impact different layer configurations have on the power increase and to detect anomalous operating conditions. At the end of the baseline phase, the client sends a 32 bit seed value and generation strategy for the random number generators via the @cci and issues a start signal to initiate the actual computation.
 
-The duration of the active test phase is configured per layer in the @json manifest and is expressed in seconds. During this period, the client continuously records power and status data while monitoring the finish signal returned by the hardware. Once the finish signal is received, the client stops the measurement, terminates the connection for the current configuration, and proceeds to flash the next bitstream to the device. The test duration is freely configurable, although longer test durations are preferred because they improve statistical robustness and allow the system to remain in a thermally stable region. 
+The duration of the active test phase is configured per layer in the @json manifest and is expressed in seconds. During this period, the client continuously records power and status data while monitoring the finish flag returned by the hardware. Once the finish signal is received, the client stops the measurement, terminates the connection for the current configuration, and proceeds to flash the next bitstream to the device. The test duration is freely configurable, although longer test durations are preferred because they improve statistical robustness and allow the system to remain in a thermally stable region. 
 
 This chapter focuses on the design and implementation of the measurement framework and underlying hardware. The concrete measurement parameters, including timings, measurement windows, and data-processing procedures used, are specified in the methodology chapter.
 
 #figure(
-  image("../Graphics/measurementFlow.drawio.pdf", width: 90%),
+  image("../Graphics/measurementFlow.drawio.pdf", width: 100%),
   caption: [Per-configuration measurement flow and control handoff between client and device.]
 ) <fig-measurement-flow>
 \
