@@ -171,7 +171,7 @@ The duration of the active test phase is configured per layer in the @json manif
 This chapter focuses on the design and implementation of the measurement framework and underlying hardware. The concrete measurement parameters, including timings, measurement windows, and data-processing procedures used, are specified in the methodology chapter.
 
 #figure(
-  [Measurement flow figure placeholder. Replace with final flow diagram.],
+  image("../Graphics/measurementFlow.drawio.pdf", width: 90%),
   caption: [Per-configuration measurement flow and control handoff between client and device.]
 ) <fig-measurement-flow>
 \
