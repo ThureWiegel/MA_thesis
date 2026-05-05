@@ -10,9 +10,50 @@
 == Layer Manifest example <appendixmanifest>
 
 #figure(
-  image("../Graphics/Appendix/ManifestExample.png", width: 80%),
-  caption: [Example layer manifest for a convolution layer, showing the specification of layer parameters, parallelism configurations, and operating mode variants.
-  TODO: replace with code block]
+  ```json
+  {
+      "models": [
+          {
+              "name": "arria-baseline-sc-inf-1",
+              "device": "arria10gx1150",
+              "shape": [14, 14,  80],
+              "right_channels": 84,
+              "parameters": {
+                  "kernel_shape": [3, 3],
+                  "stride": [1, 1],
+                  "pre_pads": [1, 1],
+                  "post_pads": [1, 1],
+                  "use_multipumping": false,
+                  "inference_only": true,
+                  "skipcenter": true
+              },
+              "time": 240,
+              "frequency": 150
+          },
+          {
+              "name": "arria-baseline-sc-inf-2",
+              "device": "arria10gx1150",
+              "shape": [14, 14, 84],
+              "right_channels": 84,
+              "parameters": {
+                  "kernel_shape": [3, 3],
+                  "stride": [1, 1],
+                  "pre_pads": [1, 1],
+                  "post_pads": [1, 1],
+                  "use_multipumping": false,
+                  "inference_only": true,
+                  "skipcenter": true
+              },
+              "time": 240,
+              "frequency": 150
+          }
+      ],
+      "filters": {
+          "spatial_par": 4
+      }
+  }
+  ```,
+  caption: [Example layer manifest in JSON format, showing the specification of layer parameters, parallelism configurations, and operating mode variants. The manifest allows for control over the operating frequency, total test time, and filters such as fixed spatial or channel parallelism across all layers.]
 )
 
 == Models extracted <appendixmodels>
