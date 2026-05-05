@@ -110,11 +110,11 @@ The convolution loop nest spans seven dimensions: batch ($N$), output channels (
 
 Three dimensions of the loop nest are unrolled in practice, each corresponding to a named parallelism factor @ZLS15 @MCL17:
 
-$P_"in"$ (_input channel parallelism_) unrolls the $C_"in"$ loop, instantiating $P_"in"$ parallel @dsp\-backed compute paths. Each path multiplies one input activation by one weight value and accumulates the result into a running partial sum.
+*$P_"in"$* (_input channel parallelism_) unrolls the $C_"in"$ loop, instantiating $P_"in"$ parallel @dsp\-backed compute paths. Each path multiplies one input activation by one weight value and accumulates the result into a running partial sum.
 
-$P_"out"$ (_output channel parallelism_) unrolls the $C_"out"$ loop, replicating the $P_"in"$ compute paths $P_"out"$ times. Each group of $P_"in"$ paths accumulates into a distinct output channel, with partial sums held in accumulator registers until a full output position is complete and the result is emitted and buffered in on-chip memory.
+*$P_"out"$* (_output channel parallelism_) unrolls the $C_"out"$ loop, replicating the $P_"in"$ compute paths $P_"out"$ times. Each group of $P_"in"$ paths accumulates into a distinct output channel, with partial sums held in accumulator registers until a full output position is complete and the result is emitted and buffered in on-chip memory.
 
-$P_"spatial"$ (_spatial parallelism_) unrolls the $O_w$ dimension, reading $P_"spatial"$ pixel positions along a single input row in parallel, up to a maximum of $W_"out"$ (the full row width). The row dimension $O_h$ is still iterated, while channel unrolling is controlled independently by $P_"in"$ and $P_"out"$.
+*$P_"spatial"$* (_spatial parallelism_) unrolls the $O_w$ dimension, reading $P_"spatial"$ pixel positions along a single input row in parallel, up to a maximum of $W_"out"$ (the full row width). The row dimension $O_h$ is still iterated, while channel unrolling is controlled independently by $P_"in"$ and $P_"out"$.
 
 @dsp usage and therefore computational troughput scales directly with the product $P_"in" times P_"out" times P_"spatial"$, making @dsp availability the primary binding resource constraint on parallelism @ZLS15 @MCL17: 
 $

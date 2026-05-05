@@ -165,7 +165,7 @@ The preceding sections establish that @fpga @cnn acceleration is a technically m
 	),
 	caption: [Identified gaps and corresponding thesis contributions.]
 ) <tab-gap-contribution-map>
-#align(center)[`\`] 
+\
 
 Accordingly, this thesis contributes an fp32, energy-indexed configuration dataset derived from automated layer-level measurements on two Intel @fpga platforms, implemented as an extension of the @nada generation-and-execution pipeline @KKS24. The dataset covers both inference and training execution modes, spans a systematic range of parallelism configurations per layer, and is produced under a single measurement protocol that ensures internal comparability across all reported results.
 

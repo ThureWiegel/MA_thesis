@@ -177,13 +177,13 @@ Across all three devices, the mean absolute difference between baseline and repe
 
 === Frequency Scaling
 
-Two frequency-scaling measurement runs were conducted on Arria 10 devices, remeasuring the first baseline configuration at 100 MHz and 200 MHz respectively, compared with the 150 MHz operating frequency used for the main campaign. In both runs the layer was kept continuously active throughout the measurement window by scaling the total number of calculated frames, ensuring that $Delta P$ reflects steady-state active compute power at each frequency without idle-time contamination. @fig-avg-bin-freq-sweep summarises the measured $Delta P$ and $Delta E_"frame"$ at these two operating points. Moving from 100 MHz to 200 MHz more than doubles $Delta P$ (+107.6%), while $Delta E_"frame"$ increases by only 3.8%. The power increase is super-linear relative to the frequency ratio, exceeding what a simple linear dynamic power model ($P prop f$) would predict. The near-neutrality of $Delta E_"frame"$ follows directly from the frequency ratio: doubling $f_"clk"$ halves $t_"frame" = "CPF" \/ f_"clk"$ while $Delta P$ increases by approximately the same factor, leaving $Delta E_"frame" = Delta P times t_"frame"$ approximately unchanged.
+Two frequency-scaling measurement runs were conducted on Arria 10 devices, remeasuring the first baseline configuration at 100 MHz and 200 MHz respectively, compared with the 150 MHz operating frequency used for the main campaign. In both runs the layer was kept continuously active throughout the measurement window by scaling the total number of calculated frames, ensuring that $Delta P$ reflects steady-state active compute power at each frequency without idle-time contamination. @fig-avg-bin-freq-sweep summarises the measured $Delta P$ at these two operating points. Moving from 100 MHz to 200 MHz more increases $Delta P$ by +107.6%, while $Delta E_"frame"$ increases by only 3.8%. The power increase is super-linear relative to the frequency ratio, exceeding what a simple linear dynamic power model ($P prop f$) would predict. The near-neutrality of $Delta E_"frame"$ follows directly from the frequency ratio: doubling $f_"clk"$ halves $t_"frame" = "CPF" \/ f_"clk"$ while $Delta P$ increases by approximately the same factor, leaving $Delta E_"frame" = Delta P times t_"frame"$ approximately unchanged.
 
 #figure(
   image("../Graphics/Results/general/100v200sweep.pdf", width: 88%),
-  caption: [Average $Delta E_"frame"$ (J/frame) for the first baseline configuration at 100 MHz and 200 MHz on Arria 10. Both runs kept the layer continuously active throughout the measurement window.],
+  caption: [Average $Delta P$ (Watt) for the first baseline configuration at 100 MHz and 200 MHz on Arria 10. Both runs kept the layer continuously active throughout the measurement window.],
 ) <fig-avg-bin-freq-sweep>
-
+\
 
 
 
