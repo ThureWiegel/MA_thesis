@@ -181,7 +181,7 @@ Two frequency-scaling measurement runs were conducted on Arria 10 devices, remea
 
 #figure(
   image("../Graphics/Results/general/100v200sweep.pdf", width: 100%),
-  caption: [Average $Delta P$ (Watt) for the first baseline configuration at 100 MHz and 200 MHz on Arria 10. Both runs kept the layer continuously active throughout the measurement window.],
+  caption: [Average $Delta P$ for the first baseline configuration at 100 MHz and 200 MHz on Arria 10. Both runs kept the layer continuously active throughout the measurement window.],
 ) <fig-avg-bin-freq-sweep>
 \
 
@@ -217,9 +217,9 @@ The product $(P_"in" times P_"out")$ scales the raw relative imbalance by the ch
 
 The per-bracket average overhead and sample counts are listed in @appendix-assym-overhead.
 
-The sample distribution in @tab-assym-overhead itself reflects the structure of the parallelism space: the two central brackets contain 475 of the 711 valid configurations, while the four extreme brackets ($|hat(alpha)| > 0.6$) together contain only 32. This concentration near balanced splits arises from the divisor structure of the channel counts: moderate $P_"in"$ and $P_"out"$ values are more numerous, whereas extreme splits require one factor to be very small relative to the other, which is only achievable for a small number of divisor combinations. Therefore the extreme-bracket averages are based on fewer samples.
+The sample distribution in @tab-assym-overhead reflects the structure of the parallelism space: the two central brackets contain 475 of the 711 valid configurations, while the four extreme brackets ($|hat(alpha)| > 0.6$) together contain only 32. This concentration near balanced splits arises from the divisor structure of the channel counts: moderate $P_"in"$ and $P_"out"$ values are more numerous, whereas extreme splits require one factor to be very small relative to the other, which is only achievable for a small number of divisor combinations. Therefore the extreme-bracket averages are based on fewer samples.
 
-A within-group mirror-pair comparison provides a controlled check on the directional component of asymmetry, independent of total @dsp count. For each pair of configurations sharing the same @dsp count, $P_"spatial"$, and device but with $P_"in"$ and $P_"out"$ swapped, $P_"out"$-dominant members consistently draw more power than their $P_"in"$-dominant counterparts. At $|hat(alpha)| > 0.8$, the mean excess across all three Arria 10 devices is 0.291 W, scaling down toward zero as $|hat(alpha)|$ decreases. Since throughput is identical within each mirror pair, this $Delta P$ difference translates directly into an equivalent $Delta E_"frame"$ difference. The same directional effect is observed on Agilex 7, where the mean excess reaches 0.56 W, consistent with the wider $Delta P$ range on that platform.
+A within-group mirror-pair comparison allows assessment of the directional component of asymmetry, independent of total @dsp count. For each pair of configurations sharing the same @dsp count, $P_"spatial"$, and device but with $P_"in"$ and $P_"out"$ swapped, $P_"out"$-dominant members consistently draw more power than their $P_"in"$-dominant counterparts. At $|hat(alpha)| > 0.8$, the mean excess across all three Arria 10 devices is 0.291 W, scaling down toward zero as $|hat(alpha)|$ decreases. The same directional effect is observed on Agilex 7, where the mean excess reaches 0.56 W, consistent with the wider $Delta P$ range on that platform.
 
 
 
@@ -305,7 +305,7 @@ While $Delta P$ scales linearly with $P_"spatial"$, throughput also scales linea
 
 == Special Operating Modes <sec-opmodes>
 
-Two alternative operating modes were evaluated on a subset of Arria 10 baseline configurations: @dsp *multipumping* and *center masking*. Since both modes affect the @dsp-side execution of the forward pass, all measurements including the reference baseline were conducted in inference-only mode, which removes the parameter update phase from the active computation and isolates the effect of each mode on the forward-pass computation. $Delta E_"frame"$ is the primary metric for both comparisons, with $Delta P$ reported as supporting evidence. Both evaluations use the same binning and filtering as the general results: per-device means are computed within 50-@dsp-wide bins and compared against the matched inference-only baseline bins.
+Two alternative operating modes were evaluated on a subset of Arria 10 baseline configurations: @dsp *multipumping* and *center masking*. Since both modes affect the @dsp\-side execution of the forward pass, all measurements including the reference baseline were conducted in inference-only mode, which removes the parameter update phase from the active computation and isolates the effect of each mode on the forward-pass computation. $Delta E_"frame"$ is the primary metric for both comparisons, with $Delta P$ reported as supporting evidence. Both evaluations use the same binning and filtering as the general results: per-device means are computed within 50-@dsp\-wide bins and compared against the matched inference-only baseline bins.
 
 The two modes modify the convolution's execution differently. Center masking omits the multiply-accumulate operation for the center pixel of each $3 times 3$ kernel, reducing the arithmetic workload at fixed @dsp count and clock frequency. Multipumping, as implemented in the @nada framework, halves the @dsp count relative to the baseline while maintaining equivalent throughput by running each remaining @dsp block at $2 times f_"clk"$ @KKS24.
 
