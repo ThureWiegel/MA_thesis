@@ -9,8 +9,8 @@ In this thesis, two operational phases of @cnn:pl are distinguished. During *tra
 From a hardware perspective, @cnn workloads are particularly attractive because their computation is highly regular. The same @mac pattern is repeated across spatial positions and channels, the layer structure is fixed during inference, and memory accesses follow predictable patterns determined by the layer geometry. This regularity makes @cnn:pl well suited to parallelism on dedicated *hardware accelerators* which are designed to execute convolution operations efficiently, in contrast to general-purpose processors. @fpga:pl are one such accelerator class, as they can be configured to implement a parallel @mac array tailored to a given layer's dimensions @B24 @NVSM17. This hardware-centric view motivates the treatment adopted throughout this thesis. A structural overview of a full @cnn pipeline is provided in @fig-cnn-overview.
 
 #figure(
-	[CNN pipeline figure placeholder.],
-	caption: [Structural overview of a CNN pipeline from input image to output representation, illustrating decreasing spatial resolution and increasing feature depth across layers.]
+	image("../Graphics/CNNalexnetCropped.pdf", width: 90%),
+	caption: [Structural overview the AlexNet CNN pipeline from input image to output representation, illustrating decreasing spatial resolution and increasing feature depth across layers. Adaped from @KSH12.],
 ) <fig-cnn-overview>
 
 === The Convolution Operation
