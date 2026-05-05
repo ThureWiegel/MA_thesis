@@ -18,17 +18,103 @@
 == Models extracted <appendixmodels>
 
 #figure(
-  image("../Graphics/Appendix/ModelsExtracted.png", width: 30%),
-  caption: [Convolution layers extracted from popular DNN model libraries using ONNX format, covering a range of layer geometries and parallelism configurations. 
-  TODO: replace with table]
+  table(
+    columns: 2,
+    align: (left, center),
+    table.header(
+      [*Model family*],
+      [*Available models*],
+    ),
+    [Alexnet], [1],
+    [Convnext], [5],
+    [Densenet], [4],
+    [Efficientnet], [8],
+    [EfficientnetV2], [7],
+    [Googlenet], [1],
+    [InceptionResnetV2], [1],
+    [InceptionV3], [2],
+    [Maxvit], [1],
+    [Mnasnet], [4],
+    [Mobilenet], [4],
+    [Nasnet], [2],
+    [RegnetY], [6],
+    [Resnet], [8],
+    [Rexsnext], [3],
+    [RxgnetX], [5],
+    [ShufflenetV2X], [4],
+    [Squeezenet], [2],
+    [Swin], [3],
+    [SwinV2], [3],
+    [Vgg], [4],
+    [Vit], [4],
+    [WideResnet], [2],
+    [Xception], [1],
+  ),
+  caption: [Model families and the number of available extracted models used in the appendix analysis.]
 )
 
 == List of tested configurations <appendixtested>
 
 #figure(
-  image("../Graphics/Appendix/testsFull.png", width: 100%),
-  caption: [Summary of the 1440 baseline configurations tested across Arria 10 and Agilex 7, showing the distribution of parallelism parameters and operating mode variants.
-  TODO: replace with table ]
+  table(
+    columns: 8,
+    align: (left, center, center, center, center, center, center, left),
+    table.header(
+      [*Run Name*],
+      [*Kernel Size*],
+      [*Spatial Dimensions*],
+      [*ID*],
+      [*Input Channels*],
+      [*Output Channels*],
+      [*MB cost*],
+      [*Modifiers*],
+    ),
+    [Arria baseline 1], [3x3], [14x14], [-1], [80], [84], [0.23], [full training],
+    [], [], [], [-2], [84], [84], [0.24], [],
+    [], [], [], [-3], [88], [92], [0.28], [150 Mhz],
+
+    [Arria baseline 2], [3x3], [14x14], [-1], [78], [80], [0.21], [full training],
+    [], [], [], [-2], [82], [84], [0.24], [],
+    [], [], [], [-3], [88], [90], [0.27], [150 Mhz],
+
+    [Arria baseline 3], [3x3], [14x14], [-1], [88], [88], [0.27], [full training],
+    [], [], [], [-2], [90], [90], [0.28], [],
+    [], [], [], [-3], [90], [94], [0.29], [150 Mhz],
+
+    [Agilex baseline 1], [3x3], [14x14], [-1], [200], [200], [120], [inference only],
+    [], [], [], [-2], [202], [198], [120], [250 Mhz],
+
+    [Agilex baseline 2], [3x3], [14x14], [-1], [210], [195], [120], [inference only],
+    [], [], [], [-2], [204], [192], [120], [250 Mhz],
+
+    [Agilex baseline 3], [3x3], [14x14], [-1], [212], [192], [120], [inference only],
+    [], [], [], [-2], [206], [192], [120], [250 Mhz],
+
+    [Arria repeatability], [3x3], [14x14], [-1], [80], [84], [0.23], [full training],
+    [], [], [], [-2], [84], [84], [0.24], [],
+    [], [], [], [-3], [88], [92], [0.28], [150 Mhz],
+
+    [Arria 100MHz], [3x3], [14x14], [-1], [80], [84], [0.23], [full training],
+    [], [], [], [-2], [84], [84], [0.24], [],
+    [], [], [], [-3], [88], [92], [0.28], [100 Mhz],
+
+    [Arria 200MHz], [3x3], [14x14], [-1], [80], [84], [0.23], [full training],
+    [], [], [], [-2], [84], [84], [0.24], [],
+    [], [], [], [-3], [88], [92], [0.28], [200 Mhz],
+
+    [Arria baseline inf], [3x3], [14x14], [-1], [80], [84], [0.23], [inf only],
+    [], [], [], [-2], [84], [84], [0.24], [],
+    [], [], [], [-3], [88], [92], [0.28], [150 Mhz],
+
+    [Arria mp inf], [3x3], [14x14], [-1], [80], [84], [0.23], [inf only],
+    [], [], [], [-2], [84], [84], [0.24], [multipumping],
+    [], [], [], [-3], [88], [92], [0.28], [150 Mhz],
+
+    [Arria skipcenter inf], [3x3], [14x14], [-1], [80], [84], [0.23], [inf only],
+    [], [], [], [-2], [84], [84], [0.24], [skipcenter],
+    [], [], [], [-3], [88], [92], [0.28], [150 Mhz],
+  ),
+  caption: [Summary of the baseline and inference-only configurations tested across Arria 10 and Agilex 7, with channel counts split into input and output columns.]
 )
 
 == DSP Utilisation Overhead Data <appendix-dsp-overhead>
