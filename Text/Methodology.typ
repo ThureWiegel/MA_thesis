@@ -211,8 +211,8 @@ The execution style is modified to isolate the impact of each operating mode on 
 \
 #figure(
   table(
-    columns: 9,
-    align: (left, left, center, center, center, center, center, center, center),
+    columns: 8,
+    align: (left, left, center, center, center, center, center, center),
     table.header(
       [*Device*], [*Test Set*], [$bold(k_h)$], [$bold(k_w)$], [$bold(H_"in")$], [$bold(W_"in")$], [$bold(C_"in")$], [$bold(C_"out")$],
     ),
