@@ -56,64 +56,66 @@
 == List of tested configurations <appendixtested>
 
 #figure(
-  table(
-    columns: 8,
-    align: (left, center, center, center, center, center, center, left),
-    table.header(
-      [*Run Name*],
-      [*Kernel Size*],
-      [*Spatial Dimensions*],
-      [*ID*],
-      [*Input Channels*],
-      [*Output Channels*],
-      [*MB cost*],
-      [*Modifiers*],
-    ),
-    [Arria baseline 1], [3x3], [14x14], [-1], [80], [84], [0.23], [full training],
-    [], [], [], [-2], [84], [84], [0.24], [],
-    [], [], [], [-3], [88], [92], [0.28], [150 Mhz],
-
-    [Arria baseline 2], [3x3], [14x14], [-1], [78], [80], [0.21], [full training],
-    [], [], [], [-2], [82], [84], [0.24], [],
-    [], [], [], [-3], [88], [90], [0.27], [150 Mhz],
-
-    [Arria baseline 3], [3x3], [14x14], [-1], [88], [88], [0.27], [full training],
-    [], [], [], [-2], [90], [90], [0.28], [],
-    [], [], [], [-3], [90], [94], [0.29], [150 Mhz],
-
-    [Agilex baseline 1], [3x3], [14x14], [-1], [200], [200], [120], [inference only],
-    [], [], [], [-2], [202], [198], [120], [250 Mhz],
-
-    [Agilex baseline 2], [3x3], [14x14], [-1], [210], [195], [120], [inference only],
-    [], [], [], [-2], [204], [192], [120], [250 Mhz],
-
-    [Agilex baseline 3], [3x3], [14x14], [-1], [212], [192], [120], [inference only],
-    [], [], [], [-2], [206], [192], [120], [250 Mhz],
-
-    [Arria repeatability], [3x3], [14x14], [-1], [80], [84], [0.23], [full training],
-    [], [], [], [-2], [84], [84], [0.24], [],
-    [], [], [], [-3], [88], [92], [0.28], [150 Mhz],
-
-    [Arria 100MHz], [3x3], [14x14], [-1], [80], [84], [0.23], [full training],
-    [], [], [], [-2], [84], [84], [0.24], [],
-    [], [], [], [-3], [88], [92], [0.28], [100 Mhz],
-
-    [Arria 200MHz], [3x3], [14x14], [-1], [80], [84], [0.23], [full training],
-    [], [], [], [-2], [84], [84], [0.24], [],
-    [], [], [], [-3], [88], [92], [0.28], [200 Mhz],
-
-    [Arria baseline inf], [3x3], [14x14], [-1], [80], [84], [0.23], [inf only],
-    [], [], [], [-2], [84], [84], [0.24], [],
-    [], [], [], [-3], [88], [92], [0.28], [150 Mhz],
-
-    [Arria mp inf], [3x3], [14x14], [-1], [80], [84], [0.23], [inf only],
-    [], [], [], [-2], [84], [84], [0.24], [multipumping],
-    [], [], [], [-3], [88], [92], [0.28], [150 Mhz],
-
-    [Arria skipcenter inf], [3x3], [14x14], [-1], [80], [84], [0.23], [inf only],
-    [], [], [], [-2], [84], [84], [0.24], [skipcenter],
-    [], [], [], [-3], [88], [92], [0.28], [150 Mhz],
-  ),
+  box(width: 110%)[
+    #set text(size: 8pt)
+    #table(
+      stroke: none,
+      columns: 6,
+      align: (left, center, center, center, center, left),
+      table.header(
+        [*Run*\ *Name*],
+        [*Kernel*\ *Size*],
+        [*Spatial*\ *Dimensions*],
+        [*Input*\ *Channels*],
+        [*Output*\ *Channels*],
+        [*Modifiers*],
+      ),
+    [], [], [], [80], [84], [full training],
+    [Arria baseline 1], [3x3], [14x14], [84], [84], [],
+    [], [], [], [88], [92], [150 Mhz],
+    table.hline(),
+    [], [], [], [78], [80], [full training],
+    [Arria baseline 2], [3x3], [14x14], [82], [84], [],
+    [], [], [], [88], [90], [150 Mhz],
+    table.hline(),
+    [], [], [], [88], [88], [full training],
+    [Arria baseline 3], [3x3], [14x14], [90], [90], [],
+    [], [], [], [90], [94], [150 Mhz],
+    table.hline(),
+    [], [], [], [80], [84], [full training],
+    [Arria repeatability], [3x3], [14x14], [84], [84], [],
+    [], [], [], [88], [92], [150 Mhz],
+    table.hline(),
+    [], [], [], [80], [84], [full training],
+    [Arria 100MHz], [3x3], [14x14], [84], [84], [],
+    [], [], [], [88], [92], [100 Mhz],
+    table.hline(),
+    [], [], [], [80], [84], [full training],
+    [Arria 200MHz], [3x3], [14x14], [84], [84], [],
+    [], [], [], [88], [92], [200 Mhz],
+    table.hline(),
+    [], [], [], [80], [84], [inf only],
+    [Arria baseline inf], [3x3], [14x14], [84], [84], [],
+    [], [], [], [88], [92], [150 Mhz],
+    table.hline(),
+    [], [], [], [80], [84], [inf only],
+    [Arria mp inf], [3x3], [14x14], [84], [84], [multipumping],
+    [], [], [], [88], [92], [150 Mhz],
+    table.hline(),
+    [], [], [], [80], [84], [inf only],
+    [Arria skipcenter inf], [3x3], [14x14], [84], [84], [skipcenter],
+    [], [], [], [88], [92], [150 Mhz],
+    table.hline(),
+    [Agilex baseline 1], [3x3], [14x14], [200], [200], [inference only],
+    [], [], [], [202], [198], [250 Mhz],
+    table.hline(),
+    [Agilex baseline 2], [3x3], [14x14], [210], [195], [inference only],
+    [], [], [], [204], [192], [250 Mhz],
+    table.hline(),
+    [Agilex baseline 3], [3x3], [14x14], [212], [192], [inference only],
+    [], [], [], [206], [192], [250 Mhz],
+    )
+  ],
   caption: [Summary of the baseline and inference-only configurations tested across Arria 10 and Agilex 7, with channel counts split into input and output columns.]
 )
 
