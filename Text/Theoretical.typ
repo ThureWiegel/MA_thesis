@@ -64,7 +64,7 @@ The implementation supports both *full training* and *inference-only* operation 
 @fpga:pl are reconfigurable integrated circuits whose logic function is defined after manufacturing by programming them with a configuration bitstream. Unlike @asic:pl (fixed at fabrication) or @cpu:pl (executing a fixed instruction set), an @fpga can be configured to implement any digital circuit within its resource budget, and reconfigured as requirements change @BB21. This flexibility carries an overhead: circuits realised from programmable logic alone are approximately $40 times$ larger and $4 times$ slower than equivalent @asic implementations @KR06 @BB21. Modern @fpga:pl partially compensate by embedding dedicated *hard blocks* (@dsp multiplier-accumulators and block @sram) which deliver near-@asic efficiency for the specific operations they target. The combination of these hard blocks with the ability to instantiate many parallel compute units across the device fabric makes @fpga:pl a compelling platform for @cnn acceleration @B24, competitive with @gpu:pl on energy efficiency even at floating-point precision @NVSM17. A structural overview of the @fpga resource hierarchy is provided in @fig-fpga-hierarchy.
 
 #figure(
-	[FPGA hierarchy figure placeholder. Replace with the final hierarchy diagram.],
+	image("../Graphics/FPGAfabric.drawio.pdf", width: 90%),
 	caption: [FPGA resource hierarchy from LUT/ALM/LAB fabric to device-level organization, with DSP and M20K hard blocks highlighted.]
 ) <fig-fpga-hierarchy>
 \
