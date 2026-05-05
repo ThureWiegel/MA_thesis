@@ -219,9 +219,13 @@ The per-bracket average overhead and sample counts are listed in @appendix-assym
 
 The sample distribution in @tab-assym-overhead reflects the structure of the parallelism space: the two central brackets contain 475 of the 711 valid configurations, while the four extreme brackets ($|hat(alpha)| > 0.6$) together contain only 32. This concentration near balanced splits arises from the divisor structure of the channel counts: moderate $P_"in"$ and $P_"out"$ values are more numerous, whereas extreme splits require one factor to be very small relative to the other, which is only achievable for a small number of divisor combinations. Therefore the extreme-bracket averages are based on fewer samples.
 
-A within-group mirror-pair comparison allows assessment of the directional component of asymmetry, independent of total @dsp count. For each pair of configurations sharing the same @dsp count, $P_"spatial"$, and device but with $P_"in"$ and $P_"out"$ swapped, $P_"out"$-dominant members consistently draw more power than their $P_"in"$-dominant counterparts. At $|hat(alpha)| > 0.8$, the mean excess across all three Arria 10 devices is 0.291 W, scaling down toward zero as $|hat(alpha)|$ decreases. The same directional effect is observed on Agilex 7, where the mean excess reaches 0.56 W, consistent with the wider $Delta P$ range on that platform.
+To asses potential directional effects of asymmetry, mirror pairs sharing the same @dsp count and $P_"spatial"$ value on the same device were compared, with their average percentage difference in $Delta E_"frame"$ across devices for $|hat(alpha)| > 0.5$ being shown in @fig-left-right-heavy-diff. It shows that with increasing asymmetry, output-parallelism heavy configurations begin to exhibit a higher average energy cost compared to input-parallelism heavy configurations. For $|hat(alpha)| > 0.8$, the mean percentage difference across all three Arria 10 devices is $approx 5.88%$, while below $|hat(alpha)| > 0.8$, the difference trends towards zero. The same directional effect is observed on Agilex 7, where the mean percentage difference reaches $approx 4.79%$ for $|hat(alpha)| > 0.8$. 
 
-
+#figure(
+  image("../Graphics/Results/lr assym/left_right_heavy_diff.pdf", width: 100%),
+  caption: [Energy cost percentage difference for in-heavy versus out-heavy configurations for high normalised asymmetry factor $|hat(alpha)|$. Positive values indicate higher energy consumption for output-parallelism heavy configurations.],
+) <fig-left-right-heavy-diff>
+\
 
 
 
