@@ -11,47 +11,30 @@
 
 #figure(
   ```json
-  {
-      "models": [
-          {
-              "name": "arria-baseline-sc-inf-1",
-              "device": "arria10gx1150",
-              "shape": [14, 14,  80],
-              "right_channels": 84,
-              "parameters": {
-                  "kernel_shape": [3, 3],
-                  "stride": [1, 1],
-                  "pre_pads": [1, 1],
-                  "post_pads": [1, 1],
-                  "use_multipumping": false,
-                  "inference_only": true,
-                  "skipcenter": true
-              },
-              "time": 240,
-              "frequency": 150
-          },
-          {
-              "name": "arria-baseline-sc-inf-2",
-              "device": "arria10gx1150",
-              "shape": [14, 14, 84],
-              "right_channels": 84,
-              "parameters": {
-                  "kernel_shape": [3, 3],
-                  "stride": [1, 1],
-                  "pre_pads": [1, 1],
-                  "post_pads": [1, 1],
-                  "use_multipumping": false,
-                  "inference_only": true,
-                  "skipcenter": true
-              },
-              "time": 240,
-              "frequency": 150
-          }
-      ],
-      "filters": {
-          "spatial_par": 4
-      }
+{
+  "models": [
+    {
+      "name": "arria-baseline-sc-inf-1",
+      "device": "arria10gx1150",
+      "shape": [14, 14, 80],
+      "right_channels": 84,
+      "parameters": {
+        "kernel_shape": [3, 3],
+        "stride": [1, 1],
+        "pre_pads": [1, 1],
+        "post_pads": [1, 1],
+        "use_multipumping": false,
+        "inference_only": true,
+        "skipcenter": true
+      },
+      "time": 240,
+      "frequency": 150
+    },
+  ],
+  "filters": {
+    "spatial_par": 4
   }
+}
   ```,
   caption: [Example layer manifest in JSON format, showing the specification of layer parameters, parallelism configurations, and operating mode variants. The manifest allows for control over the operating frequency, total test time, and filters such as fixed spatial or channel parallelism across all layers.]
 )
@@ -100,9 +83,10 @@
   box(width: 110%)[
     #set text(size: 8pt)
     #table(
-      stroke: none,
+      stroke: (y: none, x: 0.5pt),
       columns: 6,
       align: (left, center, center, center, center, left),
+    table.hline(),
       table.header(
         [*Run*\ *Name*],
         [*Kernel*\ *Size*],
@@ -111,50 +95,73 @@
         [*Output*\ *Channels*],
         [*Modifiers*],
       ),
+    table.hline(),
     [], [], [], [80], [84], [full training],
+    table.hline(start: 3, end: 5, stroke: luma(75%)),
     [Arria baseline 1], [3x3], [14x14], [84], [84], [],
+    table.hline(start: 3, end: 5, stroke: luma(75%)),
     [], [], [], [88], [92], [150 Mhz],
     table.hline(),
     [], [], [], [78], [80], [full training],
+    table.hline(start: 3, end: 5, stroke: luma(75%)),
     [Arria baseline 2], [3x3], [14x14], [82], [84], [],
+    table.hline(start: 3, end: 5, stroke: luma(75%)),
     [], [], [], [88], [90], [150 Mhz],
     table.hline(),
     [], [], [], [88], [88], [full training],
+    table.hline(start: 3, end: 5, stroke: luma(75%)),
     [Arria baseline 3], [3x3], [14x14], [90], [90], [],
+    table.hline(start: 3, end: 5, stroke: luma(75%)),
     [], [], [], [90], [94], [150 Mhz],
     table.hline(),
     [], [], [], [80], [84], [full training],
+    table.hline(start: 3, end: 5, stroke: luma(75%)),
     [Arria repeatability], [3x3], [14x14], [84], [84], [],
+    table.hline(start: 3, end: 5, stroke: luma(75%)),
     [], [], [], [88], [92], [150 Mhz],
     table.hline(),
     [], [], [], [80], [84], [full training],
+    table.hline(start: 3, end: 5, stroke: luma(75%)),
     [Arria 100MHz], [3x3], [14x14], [84], [84], [],
+    table.hline(start: 3, end: 5, stroke: luma(75%)),
     [], [], [], [88], [92], [100 Mhz],
     table.hline(),
     [], [], [], [80], [84], [full training],
+    table.hline(start: 3, end: 5, stroke: luma(75%)),
     [Arria 200MHz], [3x3], [14x14], [84], [84], [],
+    table.hline(start: 3, end: 5, stroke: luma(75%)),
     [], [], [], [88], [92], [200 Mhz],
     table.hline(),
     [], [], [], [80], [84], [inf only],
+    table.hline(start: 3, end: 5, stroke: luma(75%)),
     [Arria baseline inf], [3x3], [14x14], [84], [84], [],
+    table.hline(start: 3, end: 5, stroke: luma(75%)),
     [], [], [], [88], [92], [150 Mhz],
     table.hline(),
     [], [], [], [80], [84], [inf only],
+    table.hline(start: 3, end: 5, stroke: luma(75%)),
     [Arria mp inf], [3x3], [14x14], [84], [84], [multipumping],
+    table.hline(start: 3, end: 5, stroke: luma(75%)),
     [], [], [], [88], [92], [150 Mhz],
     table.hline(),
     [], [], [], [80], [84], [inf only],
+    table.hline(start: 3, end: 5, stroke: luma(75%)),
     [Arria skipcenter inf], [3x3], [14x14], [84], [84], [skipcenter],
+    table.hline(start: 3, end: 5, stroke: luma(75%)),
     [], [], [], [88], [92], [150 Mhz],
-    table.hline(),
+    table.hline(stroke: 1.5pt),
     [Agilex baseline 1], [3x3], [14x14], [200], [200], [inference only],
+    table.hline(start: 3, end: 5, stroke: luma(75%)),
     [], [], [], [202], [198], [250 Mhz],
     table.hline(),
     [Agilex baseline 2], [3x3], [14x14], [210], [195], [inference only],
+    table.hline(start: 3, end: 5, stroke: luma(75%)),
     [], [], [], [204], [192], [250 Mhz],
     table.hline(),
     [Agilex baseline 3], [3x3], [14x14], [212], [192], [inference only],
+    table.hline(start: 3, end: 5, stroke: luma(75%)),
     [], [], [], [206], [192], [250 Mhz],
+    table.hline(),
     )
   ],
   caption: [Summary of the baseline and inference-only configurations tested across Arria 10 and Agilex 7, with channel counts split into input and output columns.]
