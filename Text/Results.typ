@@ -126,7 +126,7 @@ $
 and the real design @dsp count reported by Quartus following synthesis, for a representative sample of Arria 10 configurations spanning the full utilisation range. The full set of values is tabulated in @appendix-dsp-overhead.
 
 #figure(
-  image("../Graphics/Results/general/dsp_overhead_comparison.pdf", width: 88%),
+  image("../Graphics/Results/general/dsp_overhead_comparison.pdf", width: 100%),
   caption: [Configured versus synthesised @dsp count for representative Arria 10 configurations. The gap between lines represents synthesis overhead not captured by the theoretical estimate.],
 ) <fig-dsp-overhead>
 \
@@ -169,8 +169,8 @@ To assess the repeatability of the measurement framework and the consistency of 
 Across all three devices, the mean absolute difference between baseline and repeat runs ranges from 0.005 W on Arria2 to 0.044 W on Arria1, with an overall mean of 0.019 W. This is within the average peak-to-peak measurement jitter range reported in @tab-jitter, confirming that run-to-run variation is attributable to measurement noise rather than systematic drift or configuration-level inconsistency. @fig-avg-bin-dsp-repeat further illustrates this consistency by comparing the average $Delta P$ across the full @dsp range for the baseline and repeat runs, showing near-identical trends across the full utilisation range. Minor deviations from the linear power-increase trend are caused by the randomized permutation-generation pipeline, which does not guarantee uniform representation across the full @dsp range. As a result, some bins contain fewer samples than others, which can shift bin-wise average power away from the overall trend. The equivalent comparison in terms of energy efficiency shows a mean absolute difference of $approx 0.4%$ in per-bin $Delta E_"frame"$ between the two runs, confirming that run-to-run variation in energy efficiency is similarly attributable to measurement noise rather than systematic framework drift.
 
 #figure(
-  image("../Graphics/Results/general/baselineVrepeat.pdf", width: 88%),
-  caption: [Average power increase by @dsp bin for baseline and repeat validation runs on Arria devices.],
+  image("../Graphics/Results/general/baselineVrepeat.pdf", width: 100%),
+  caption: [Average $Delta P$ by @dsp bin for baseline and repeat validation runs on Arria devices.],
 ) <fig-avg-bin-dsp-repeat>
 \
 
@@ -180,7 +180,7 @@ Across all three devices, the mean absolute difference between baseline and repe
 Two frequency-scaling measurement runs were conducted on Arria 10 devices, remeasuring the first baseline configuration at 100 MHz and 200 MHz respectively, compared with the 150 MHz operating frequency used for the main campaign. In both runs the layer was kept continuously active throughout the measurement window by scaling the total number of calculated frames, ensuring that $Delta P$ reflects steady-state active compute power at each frequency without idle-time contamination. @fig-avg-bin-freq-sweep summarises the measured $Delta P$ at these two operating points. Moving from 100 MHz to 200 MHz more increases $Delta P$ by +107.6%, while $Delta E_"frame"$ increases by only 3.8%. The power increase is super-linear relative to the frequency ratio, exceeding what a simple linear dynamic power model ($P prop f$) would predict. The near-neutrality of $Delta E_"frame"$ follows directly from the frequency ratio: doubling $f_"clk"$ halves $t_"frame" = "CPF" \/ f_"clk"$ while $Delta P$ increases by approximately the same factor, leaving $Delta E_"frame" = Delta P times t_"frame"$ approximately unchanged.
 
 #figure(
-  image("../Graphics/Results/general/100v200sweep.pdf", width: 88%),
+  image("../Graphics/Results/general/100v200sweep.pdf", width: 100%),
   caption: [Average $Delta P$ (Watt) for the first baseline configuration at 100 MHz and 200 MHz on Arria 10. Both runs kept the layer continuously active throughout the measurement window.],
 ) <fig-avg-bin-freq-sweep>
 \
@@ -207,9 +207,10 @@ The product $(P_"in" times P_"out")$ scales the raw relative imbalance by the ch
 
 === Energy Consumption Across Asymmetry Range
 
-@fig-norm-assym-lr-diff shows average $Delta E_"frame"$ pooled across all Arria 10 measurements ($n = 711$) as a function of binned absolute normalised asymmetry $|hat(alpha)|$. The trend is consistently decreasing: $Delta E_"frame"$ is highest at low $|hat(alpha)|$ ($approx 0.036$ J/frame near $|hat(alpha)| = 0.05$), drops sharply through $|hat(alpha)| approx 0.30$, then stabilises at approximately 0.009--0.011 J/frame across the remainder of the range. This pattern is driven primarily by the correlation between $|hat(alpha)|$ and channel-pair size: the weighted asymmetry factor assigns low scores to small $P_"in" times P_"out"$ products regardless of the split, so the low-$|hat(alpha)|$ bins are populated disproportionately by small, low-throughput configurations with inherently high $Delta E_"frame"$. Above $|hat(alpha)| approx 0.30$, where larger channel pairs dominate, $Delta E_"frame"$ is approximately flat, indicating that asymmetry has no systematic effect on energy efficiency once configurations of comparable parallelism size are compared. 
+@fig-norm-assym-lr-diff shows average $Delta E_"frame"$ pooled across all Arria 10 measurements ($n = 711$) as a function of binned absolute normalised asymmetry $|hat(alpha)|$. It shows that across the asymmetry range, the average $Delta E_"frame"$ remains stable, with values ranging from $approx 0.0018$ to $approx 0.0022$. The standard deviation shown relfects the correlation between $|hat(alpha)|$ and channel-pair size: the weighted asymmetry factor assigns low scores to small $P_"in" times P_"out"$ products regardless of the split, so the low-$|hat(alpha)|$ bins are populated disproportionately by a larger number of small, low-throughput configurations with inherently higher $Delta E_"frame"$ variation. Above $|hat(alpha)| approx 0.40$, where larger channel pairs dominate and the number of valid pairs declines sharply, the reduced sample size increases the variability of $Delta E_"frame"$, making the bin-wise mean less stable.
+
 #figure(
-  image("../Graphics/Results/lr assym/LR_joule_per_asssymmetry.pdf", width: 88%),
+  image("../Graphics/Results/lr assym/LR_joule_per_asssymmetry.pdf", width: 100%),
   caption: [Average energy consumption per frame ($Delta E_"frame"$, J/frame) versus binned absolute normalised asymmetry factor $|hat(alpha)|$, pooled across all Arria 10 devices ($n = 711$).],
 ) <fig-norm-assym-lr-diff>
 \
@@ -243,7 +244,7 @@ To isolate the effect of $P_"spatial"$, the analysis groups all baseline configu
 @fig-spatial-example shows a representative example for the pair $(P_"in" = 2, P_"out" = 6)$ on Arria 1. $Delta P$ increases from 0.72 W at $P_"spatial" = 2$ to 1.90 W at $P_"spatial" = 14$, a change of 166.8%, with a near-perfect linear fit. This monotonically increasing $Delta P$ pattern holds across all 46 valid pairs.
 
 #figure(
-  image("../Graphics/Results/spatial/spatial_scaling_example.pdf", width: 88%),
+  image("../Graphics/Results/spatial/spatial_scaling_example.pdf", width: 100%),
   caption: [Example of spatial parallelism scaling for the channel pair $(P_"in" = 2, P_"out" = 6)$ on Arria 1. $Delta P$ increases linearly with $P_"spatial"$ across the three measured values, with a near-perfect linear fit. The 166.8% increase from minimum to maximum $P_"spatial"$ illustrates the substantial power impact of spatial parallelism at this channel configuration.],
 ) <fig-spatial-example>
 \
@@ -265,7 +266,7 @@ $
 where $x = P_"in" times P_"out"$ and $s$ is the slope in W per spatial step. The fit achieves $R^2 = 0.988$ across all 46 pairs. The quadratic form implies that the marginal power cost of adding one unit of $P_"spatial"$ increases with the channel-parallelism product: the local slope of $s(x)$ rises from approximately 9.7 mW per $P_"in" times P_"out"$ unit at $x = 6$ to 23.4 mW at $x = 56$, the limits of the measured domain. Across the full domain, increasing $P_"in" times P_"out"$ from its minimum to its maximum corresponds to a rise in spatial slope of approximately 0.83 W per spatial step.
 
 #figure(
-  image("../Graphics/Results/spatial/spatial_slope_vs_lr_dsp_count.pdf", width: 92%),
+  image("../Graphics/Results/spatial/spatial_slope_vs_lr_dsp_count.pdf", width: 100%),
   caption: [Per-pair slope of $Delta P$ versus $P_"spatial"$ plotted against the channel-parallelism product $P_"in" times P_"out"$, for all 46 valid pairs on Arria 1 and Arria 3. The dashed curve shows the quadratic fit ($R^2 = 0.988$). Both devices follow the same trend, indicating that the slope dependence is a property of the channel-parallelism product rather than a device-specific effect.],
 ) <fig-spatial-dsp>
 \
@@ -284,7 +285,7 @@ with $R^2 = 0.900$ across the measured domain $x in [1, 303]$. The positive quad
 
 === Energy Efficiency under Spatial Parallelism
 
-While $Delta P$ scales linearly with $P_"spatial"$, throughput also scales linearly with $P_"spatial"$, since each additional spatial unit processes one additional input tile concurrently. The two factors cancel in the $Delta E_"frame"$ calculation: $Delta E_"frame" = Delta P \/ f_"frame"$, where $f_"frame" propto P_"spatial"$. As a result, energy consumption per processed frame is approximately constant across $P_"spatial"$ values within each channel pair. Increasing $P_"spatial"$ raises instantaneous power draw proportionally but delivers a proportional gain in throughput, making additional spatial parallelism energy-neutral per frame. This holds across the full range of channel pairs and @dsp counts measured on both Arria 10 and Agilex 7.
+While $Delta P$ scales linearly with $P_"spatial"$, throughput also scales linearly with $P_"spatial"$, since each additional spatial unit processes one additional input tile concurrently. The two factors cancel in the $Delta E_"frame"$ calculation: $Delta E_"frame" = Delta P \/ f_"frame"$, where $f_"frame" prop P_"spatial"$. As a result, energy consumption per processed frame is approximately constant across $P_"spatial"$ values within each channel pair. Increasing $P_"spatial"$ raises instantaneous power draw proportionally but delivers a proportional gain in throughput, making additional spatial parallelism energy-neutral per frame. This holds across the full range of channel pairs and @dsp counts measured on both Arria 10 and Agilex 7.
 
 
 
@@ -315,7 +316,7 @@ Center masking omits the center-pixel multiply-accumulate in each $3 times 3$ co
 @fig-avg-bin-energy-skipcenter shows the per-bin $Delta E_"frame"$ comparison between the inference-only baseline and center-masked configurations. Center masking consistently reduces differential energy per frame across all @dsp bins, with a mean reduction of 10.9% relative to the inference-only baseline. This reduction is directly attributable to the shorter frame time: since $Delta E_"frame" = Delta P times t_"frame"$ and $Delta P$ is essentially unchanged (+0.75%), the saving is proportional to the reduction in cycles per frame from omitting the center-pixel operation and its associated memory access operations.
 
 #figure(
-  image("../Graphics/Results/Special opmodes/scipcenterINF.pdf", width: 92%),
+  image("../Graphics/Results/Special opmodes/skipcenterINF.pdf", width: 100%),
   caption: [Per-bin comparison of mean $Delta E_"frame"$ (J/frame) for inference-only baseline and center-masked configurations on Arria 10, binned by theoretical @dsp count. Center masking reduces differential energy per frame in every bin, with a mean reduction of 10.9%.],
 ) <fig-avg-bin-energy-skipcenter>
 \
@@ -327,7 +328,7 @@ As implemented in the @nada framework, multipumping halves the @dsp count relati
 @fig-avg-bin-energy-mp shows the per-bin $Delta E_"frame"$ comparison between the inference-only baseline and multipumped configurations. Multipumping consistently increases $Delta E_"frame"$ across the full @dsp range, with a mean increase of 25.4% relative to the inference-only baseline. $Delta P$ is simultaneously 24.5% higher in the multipumped configurations, despite only half as many @dsp blocks being active. Each multipumped @dsp block therefore consumes substantially more than twice the power of its baseline counterpart when clocked at $2 times f_"clk"$. Since frame throughput is preserved by design @KKS24, the frame rate is unchanged between baseline and multipumped configurations, and the higher $Delta P$ translates directly into a proportionally higher $Delta E_"frame"$. Multipumping therefore incurs a genuine cost in both instantaneous power draw and differential energy per frame.
 
 #figure(
-  image("../Graphics/Results/Special opmodes/multipumpingINF.pdf", width: 92%),
+  image("../Graphics/Results/Special opmodes/multipumpingINF.pdf", width: 100%),
   caption: [Per-bin comparison of mean $Delta E_"frame"$ (J/frame) for inference-only baseline and multipumped configurations on Arria 10, binned by theoretical @dsp count.],
 ) <fig-avg-bin-energy-mp>
 \
