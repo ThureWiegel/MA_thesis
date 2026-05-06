@@ -32,7 +32,7 @@ The convolution layer's hardware mapping as defined in @nada is retained. The fo
 === Random Number Generation
 In-hardware random number generators are used to generate random convolution parameters, forward-pass input pixel data, and backward-pass gradient data streams for convolution calculations. For this, Marsaglia's @lfsr based XORshift random number generator @Mar03 was chosen because of its relative implementation simplicity and output robustness. It operates on 32-bit floating point values and allows dynamic strategy changes via the @cci. The $"strategy"$ flag allows either fully randomized numbers or generation limited to the number's mantissa, constraining the spread of the output. The algorithm's pseudocode as implemented is provided in @algoRNG. The shift value triple chosen is $(5, 13, 6)$, as these values are pre-verified by Marsaglia. Each generator's seed is derived from the master seed received via @cci: the parameter generator uses the unshifted seed, while the forward and backward data generators are 8-bit left- and right-shifted, respectively to decorrelate their output sequences.
 While there is some resource overhead associated with in-hardware @rng:pl, this implementation removes the need for direct data transfer to the @fpga during testing. In particular, this approach avoids sending host-generated pixel data, reducing potential bandwidth and latency limitations for large layer configurations and reduces non-DUT related transfer power consumption of the @fpga device.
-
+#pagebreak()
 #algorithm-figure(
   "Parallel Float Xorshift Generator",
   vstroke: .5pt + luma(200),
@@ -108,8 +108,7 @@ Once all frames have been processed, a completion flag (5) monitored by the meas
 
 #figure(
   image("../Graphics/Annotated_waveform.png", width: 100%),
-  caption: [
-    Annotated layer calculation for 5 frames. The top block of signals represents the devices IO interface, the bottom block represents the internal control flow during testing.
+  caption: [Annotated layer calculation for 5 frames. The top block of signals represents the devices IO interface, the bottom block represents the internal control flow during testing.
   ],
 )<waveform>\
 \

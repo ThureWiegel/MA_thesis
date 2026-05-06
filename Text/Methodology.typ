@@ -145,21 +145,21 @@ Channel configurations are predominantly symmetric, with $approx 72.2%$ of layer
   grid.cell(
     colspan: 1,
     [#figure(
-  image("../Graphics/kernel_size_distribution.png", width: 100%),
+  image("../Graphics/kernel_size_distribution.pdf", width: 90%),
   caption: [Distribution of extracted Kernel pairs],
     )<kernelfig>]
   ),
     grid.cell(
     colspan: 1,
     [#figure(
-  image("../Graphics/spatial_distribution.png", width: 95%),
+  image("../Graphics/in_out_height_bubble.pdf", width: 90%),
   caption: [Distribution and Frequency of Spatial dimension pairs],
     )<spatialfig>]
   ),
     grid.cell(
     colspan: 2,
     [#figure(
-  image("../Graphics/channel_distribution.png", width: 80%),
+  image("../Graphics/in_out_channels_bubble.pdf", width: 50%),
   caption: [Distribution of extracted feature map pairs],
     )<channelfig>]
   ),
@@ -279,8 +279,8 @@ The testing control flow is consistent across all measurements. The per-configur
 Power measurement is triggered after baseline measurements complete by sending each test's randomly generated seed and @rng strategy values via the @cci. A listening agent starts recording the test-finished flag of the device. Once it is received, measurements are stopped and results are recorded in CSV format. After a 5 second pause, the next permutation bitstream is flashed to the device and the control flow starts again. For this study, all tests were configured to calculate 240 seconds worth of frames on both devices. During exploration, this test duration was deemed necessary to allow device thermal conditions to settle.
 
 #figure(
-  [Measurement procedure timeline placeholder. Replace with the final timeline figure.],
-  caption: [Per-configuration measurement procedure timeline with phase durations and control events.]
+  image("../Graphics/test_phases_gantt.pdf", width: 100%),
+  caption: [Per-permutation measurement procedure timeline with phase durations and control events. Green phases mark the baseline and active measurement windows. Note that for the first test, the warm-ip time is increased to 120 seconds to allow more time for the device to reach a stable temperature.]
 ) <fig-procedure>
 \
 
@@ -327,9 +327,8 @@ The lower power Arria 10-class devices receive their entire energy budged via a 
 To obtain comparable power values for each device class, the three power streams of Agilex 7 devices are linearly interpolated to a common timestamp base of 5 Hz and summed to obtain true total power for the device. 
 
 #figure(
-  image("../Graphics/power_by_rail_agilex.png", width: 94%),
-  caption: [
-    Agilex power probe behavior during layer computation.
+  image("../Graphics/power_by_rail_agilex.png", width: 100%),
+  caption: [Agilex power probe behavior during layer computation.
   ]
 )<agilexprobes>
 \
@@ -340,15 +339,13 @@ To obtain comparable power values for each device class, the three power streams
 To remove measurement outliers and excessive jitter while preserving fundamental power trends, Butterworth filtering is applied to the raw power trace $P(t)$. A second-order low-pass Butterworth filter was chosen for its balance between effective jitter and oscillation reduction while preserving the overall shape of the power trace. Due to their differing sampling rates, measurements from the two device classes are filtered independently using device-specific cutoff frequencies. For Arria 10 measurements, a 0.1 Hz cutoff frequency provides effective smoothing while preserving the overall power trend, while for Agilex 7 measurements, a lower cutoff frequency of 0.04 Hz is used to account for the lower sampling rate. This split reduces jitter to a minimum for both devices while preserving overall trends in the data. @rawsmootharria and @rawsmoothagilex show the effect smoothing has on the raw power trace for measurements on both devices, with baseline and active measurement phases highlighted in green.
 
 #figure(
-  image("../Graphics/raw_vs_smoothed_arria.png", width: 84%),
-  caption: [
-    Comparison between example raw and Butterworth filtered power for Arria 10 devices. Cutoff frequency chosen as 0.1 Hz.
+  image("../Graphics/raw_vs_smoothed_arria.png", width: 100%),
+  caption: [Comparison between example raw and Butterworth filtered power for Arria 10 devices. Cutoff frequency chosen as 0.1 Hz.
   ],
 )<rawsmootharria>
 #figure(
-  image("../Graphics/raw_vs_smoothed_agilex.png", width: 84%),
-  caption: [
-    Comparison between example raw and Butterworth filtered power for Agilex 7 devices. Cutoff frequency chosen as 0.04 Hz.
+  image("../Graphics/raw_vs_smoothed_agilex.png", width: 100%),
+  caption: [Comparison between example raw and Butterworth filtered power for Agilex 7 devices. Cutoff frequency chosen as 0.04 Hz.
   ],
 )<rawsmoothagilex>
 \
