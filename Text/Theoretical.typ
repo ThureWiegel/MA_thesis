@@ -65,7 +65,7 @@ The implementation supports both *full training* and *inference-only* operation 
 
 #figure(
 	image("../Graphics/FPGAfabric.drawio.pdf", width: 90%),
-	caption: [FPGA resource hierarchy from LUT/ALM/LAB fabric to device-level organization, with DSP and M20K hard blocks highlighted.]
+	caption: [FPGA resource hierarchy from LAB to ALM and LUT, with DSP highlighted as blue blocks in fabric, M20K highlighted as green blocks.]
 ) <fig-fpga-hierarchy>
 \
 === Programmable Logic: ALMs and Routing <sec-fpga-alm>
