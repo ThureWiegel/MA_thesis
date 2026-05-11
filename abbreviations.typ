@@ -132,7 +132,7 @@
   (
     key: "dnn",
     short: "DNN",
-    long: "Deep Neural Newtork",
+    long: "Deep Neural Network",
   ),
   (
     key: "onnx",

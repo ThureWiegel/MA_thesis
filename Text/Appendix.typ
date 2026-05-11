@@ -7,7 +7,7 @@
 }
 #show: appendix
 
-== Layer Manifest example <appendixmanifest>
+== Layer Manifest Example <appendixmanifest>
 
 #figure(
   ```json
@@ -39,7 +39,7 @@
   caption: [Example layer manifest in JSON format, showing the specification of layer parameters, parallelism configurations, and operating mode variants. The manifest allows for control over the operating frequency, total test time, and filters such as fixed spatial or channel parallelism across all layers.]
 )
 
-== Models extracted <appendixmodels>
+== Models Extracted <appendixmodels>
 
 #figure(
   table(
@@ -77,7 +77,7 @@
   caption: [Model families and the number of available extracted models used in the appendix analysis.]
 )
 
-== List of tested configurations <appendixtested>
+== List of Tested Configurations <appendixtested>
 
 #figure(
   box(width: 110%)[
@@ -86,6 +86,7 @@
       stroke: (y: none, x: 0.5pt),
       columns: 6,
       align: (left, center, center, center, center, left),
+      table.vline(x: 4, stroke: none),
     table.hline(),
       table.header(
         [*Run*\ *Name*],
@@ -98,25 +99,25 @@
     table.hline(),
     [], [], [], [80], [84], [full training],
     table.hline(start: 3, end: 5, stroke: luma(75%)),
-    [Arria baseline 1], [3x3], [14x14], [84], [84], [],
+    [Arria Baseline 1], [3x3], [14x14], [84], [84], [],
     table.hline(start: 3, end: 5, stroke: luma(75%)),
     [], [], [], [88], [92], [150 Mhz],
     table.hline(),
     [], [], [], [78], [80], [full training],
     table.hline(start: 3, end: 5, stroke: luma(75%)),
-    [Arria baseline 2], [3x3], [14x14], [82], [84], [],
+    [Arria Baseline 2], [3x3], [14x14], [82], [84], [],
     table.hline(start: 3, end: 5, stroke: luma(75%)),
     [], [], [], [88], [90], [150 Mhz],
     table.hline(),
     [], [], [], [88], [88], [full training],
     table.hline(start: 3, end: 5, stroke: luma(75%)),
-    [Arria baseline 3], [3x3], [14x14], [90], [90], [],
+    [Arria Baseline 3], [3x3], [14x14], [90], [90], [],
     table.hline(start: 3, end: 5, stroke: luma(75%)),
     [], [], [], [90], [94], [150 Mhz],
     table.hline(),
     [], [], [], [80], [84], [full training],
     table.hline(start: 3, end: 5, stroke: luma(75%)),
-    [Arria repeatability], [3x3], [14x14], [84], [84], [],
+    [Arria Repeatability], [3x3], [14x14], [84], [84], [],
     table.hline(start: 3, end: 5, stroke: luma(75%)),
     [], [], [], [88], [92], [150 Mhz],
     table.hline(),
@@ -134,37 +135,37 @@
     table.hline(),
     [], [], [], [80], [84], [inf only],
     table.hline(start: 3, end: 5, stroke: luma(75%)),
-    [Arria baseline inf], [3x3], [14x14], [84], [84], [],
+    [Arria Baseline inference], [3x3], [14x14], [84], [84], [],
     table.hline(start: 3, end: 5, stroke: luma(75%)),
     [], [], [], [88], [92], [150 Mhz],
     table.hline(),
     [], [], [], [80], [84], [inf only],
     table.hline(start: 3, end: 5, stroke: luma(75%)),
-    [Arria mp inf], [3x3], [14x14], [84], [84], [multipumping],
+    [Arria Multipumping inference], [3x3], [14x14], [84], [84], [multipumping],
     table.hline(start: 3, end: 5, stroke: luma(75%)),
     [], [], [], [88], [92], [150 Mhz],
     table.hline(),
     [], [], [], [80], [84], [inf only],
     table.hline(start: 3, end: 5, stroke: luma(75%)),
-    [Arria skipcenter inf], [3x3], [14x14], [84], [84], [skipcenter],
+    [Arria Skipcenter inference], [3x3], [14x14], [84], [84], [skipcenter],
     table.hline(start: 3, end: 5, stroke: luma(75%)),
     [], [], [], [88], [92], [150 Mhz],
     table.hline(stroke: 1.5pt),
-    [Agilex baseline 1], [3x3], [14x14], [200], [200], [inference only],
+    [Agilex Baseline 1], [3x3], [14x14], [200], [200], [inference only],
     table.hline(start: 3, end: 5, stroke: luma(75%)),
     [], [], [], [202], [198], [250 Mhz],
     table.hline(),
-    [Agilex baseline 2], [3x3], [14x14], [210], [195], [inference only],
+    [Agilex Baseline 2], [3x3], [14x14], [210], [195], [inference only],
     table.hline(start: 3, end: 5, stroke: luma(75%)),
     [], [], [], [204], [192], [250 Mhz],
     table.hline(),
-    [Agilex baseline 3], [3x3], [14x14], [212], [192], [inference only],
+    [Agilex Baseline 3], [3x3], [14x14], [212], [192], [inference only],
     table.hline(start: 3, end: 5, stroke: luma(75%)),
     [], [], [], [206], [192], [250 Mhz],
     table.hline(),
     )
   ],
-  caption: [Summary of the baseline and inference-only configurations tested across Arria 10 and Agilex 7, with channel counts split into input and output columns.]
+  caption: [Summary of the baseline test runs for Arria and Agilex, as well as special operating mode and repeatability test runs on Arria.]
 )
 
 == DSP Utilisation Overhead Data <appendix-dsp-overhead>

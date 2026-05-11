@@ -333,7 +333,7 @@ As implemented in the @nada framework, multipumping halves the @dsp count relati
 
 #figure(
   image("../Graphics/Results/Special opmodes/multipumpingINF.pdf", width: 100%),
-  caption: [Per-bin comparison of mean $Delta E_"frame"$ (J/frame) for inference-only baseline and multipumped configurations on Arria 10, binned by theoretical @dsp count.],
+  caption: [Per-bin comparison of mean $Delta E_"frame"$ (J/frame) for inference-only baseline and multipumped configurations on Arria 10, binned by theoretical @dsp count. Multipumping increases differential energy per frame in every bin, with a mean increase of 25.4%.],
 ) <fig-avg-bin-energy-mp>
 \
 

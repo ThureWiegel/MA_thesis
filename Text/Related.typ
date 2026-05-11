@@ -9,8 +9,7 @@ As established in @sec-cnn and @sec-hardware-mapping, the primary energy cost in
 
 #figure(
 	image("../Graphics/operationM_costs.pdf", width: 88%),
-	caption: [Energy cost per operation across the memory hierarchy in 45 nm CMOS, based on data from @Hor14. The two to three orders of magnitude gap between arithmetic and @dram access underlies the data-movement dominance discussed throughout this chapter.
-	TODO: replace with proper, make log scale]
+	caption: [Energy cost per operation across the memory hierarchy in 45 nm CMOS, based on data from @Hor14. The two to three orders of magnitude gap between arithmetic and @dram access underlies the data-movement dominance discussed throughout this chapter.]
 ) <fig-energy-hierarchy>
 \
 Responses to this challenge span software optimisations, including @gpu library primitives @Che14, operator fusion, and algorithmic reformulations such as im2col @CPS06, as well as model compression through quantisation, pruning, and architectural factorisation @APSB18 @HZRS16b @LGW21. Fixed-function accelerators such as Google's @tpu @Jou17 and NVIDIA's sparse tensor cores @NVAmp20 push efficiency further by co-designing dataflow and precision at fabrication time, at the cost of inflexibility. Streaming @fpga pipelines such as FINN @Umu17 @Umu18 achieve high throughput at ultra-low precision but are bound to a single network at synthesis time. Results in this thesis are scoped to dense, fp32 implementations; gains from reduced-precision or sparsity-optimised designs are outside the scope of direct comparison, and cross-publication comparisons require aligned precision and measurement boundaries @Red20.
@@ -167,5 +166,4 @@ The preceding sections establish that @fpga @cnn acceleration is a technically m
 ) <tab-gap-contribution-map>
 \
 
-Accordingly, this thesis contributes an fp32, energy-indexed configuration dataset derived from automated layer-level measurements on two Intel @fpga platforms, implemented as an extension of the @nada generation-and-execution pipeline @KKS24. The dataset covers both inference and training execution modes, spans a systematic range of parallelism configurations per layer, and is produced under a single measurement protocol that ensures internal comparability across all reported results.
 
