@@ -80,7 +80,7 @@ A key technique for increasing throughput without adding @dsp blocks is *multipu
 
 === On-Chip Memory
 
-High-throughput @cnn\-processing requires buffering weights and feature maps on-chip. Off-chip @dram access troughput would stall the @dsp array regardless of parallelism. Both used device platforms use *M20K* blocks (20 Kbit of dual-port @sram each, configurable in various aspect ratios) as the primary on-chip memory @bram resource, collectively occupying a significant fraction of device area @BB21 @B24. Each device also provides *@mlab*, comprising 640-bit distributed buffers co-located within @lab:pl @BB21 @B24, which suit small FIFOs and shift registers but are too shallow for the weights and gradients a @cnn layer requires. M20K consumption scales with $Pi_"in"$, $Pi_"out"$, and tile size, making it the secondary binding constraint after @dsp:pl.
+High-throughput @cnn\-processing requires buffering weights and feature maps on-chip. Off-chip @dram access throughput would stall the @dsp array regardless of parallelism. Both used device platforms use *M20K* blocks (20 Kbit of dual-port @sram each, configurable in various aspect ratios) as the primary on-chip memory @bram resource, collectively occupying a significant fraction of device area @BB21 @B24. Each device also provides *@mlab*, comprising 640-bit distributed buffers co-located within @lab:pl @BB21 @B24, which suit small FIFOs and shift registers but are too shallow for the weights and gradients a @cnn layer requires. M20K consumption scales with $Pi_"in"$, $Pi_"out"$, and tile size, making it the secondary binding constraint after @dsp:pl.
 
 === Parallelism, Pipelining, and Resource Tradeoffs
 
@@ -116,7 +116,7 @@ Three dimensions of the loop nest are unrolled in practice, each corresponding t
 
 *$Pi_"spatial"$* (_spatial parallelism_) unrolls the $O_w$ dimension, reading $Pi_"spatial"$ pixel positions along a single input row in parallel, up to a maximum of $W_"out"$ (the full row width). The row dimension $O_h$ is still iterated, while channel unrolling is controlled independently by $Pi_"in"$ and $Pi_"out"$.
 
-@dsp usage and therefore computational troughput scales directly with the product $Pi_"in" times Pi_"out" times Pi_"spatial"$, making @dsp availability the primary binding resource constraint on parallelism @ZLS15 @MCL17: 
+@dsp usage and therefore computational throughput scales directly with the product $Pi_"in" times Pi_"out" times Pi_"spatial"$, making @dsp availability the primary binding resource constraint on parallelism @ZLS15 @MCL17: 
 $
 "throughput" prop Pi_"in" times Pi_"out" times Pi_"spatial"
 $
