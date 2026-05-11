@@ -35,7 +35,7 @@ $
 H_"out" = floor((H_"in" - k_h + 2P_H) / S) + 1, quad W_"out" = floor((W_"in" - k_w + 2P_W) / S) + 1
 $
 
-The most relevant constrained parameters for performance are the framework-specific parallelism factors of the convolution implementation, denoted here as $P_"in"$, $P_"out"$, and $P_"spatial"$. The channel parallelism value denotes how many input and output channels are processed concurrently, while spatial parallelism denotes how many neighboring pixels on a single line are computed in parallel. While these values can be fixed for targeted tests, during large-scale measurements they are generated automatically by enumerating all feasible parallelism choices under the platform's resource constraints. Parallelism is treated as a main observed property of each generated configuration and later analyzed as a driver of performance and energy efficiency.
+The most relevant constrained parameters for performance are the framework-specific parallelism factors of the convolution implementation, denoted here as $Pi_"in"$, $Pi_"out"$, and $Pi_"spatial"$. The channel parallelism value denotes how many input and output channels are processed concurrently, while spatial parallelism denotes how many neighboring pixels on a single line are computed in parallel. While these values can be fixed for targeted tests, during large-scale measurements they are generated automatically by enumerating all feasible parallelism choices under the platform's resource constraints. Parallelism is treated as a main observed property of each generated configuration and later analyzed as a driver of performance and energy efficiency.
 
 
 
@@ -72,8 +72,8 @@ Building on the filtered layer set defined in the previous section (i.e., after 
 
 For coherent notation in this section, the following counts are used:
 
-- $N_"dup"(l, a)$: number of occurrences of layer geometry $l$ within architecture family $a$.
-- $N_"models"(a)$: number of extracted submodels for architecture family $a$.
+- $n_"dup"(l, a)$: number of occurrences of layer geometry $l$ within architecture family $a$.
+- $n_"models"(a)$: number of extracted submodels for architecture family $a$.
 
 Here, a *submodel* denotes one extracted model instance belonging to architecture family $a$. A *duplicate layer* denotes repeated occurrences of the same convolution geometry within that architecture family. This prevents repeated blocks from over-dominating the sample while preserving architecture-level frequency information. After preprocessing, *511* unique layer configurations remain. Of these, 94 configurations are shared across multiple architectures. Combining layers present more than once leaves *417* total unique layer configurations.
 
@@ -89,7 +89,7 @@ where $k_h$ and $k_w$ denote kernel height and width, and $C_"in"$ and $C_"out"$
 
 To prevent configurations that repeat frequently within only a few models from dominating the ranking, a prevalence-normalized score is used:
 $
-"MacOps"_"norm"(l, a) = "MacOps"(l) dot N_"dup"(l, a) / N_"models"(a)
+"MacOps"_"norm"(l, a) = "MacOps"(l) dot n_"dup"(l, a) / n_"models"(a)
 $
 
 The resulting normalized score represents *global compute pressure* by combining intrinsic per-layer compute complexity with architecture-level prevalence across extracted submodels.
@@ -234,7 +234,7 @@ The variation strategy is applied primarily to the baseline test sets, as these 
 
 === Configuration Generation and Parallelism Enumeration
 
-For each specified layer geometry, the automated framework described in Chapter 4 enumerates all feasible parallelism factor combinations ($P_"in"$, $P_"out"$, $P_"spatial"$) that satisfy the device resource constraints outlined in @paramspace. Each distinct parallelism factor tuple defines a unique hardware configuration.
+For each specified layer geometry, the automated framework described in Chapter 4 enumerates all feasible parallelism factor combinations ($Pi_"in"$, $Pi_"out"$, $Pi_"spatial"$) that satisfy the device resource constraints outlined in @paramspace. Each distinct parallelism factor tuple defines a unique hardware configuration.
 When selecting channel counts, special care is taken to avoid values that admit only a small number of non-trivial divisors, such as prime numbers, because these offer only trivial factorizations and therefore severely restrict the available parallelism factor combinations. Formally, let
 
 $
@@ -356,14 +356,14 @@ Due to the lower $F_S$ for Agilex devices, overall measurement quality is signif
 Based on the smoothed power measurements, average power usage values are calculated separately for the idle and active phases. Baseline (idle) power usage is calculated by averaging the samples in the interval $[T_0, T_60]$. The average power usage for the active phase is calculated from the interval $[T_("max"-65), T_("max"-5)]$, where $T_"max"$ denotes the timestamp of the hardware completion signal. Offsetting the active testing window back by 5 seconds avoids measurement anomalies that occur when the layer finishes calculations.
 The average baseline power is defined as
 $
-P_"idle" = 1/N_"idle" sum_(t = T_0) ^ (T_60) P_t
+P_"idle" = 1/n_"idle" sum_(t = T_0) ^ (T_60) P_t
 $
-where: $N_"idle"$ denotes the number of samples collected for the baseline phase.
+where: $n_"idle"$ denotes the number of samples collected for the baseline phase.
 Analogously, the average active power is given by
 $
-P_"active" = 1/N_"active" sum_(t = T_"max" - 65) ^ (T_"max" - 5) P_t
+P_"active" = 1/n_"active" sum_(t = T_"max" - 65) ^ (T_"max" - 5) P_t
 $
-where $N_"active"$ denotes the number of samples collected for the active phase.
+where $n_"active"$ denotes the number of samples collected for the active phase.
 
 Two complementary metrics are derived from the averaged power values and used throughout the analysis.
 

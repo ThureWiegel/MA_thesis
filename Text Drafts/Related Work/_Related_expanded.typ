@@ -88,7 +88,7 @@
 // ~1 page
 - lack of layer-level characterization
 	- prior work centered on full networks or selected operating points -> @APSB18 @GZY19 @NVSM17
-	- no systematic energy-first sweep over $(P_"in", P_"out", P_"spatial")$ across realistic layers
+	- no systematic energy-first sweep over $(Pi_"in", Pi_"out", Pi_"spatial")$ across realistic layers
 - parallelism asymmetry unexplored
 	- throughput objective dominates factor selection in representative prior work -> @ZLS15 @SCD16 @MCL17
 	- energy implications of different splits at fixed product remain unmeasured

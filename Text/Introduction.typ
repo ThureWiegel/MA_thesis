@@ -14,7 +14,7 @@ The @fpga @cnn accelerator literature is technically mature, but systematic laye
 
 This thesis addresses this gap through the design and evaluation of an automated measurement framework targeting weight-stationary convolution layer implementations built on the @nada framework @KKS24. The framework enables systematic variation and measurement of layer configurations on real @fpga hardware, producing a dataset that supports controlled analysis of how design choices translate to energy cost. The study is guided by the following research questions:
 
-+ How does the active power draw and energy efficiency of a weight-stationary @fpga convolution layer scale with its parallelism parameters ($P_"in"$, $P_"out"$, $P_"spatial"$)?
++ How does the active power draw and energy efficiency of a weight-stationary @fpga convolution layer scale with its parallelism parameters ($Pi_"in"$, $Pi_"out"$, $Pi_"spatial"$)?
 + What effect does asymmetry between input-channel and output-channel parallelism have on power consumption and energy efficiency?
 + How do specialised operating modes (specifically center masking and @dsp multipumping) affect the power draw and energy efficiency of baseline configurations?
 
@@ -32,8 +32,8 @@ This thesis makes the following contributions:
 
 - *Empirical characterization dataset*: Measurements of representative configurations across Arria 10 and Agilex 7, together with evaluations of special operating modes on a subset of Arria 10 configurations, providing a structured dataset of power and energy consumption scaling behaviour across the explored parameter space.
 
-- *Parallelism asymmetry analysis*: Quantification of the effect of $P_"in"$/$P_"out"$ imbalance on power draw and energy efficiency, including a weighted asymmetry metric $hat(alpha)$ capturing both the direction and magnitude of channel parallelism asymmetry. Asymmetry is shown to affect instantaneous $Delta P$ but not $Delta E_"frame"$ at practically relevant channel-pair sizes.
+- *Parallelism asymmetry analysis*: Quantification of the effect of $Pi_"in"$/$Pi_"out"$ imbalance on power draw and energy efficiency, including a weighted asymmetry metric $hat(alpha)$ capturing both the direction and magnitude of channel parallelism asymmetry. Asymmetry is shown to affect instantaneous $Delta P$ but not $Delta E_"frame"$ at practically relevant channel-pair sizes.
 
-- *Spatial parallelism scaling*: Characterization of the linear relationship between $P_"spatial"$ and $Delta P$ (mean $R^2 = 0.993$ on Arria 10; 0.864 on Agilex 7), and demonstration that $P_"spatial"$ is energy-neutral per frame, making it a free throughput lever with no $Delta E_"frame"$ penalty.
+- *Spatial parallelism scaling*: Characterization of the linear relationship between $Pi_"spatial"$ and $Delta P$ (mean $R^2 = 0.993$ on Arria 10; 0.864 on Agilex 7), and demonstration that $Pi_"spatial"$ is energy-neutral per frame, making it a free throughput lever with no $Delta E_"frame"$ penalty.
 
 - *Operating mode characterization*: Empirical quantification of center masking and @dsp multipumping relative to inference-only baseline configurations on Arria 10. Center masking is shown to provide a $Delta E_"frame"$ reduction through shorter frame time and reduced memory traffic while leaving $Delta P$ unchanged, representing a real energy efficiency improvement at no resource cost. Multipumping is shown to increase both $Delta P$ and $Delta E_"frame"$ despite halving @dsp utilisation, functioning as a resource reduction mechanism at a measurable power and energy efficiency penalty.

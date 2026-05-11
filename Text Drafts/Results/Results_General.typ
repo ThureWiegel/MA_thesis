@@ -114,7 +114,7 @@ Across the three Arria devices, mean $Delta P$ ranges from 2.53 W to 4.94 W, wit
 
 @fig-dsp-overhead shows the relationship between configured @dsp count, computed as
 $
-"DSP" = P_"in" times P_"out" times P_"spatial"
+"DSP" = Pi_"in" times Pi_"out" times Pi_"spatial"
 $
 and the real design @dsp count reported by Quartus following synthesis, for a representative sample of Arria 10 configurations spanning the full utilisation range. The full set of values is tabulated in @appendix-dsp-overhead.
 

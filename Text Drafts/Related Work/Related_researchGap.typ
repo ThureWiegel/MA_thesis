@@ -13,7 +13,7 @@ The preceding sections establish that @fpga @cnn acceleration is a technically m
 		table.header(
 			[*Gap*], [*Thesis contribution*]
 		),
-		[Layer-level granularity missing from most FPGA CNN studies @APSB18 @GZY19], [Systematic sweep over feasible $(P_"in", P_"out", P_"spatial")$ tuples at layer level],
+		[Layer-level granularity missing from most FPGA CNN studies @APSB18 @GZY19], [Systematic sweep over feasible $(Pi_"in", Pi_"out", Pi_"spatial")$ tuples at layer level],
 		[Energy impact of parallelism asymmetry not isolated @ZLS15 @SCD16 @MCL17], [Empirical comparison of factor splits at fixed compute product under controlled fp32 conditions],
 		[Training-mode FPGA layer-level energy uncharacterised @ZFL16 @GWS18 @KKS24], [Characterisation in both inference and training execution modes],
 		[No reproducible, large-scale measurement pipeline @VKB18 @Red20], [@cicd\-integrated pipeline: automated generation, synthesis, deployment, and measurement across all variants],

@@ -19,7 +19,7 @@ The hardware infrastructure underlying this flow was originally developed in @St
 
 === Implementation Properties
 
-Three properties of the NADA framework are directly inherited in this thesis. First, the explicit exposure of parallelism parameters $P_"in"$, $P_"out"$, and $P_"spatial"$ in the generation model. These parameters control the degree of input-channel, output-channel, and spatial parallelism, as described in @sec-parallelism-dims, and therefore directly influence both resource utilisation and data movement characteristics @KKS24.
+Three properties of the NADA framework are directly inherited in this thesis. First, the explicit exposure of parallelism parameters $Pi_"in"$, $Pi_"out"$, and $Pi_"spatial"$ in the generation model. These parameters control the degree of input-channel, output-channel, and spatial parallelism, as described in @sec-parallelism-dims, and therefore directly influence both resource utilisation and data movement characteristics @KKS24.
 
 Second, the default datapath uses fp32 arithmetic. While this simplifies numerical consistency and aligns with the reference implementation in @KKS24, it limits comparability with reduced-precision accelerators and places the present work outside the INT8-optimised efficiency domain.
 
@@ -37,4 +37,4 @@ This limitation exposes a gap between performance-oriented mapping and energy-ef
 
 Building on this limitation, this thesis provides energy measurements indexed by layer-level mapping parameters, forming a dataset that can support future energy-aware optimisation strategies.
 
-Implementation-level specifics and reuse of existing @nada infrastructure are detailed in @sec-framework, while the measurement protocol, sweep design, and evaluation procedure are specified in @methodology. In particular, the study contributes a reproducible full-factorial sweep over feasible $(P_"in", P_"out", P_"spatial")$ combinations, including center-skipping and related operating modes, and reports results scoped to configurations expressible within the inherited @nada framework.
+Implementation-level specifics and reuse of existing @nada infrastructure are detailed in @sec-framework, while the measurement protocol, sweep design, and evaluation procedure are specified in @methodology. In particular, the study contributes a reproducible full-factorial sweep over feasible $(Pi_"in", Pi_"out", Pi_"spatial")$ combinations, including center-skipping and related operating modes, and reports results scoped to configurations expressible within the inherited @nada framework.

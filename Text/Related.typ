@@ -30,9 +30,9 @@ For @fpga implementations specifically, this analysis is directly relevant becau
 
 === Parallelism Selection
 
-Parallelism factor selection is consistently framed across the @fpga @cnn literature as a throughput optimisation problem subject to resource feasibility: unrolling factors and replication depth are chosen to maximise throughput or minimise latency while satisfying @dsp count and on-chip memory limits @ZLS15 @SCD16 @MCL17. Under this framing, two configurations with the same compute product $P_"in" times P_"out"$ are treated as functionally equivalent, consuming identical hardware resources and delivering identical theoretical throughput.
+Parallelism factor selection is consistently framed across the @fpga @cnn literature as a throughput optimisation problem subject to resource feasibility: unrolling factors and replication depth are chosen to maximise throughput or minimise latency while satisfying @dsp count and on-chip memory limits @ZLS15 @SCD16 @MCL17. Under this framing, two configurations with the same compute product $Pi_"in" times Pi_"out"$ are treated as functionally equivalent, consuming identical hardware resources and delivering identical theoretical throughput.
 
-The present thesis departs from this framing. Configurations that share the same compute product differ in how they access weight and activation memory: a high-$P_"out"$, low-$P_"in"$ split replicates the weight fetch path across more output channels, while a high-$P_"in"$, low-$P_"out"$ split increases the number of weight values read per cycle from a single accumulator group. These differences in memory access pattern produce different switching activity and different on-chip data movement, which can translate into measurable energy differences even when throughput is held constant @AN04 @Sze17. This asymmetry has not been systematically isolated in prior layer-level @fpga literature @APSB18 @GZY19 @VKB18, and isolating it is one of the primary empirical contributions of this work.
+The present thesis departs from this framing. Configurations that share the same compute product differ in how they access weight and activation memory: a high-$Pi_"out"$, low-$Pi_"in"$ split replicates the weight fetch path across more output channels, while a high-$Pi_"in"$, low-$Pi_"out"$ split increases the number of weight values read per cycle from a single accumulator group. These differences in memory access pattern produce different switching activity and different on-chip data movement, which can translate into measurable energy differences even when throughput is held constant @AN04 @Sze17. This asymmetry has not been systematically isolated in prior layer-level @fpga literature @APSB18 @GZY19 @VKB18, and isolating it is one of the primary empirical contributions of this work.
 
 === HLS Flows and Explicit Hardware Generation
 
@@ -72,7 +72,7 @@ The hardware infrastructure underlying this flow was originally developed in @St
 \
 === Implementation Properties
 
-Three properties of the NADA framework are directly inherited in this thesis. First, the explicit exposure of parallelism parameters $P_"in"$, $P_"out"$, and $P_"spatial"$ in the generation model. These parameters control the degree of input-channel, output-channel, and spatial parallelism, as described in @sec-parallelism-dims, and therefore directly influence both resource utilisation and data movement characteristics @KKS24.
+Three properties of the NADA framework are directly inherited in this thesis. First, the explicit exposure of parallelism parameters $Pi_"in"$, $Pi_"out"$, and $Pi_"spatial"$ in the generation model. These parameters control the degree of input-channel, output-channel, and spatial parallelism, as described in @sec-parallelism-dims, and therefore directly influence both resource utilisation and data movement characteristics @KKS24.
 
 Second, the default datapath uses fp32 arithmetic. While this simplifies numerical consistency and aligns with the reference implementation in @KKS24, it limits comparability with reduced-precision accelerators and places the present work outside the INT8-optimised efficiency domain.
 
@@ -90,7 +90,7 @@ This limitation exposes a gap between performance-oriented mapping and energy-ef
 
 Building on this limitation, this thesis provides energy measurements indexed by layer-level mapping parameters, forming a dataset that can support future energy-aware optimisation strategies.
 
-Implementation-level specifics and reuse of existing @nada infrastructure are detailed in @sec-framework, while the measurement protocol, sweep design, and evaluation procedure are specified in @sec-methodology. In particular, the study contributes a reproducible full-factorial sweep over feasible $(P_"in", P_"out", P_"spatial")$ combinations, including center-skipping and related operating modes, and reports results scoped to configurations expressible within the inherited @nada framework.
+Implementation-level specifics and reuse of existing @nada infrastructure are detailed in @sec-framework, while the measurement protocol, sweep design, and evaluation procedure are specified in @sec-methodology. In particular, the study contributes a reproducible full-factorial sweep over feasible $(Pi_"in", Pi_"out", Pi_"spatial")$ combinations, including center-skipping and related operating modes, and reports results scoped to configurations expressible within the inherited @nada framework.
 
 
 
@@ -158,7 +158,7 @@ The preceding sections establish that @fpga @cnn acceleration is a technically m
 		table.header(
 			[*Gap*], [*Thesis contribution*]
 		),
-		[Layer-level granularity missing from most FPGA CNN studies @APSB18 @GZY19], [Systematic sweep over feasible $(P_"in", P_"out", P_"spatial")$ tuples at layer level],
+		[Layer-level granularity missing from most FPGA CNN studies @APSB18 @GZY19], [Systematic sweep over feasible $(Pi_"in", Pi_"out", Pi_"spatial")$ tuples at layer level],
 		[Energy impact of parallelism asymmetry not isolated @ZLS15 @SCD16 @MCL17], [Empirical comparison of factor splits at fixed compute product under controlled fp32 conditions],
 		[No reproducible, large-scale measurement pipeline @VKB18 @Red20], [@cicd\-integrated pipeline: automated generation, synthesis, deployment, and measurement across all variants],
 	),

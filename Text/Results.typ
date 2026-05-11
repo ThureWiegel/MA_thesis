@@ -121,7 +121,7 @@ Across both devices, the measured energy consumption per frame $Delta E_"frame"$
 
 @fig-dsp-overhead shows the relationship between configured @dsp count, computed as
 $
-"DSP" = P_"in" times P_"out" times P_"spatial"
+"DSP" = Pi_"in" times Pi_"out" times Pi_"spatial"
 $
 and the real design @dsp count reported by Quartus following synthesis, for a representative sample of Arria 10 configurations spanning the full utilisation range. The full set of values is tabulated in @appendix-dsp-overhead.
 
@@ -189,7 +189,7 @@ Two frequency-scaling measurement runs were conducted on Arria 10 devices, remea
 
 == Left/Right Channel Parallelism Asymmetry <sec-lr-asymmetry>
 
-Within the baseline measurement set, each configuration is characterised by a pair of channel parallelism factors $(P_"in", P_"out")$ that jointly determine the number of input and output channels processed concurrently. For a fixed @dsp budget, these two parameters can be assigned in many different ways: a balanced split ($P_"in" = P_"out"$) or an asymmetric one favouring either the input ($P_"in" > P_"out"$) or output ($P_"out" > P_"in"$) side. This section investigates whether and to what degree such asymmetry affects power draw beyond what is accounted for by @dsp count alone.
+Within the baseline measurement set, each configuration is characterised by a pair of channel parallelism factors $(Pi_"in", Pi_"out")$ that jointly determine the number of input and output channels processed concurrently. For a fixed @dsp budget, these two parameters can be assigned in many different ways: a balanced split ($Pi_"in" = Pi_"out"$) or an asymmetric one favouring either the input ($Pi_"in" > Pi_"out"$) or output ($Pi_"out" > Pi_"in"$) side. This section investigates whether and to what degree such asymmetry affects power draw beyond what is accounted for by @dsp count alone.
 
 To isolate the effect of asymmetry from the confounding influence of total @dsp usage, a power overhead metric is computed for each configuration relative to the lowest-power configuration within the same @dsp group and device. Specifically, for each configuration $i$ with active power $P_i$ belonging to @dsp group $g$ on device $d$, the power overhead is defined as:
 
@@ -197,17 +197,17 @@ $
 Delta P_i = P_i - min_(j in g,d) P_j
 $
 
-This metric expresses the excess power above the group minimum in watts, giving the additional power draw of each configuration relative to the most efficient configuration at the same @dsp level. Asymmetry is quantified using a weighted asymmetry factor $hat(alpha)$ that combines the relative imbalance between $P_"in"$ and $P_"out"$ with the absolute size of the parallelism pair:
+This metric expresses the excess power above the group minimum in watts, giving the additional power draw of each configuration relative to the most efficient configuration at the same @dsp level. Asymmetry is quantified using a weighted asymmetry factor $hat(alpha)$ that combines the relative imbalance between $Pi_"in"$ and $Pi_"out"$ with the absolute size of the parallelism pair:
 
 $
-hat(alpha) = ((P_"out" - P_"in") / (P_"out" + P_"in")) times (P_"in" times P_"out"), quad hat(alpha) in [-1, 1]
+hat(alpha) = ((Pi_"out" - Pi_"in") / (Pi_"out" + Pi_"in")) times (Pi_"in" times Pi_"out"), quad hat(alpha) in [-1, 1]
 $
 
-The product $(P_"in" times P_"out")$ scales the raw relative imbalance by the channel-parallelism @dsp count, giving greater weight to asymmetries that occur across large parallelism pairs. The result is scaled to $[-1, 1]$ by dividing by the maximum observed absolute value across the dataset. This formulation ensures that a large but extreme split, for example $(P_"in" = 2, P_"out" = 44)$, scores higher than the same relative imbalance across a small pair such as $(P_"in" = 1, P_"out" = 2)$, reflecting the greater hardware impact of the former. Negative $hat(alpha)$ indicates $P_"in"$-dominant (left-heavy) configurations, positive $hat(alpha)$ indicates $P_"out"$-dominant (right-heavy) ones, and perfectly balanced configurations have $hat(alpha) = 0$ regardless of pair size.
+The product $(Pi_"in" times Pi_"out")$ scales the raw relative imbalance by the channel-parallelism @dsp count, giving greater weight to asymmetries that occur across large parallelism pairs. The result is scaled to $[-1, 1]$ by dividing by the maximum observed absolute value across the dataset. This formulation ensures that a large but extreme split, for example $(Pi_"in" = 2, Pi_"out" = 44)$, scores higher than the same relative imbalance across a small pair such as $(Pi_"in" = 1, Pi_"out" = 2)$, reflecting the greater hardware impact of the former. Negative $hat(alpha)$ indicates $Pi_"in"$-dominant (left-heavy) configurations, positive $hat(alpha)$ indicates $Pi_"out"$-dominant (right-heavy) ones, and perfectly balanced configurations have $hat(alpha) = 0$ regardless of pair size.
 
 === Energy Consumption Across Asymmetry Range
 
-@fig-norm-assym-lr-diff shows average $Delta E_"frame"$ pooled across all Arria 10 measurements ($n = 711$) as a function of binned absolute normalised asymmetry $|hat(alpha)|$. It shows that across the asymmetry range, the average $Delta E_"frame"$ remains stable, with values ranging from $approx 0.0018$ to $approx 0.0022$. The standard deviation shown relfects the correlation between $|hat(alpha)|$ and channel-pair size: the weighted asymmetry factor assigns low scores to small $P_"in" times P_"out"$ products regardless of the split, so the low-$|hat(alpha)|$ bins are populated disproportionately by a larger number of small, low-throughput configurations with inherently higher $Delta E_"frame"$ variation. Above $|hat(alpha)| approx 0.40$, where larger channel pairs dominate and the number of valid pairs declines sharply, the reduced sample size increases the variability of $Delta E_"frame"$, making the bin-wise mean less stable.
+@fig-norm-assym-lr-diff shows average $Delta E_"frame"$ pooled across all Arria 10 measurements ($n = 711$) as a function of binned absolute normalised asymmetry $|hat(alpha)|$. It shows that across the asymmetry range, the average $Delta E_"frame"$ remains stable, with values ranging from $approx 0.0018$ to $approx 0.0022$. The standard deviation shown relfects the correlation between $|hat(alpha)|$ and channel-pair size: the weighted asymmetry factor assigns low scores to small $Pi_"in" times Pi_"out"$ products regardless of the split, so the low-$|hat(alpha)|$ bins are populated disproportionately by a larger number of small, low-throughput configurations with inherently higher $Delta E_"frame"$ variation. Above $|hat(alpha)| approx 0.40$, where larger channel pairs dominate and the number of valid pairs declines sharply, the reduced sample size increases the variability of $Delta E_"frame"$, making the bin-wise mean less stable.
 
 #figure(
   image("../Graphics/Results/lr assym/LR_joule_per_asssymmetry.pdf", width: 100%),
@@ -217,9 +217,9 @@ The product $(P_"in" times P_"out")$ scales the raw relative imbalance by the ch
 
 The per-bracket average overhead and sample counts are listed in @appendix-assym-overhead.
 
-The sample distribution in @tab-assym-overhead reflects the structure of the parallelism space: the two central brackets contain 475 of the 711 valid configurations, while the four extreme brackets ($|hat(alpha)| > 0.6$) together contain only 32. This concentration near balanced splits arises from the divisor structure of the channel counts: moderate $P_"in"$ and $P_"out"$ values are more numerous, whereas extreme splits require one factor to be very small relative to the other, which is only achievable for a small number of divisor combinations. Therefore the extreme-bracket averages are based on fewer samples.
+The sample distribution in @tab-assym-overhead reflects the structure of the parallelism space: the two central brackets contain 475 of the 711 valid configurations, while the four extreme brackets ($|hat(alpha)| > 0.6$) together contain only 32. This concentration near balanced splits arises from the divisor structure of the channel counts: moderate $Pi_"in"$ and $Pi_"out"$ values are more numerous, whereas extreme splits require one factor to be very small relative to the other, which is only achievable for a small number of divisor combinations. Therefore the extreme-bracket averages are based on fewer samples.
 
-To asses potential directional effects of asymmetry, mirror pairs sharing the same @dsp count and $P_"spatial"$ value on the same device were compared, with their average percentage difference in $Delta E_"frame"$ across devices for $|hat(alpha)| > 0.5$ being shown in @fig-left-right-heavy-diff. It shows that with increasing asymmetry, output-parallelism heavy configurations begin to exhibit a higher average energy cost compared to input-parallelism heavy configurations. For $|hat(alpha)| > 0.8$, the mean percentage difference across all three Arria 10 devices is $approx 5.88%$, while below $|hat(alpha)| > 0.8$, the difference trends towards zero. The same directional effect is observed on Agilex 7, where the mean percentage difference reaches $approx 4.79%$ for $|hat(alpha)| > 0.8$. 
+To asses potential directional effects of asymmetry, mirror pairs sharing the same @dsp count and $Pi_"spatial"$ value on the same device were compared, with their average percentage difference in $Delta E_"frame"$ across devices for $|hat(alpha)| > 0.5$ being shown in @fig-left-right-heavy-diff. It shows that with increasing asymmetry, output-parallelism heavy configurations begin to exhibit a higher average energy cost compared to input-parallelism heavy configurations. For $|hat(alpha)| > 0.8$, the mean percentage difference across all three Arria 10 devices is $approx 5.88%$, while below $|hat(alpha)| > 0.8$, the difference trends towards zero. The same directional effect is observed on Agilex 7, where the mean percentage difference reaches $approx 4.79%$ for $|hat(alpha)| > 0.8$. 
 
 #figure(
   image("../Graphics/Results/lr assym/left_right_heavy_diff.pdf", width: 100%),
@@ -239,45 +239,45 @@ To asses potential directional effects of asymmetry, mirror pairs sharing the sa
 
 == Spatial Parallelism Scaling <sec-spatial-par>
 
-The spatial parallelism factor $P_"spatial"$ controls how many neighbouring pixels on a single input line are processed concurrently. Like the channel parallelism factors analysed in @sec-lr-asymmetry, $P_"spatial"$ multiplies directly into the total @dsp count. This section examines how varying $P_"spatial"$ affects $Delta P$ when the channel pair $(P_"in", P_"out")$ is held fixed, and how the rate of that effect depends on the size of the channel pair.
+The spatial parallelism factor $Pi_"spatial"$ controls how many neighbouring pixels on a single input line are processed concurrently. Like the channel parallelism factors analysed in @sec-lr-asymmetry, $Pi_"spatial"$ multiplies directly into the total @dsp count. This section examines how varying $Pi_"spatial"$ affects $Delta P$ when the channel pair $(Pi_"in", Pi_"out")$ is held fixed, and how the rate of that effect depends on the size of the channel pair.
 
 === Linear Scaling with Spatial Parallelism
 
-To isolate the effect of $P_"spatial"$, the analysis groups all baseline configurations by their $(P_"in", P_"out")$ pair, and device. Within each group, $Delta P$ is regressed against $P_"spatial"$ using a linear model. Only groups with at least three distinct $P_"spatial"$ values are included, yielding 46 valid pairs across Arria 10 devices. For each pair, the slope (W per unit increase in $P_"spatial"$) and the Pearson $R^2$ of the fit are recorded.
+To isolate the effect of $Pi_"spatial"$, the analysis groups all baseline configurations by their $(Pi_"in", Pi_"out")$ pair, and device. Within each group, $Delta P$ is regressed against $Pi_"spatial"$ using a linear model. Only groups with at least three distinct $Pi_"spatial"$ values are included, yielding 46 valid pairs across Arria 10 devices. For each pair, the slope (W per unit increase in $Pi_"spatial"$) and the Pearson $R^2$ of the fit are recorded.
 
-@fig-spatial-example shows a representative example for the pair $(P_"in" = 2, P_"out" = 6)$ on Arria 1. $Delta P$ increases from 0.72 W at $P_"spatial" = 2$ to 1.90 W at $P_"spatial" = 14$, a change of 166.8%, with a near-perfect linear fit. This monotonically increasing $Delta P$ pattern holds across all 46 valid pairs.
+@fig-spatial-example shows a representative example for the pair $(Pi_"in" = 2, Pi_"out" = 6)$ on Arria 1. $Delta P$ increases from 0.72 W at $Pi_"spatial" = 2$ to 1.90 W at $Pi_"spatial" = 14$, a change of 166.8%, with a near-perfect linear fit. This monotonically increasing $Delta P$ pattern holds across all 46 valid pairs.
 
 #figure(
   image("../Graphics/Results/spatial/spatial_scaling_example.pdf", width: 100%),
-  caption: [Example of spatial parallelism scaling for the channel pair $(P_"in" = 2, P_"out" = 6)$ on Arria 1. $Delta P$ increases linearly with $P_"spatial"$ across the three measured values, with a near-perfect linear fit. The 166.8% increase from minimum to maximum $P_"spatial"$ illustrates the substantial power impact of spatial parallelism at this channel configuration.],
+  caption: [Example of spatial parallelism scaling for the channel pair $(Pi_"in" = 2, Pi_"out" = 6)$ on Arria 1. $Delta P$ increases linearly with $Pi_"spatial"$ across the three measured values, with a near-perfect linear fit. The 166.8% increase from minimum to maximum $Pi_"spatial"$ illustrates the substantial power impact of spatial parallelism at this channel configuration.],
 ) <fig-spatial-example>
 \
 
-The mean $R^2$ across all 46 Arria pairs is 0.993, with 37 of 46 pairs at or above 0.99. The eight pairs in the range $[0.97, 0.99)$ and the single outlier at $R^2 = 0.896$ are all concentrated at small $P_"in" times P_"out"$ values (below approximately 15), where low absolute $Delta P$ means measurement noise constitutes a larger fraction of the signal. For all pairs with $P_"in" times P_"out" > 15$, $R^2$ is at or above 0.985.
+The mean $R^2$ across all 46 Arria pairs is 0.993, with 37 of 46 pairs at or above 0.99. The eight pairs in the range $[0.97, 0.99)$ and the single outlier at $R^2 = 0.896$ are all concentrated at small $Pi_"in" times Pi_"out"$ values (below approximately 15), where low absolute $Delta P$ means measurement noise constitutes a larger fraction of the signal. For all pairs with $Pi_"in" times Pi_"out" > 15$, $R^2$ is at or above 0.985.
 
-On Agilex 7, 28 valid pairs are identified using the same criterion. The mean $R^2$ across these pairs is 0.864, lower than the Arria mean but still indicating predominantly strong linear fits, with degraded fit quality again concentrated at small $P_"in" times P_"out"$ values (below approximately 40).
+On Agilex 7, 28 valid pairs are identified using the same criterion. The mean $R^2$ across these pairs is 0.864, lower than the Arria mean but still indicating predominantly strong linear fits, with degraded fit quality again concentrated at small $Pi_"in" times Pi_"out"$ values (below approximately 40).
 
 === Slope Dependence on Channel Parallelism
 
-While the scaling of $Delta P$ with $P_"spatial"$ is linear within every channel pair, the slope of that linear relationship, which indicates the power cost per unit of $P_"spatial"$, varies substantially across pairs. Slopes range from 0.033 W per spatial step for $(P_"in" = 3, P_"out" = 2)$ to 0.852 W per spatial step for $(P_"in" = 2, P_"out" = 28)$, a factor of approximately 26$times$ across the measured pairs. This variation is systematic: pairs with a larger channel-parallelism product $P_"in" times P_"out"$ consistently exhibit steeper slopes.
+While the scaling of $Delta P$ with $Pi_"spatial"$ is linear within every channel pair, the slope of that linear relationship, which indicates the power cost per unit of $Pi_"spatial"$, varies substantially across pairs. Slopes range from 0.033 W per spatial step for $(Pi_"in" = 3, Pi_"out" = 2)$ to 0.852 W per spatial step for $(Pi_"in" = 2, Pi_"out" = 28)$, a factor of approximately 26$times$ across the measured pairs. This variation is systematic: pairs with a larger channel-parallelism product $Pi_"in" times Pi_"out"$ consistently exhibit steeper slopes.
 
-@fig-spatial-dsp shows the per-pair slope plotted against $P_"in" times P_"out"$ for all 46 valid pairs on Arria 10. The relationship is well described by a quadratic fit:
+@fig-spatial-dsp shows the per-pair slope plotted against $Pi_"in" times Pi_"out"$ for all 46 valid pairs on Arria 10. The relationship is well described by a quadratic fit:
 
 $
 s(x) = 1.37 times 10^(-4) x^2 + 8.06 times 10^(-3) x - 1.98 times 10^(-2)
 $
 
-where $x = P_"in" times P_"out"$ and $s$ is the slope in W per spatial step. The fit achieves $R^2 = 0.988$ across all 46 pairs. The quadratic form implies that the marginal power cost of adding one unit of $P_"spatial"$ increases with the channel-parallelism product: the local slope of $s(x)$ rises from approximately 9.7 mW per $P_"in" times P_"out"$ unit at $x = 6$ to 23.4 mW at $x = 56$, the limits of the measured domain. Across the full domain, increasing $P_"in" times P_"out"$ from its minimum to its maximum corresponds to a rise in spatial slope of approximately 0.83 W per spatial step.
+where $x = Pi_"in" times Pi_"out"$ and $s$ is the slope in W per spatial step. The fit achieves $R^2 = 0.988$ across all 46 pairs. The quadratic form implies that the marginal power cost of adding one unit of $Pi_"spatial"$ increases with the channel-parallelism product: the local slope of $s(x)$ rises from approximately 9.7 mW per $Pi_"in" times Pi_"out"$ unit at $x = 6$ to 23.4 mW at $x = 56$, the limits of the measured domain. Across the full domain, increasing $Pi_"in" times Pi_"out"$ from its minimum to its maximum corresponds to a rise in spatial slope of approximately 0.83 W per spatial step.
 
 #figure(
   image("../Graphics/Results/spatial/spatial_slope_vs_lr_dsp_count.pdf", width: 100%),
-  caption: [Per-pair slope of $Delta P$ versus $P_"spatial"$ plotted against the channel-parallelism product $P_"in" times P_"out"$, for all 46 valid pairs on Arria 1 and Arria 3. The dashed curve shows the quadratic fit ($R^2 = 0.988$). Both devices follow the same trend, indicating that the slope dependence is a property of the channel-parallelism product rather than a device-specific effect.],
+  caption: [Per-pair slope of $Delta P$ versus $Pi_"spatial"$ plotted against the channel-parallelism product $Pi_"in" times Pi_"out"$, for all 46 valid pairs on Arria 1 and Arria 3. The dashed curve shows the quadratic fit ($R^2 = 0.988$). Both devices follow the same trend, indicating that the slope dependence is a property of the channel-parallelism product rather than a device-specific effect.],
 ) <fig-spatial-dsp>
 \
 
 The two Arria devices producing valid pairs in @fig-spatial-dsp follow the same quadratic trend without systematic offset, confirming that the relationship is a property of the channel-parallelism product rather than a device-specific effect.
 
-High $P_"spatial"$ values also tend to co-occur with small channel-parallelism pairs in the measured dataset: the average $P_"in" times P_"out"$ product decreases from 174 at $P_"spatial" = 1$ to 16 at $P_"spatial" = 14$.
+High $Pi_"spatial"$ values also tend to co-occur with small channel-parallelism pairs in the measured dataset: the average $Pi_"in" times Pi_"out"$ product decreases from 174 at $Pi_"spatial" = 1$ to 16 at $Pi_"spatial" = 14$.
 
 On Agilex 7, the same analysis across 28 valid pairs yields a quadratic fit:
 
@@ -285,11 +285,11 @@ $
 s(x) = 6.28 times 10^(-6) x^2 + 4.59 times 10^(-3) x - 5.17 times 10^(-3)
 $
 
-with $R^2 = 0.900$ across the measured domain $x in [1, 303]$. The positive quadratic relationship between slope and $P_"in" times P_"out"$ is confirmed on both platforms: a larger channel-parallelism product consistently increases the per-unit power cost of $P_"spatial"$. However, the curvature on Agilex is substantially smaller as the quadratic coefficient ($6.28 times 10^(-6)$) is more than an order of magnitude below the Arria value ($1.37 times 10^(-4)$), making the Agilex relationship nearly linear over its domain. The measured domain on Agilex also extends considerably further, up to $x = 303$ versus $x = 56$ on Arria.
+with $R^2 = 0.900$ across the measured domain $x in [1, 303]$. The positive quadratic relationship between slope and $Pi_"in" times Pi_"out"$ is confirmed on both platforms: a larger channel-parallelism product consistently increases the per-unit power cost of $Pi_"spatial"$. However, the curvature on Agilex is substantially smaller as the quadratic coefficient ($6.28 times 10^(-6)$) is more than an order of magnitude below the Arria value ($1.37 times 10^(-4)$), making the Agilex relationship nearly linear over its domain. The measured domain on Agilex also extends considerably further, up to $x = 303$ versus $x = 56$ on Arria.
 
 === Energy Efficiency under Spatial Parallelism
 
-While $Delta P$ scales linearly with $P_"spatial"$, throughput also scales linearly with $P_"spatial"$, since each additional spatial unit processes one additional input tile concurrently. The two factors cancel in the $Delta E_"frame"$ calculation: $Delta E_"frame" = Delta P \/ f_"frame"$, where $f_"frame" prop P_"spatial"$. As a result, energy consumption per processed frame is approximately constant across $P_"spatial"$ values within each channel pair. Increasing $P_"spatial"$ raises instantaneous power draw proportionally but delivers a proportional gain in throughput, making additional spatial parallelism energy-neutral per frame. This holds across the full range of channel pairs and @dsp counts measured on both Arria 10 and Agilex 7.
+While $Delta P$ scales linearly with $Pi_"spatial"$, throughput also scales linearly with $Pi_"spatial"$, since each additional spatial unit processes one additional input tile concurrently. The two factors cancel in the $Delta E_"frame"$ calculation: $Delta E_"frame" = Delta P \/ f_"frame"$, where $f_"frame" prop Pi_"spatial"$. As a result, energy consumption per processed frame is approximately constant across $Pi_"spatial"$ values within each channel pair. Increasing $Pi_"spatial"$ raises instantaneous power draw proportionally but delivers a proportional gain in throughput, making additional spatial parallelism energy-neutral per frame. This holds across the full range of channel pairs and @dsp counts measured on both Arria 10 and Agilex 7.
 
 
 
