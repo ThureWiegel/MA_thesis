@@ -51,7 +51,7 @@ Across these studies a consistent pattern emerges: throughput in GOP/s is treate
 
 
 
-== NADA <sec-nada>
+== Network Attached Deep Learning Accelerator <sec-nada>
 
 @nada (Network Attached Deep Learning Accelerator) is a hardware/software co-design framework for training @dnn:pl on Ethernet-connected @fpga clusters using layer parallelism @KKS24. In this approach, each neural network layer is mapped to a dedicated hardware instance, which is placed on a specific @fpga device within the cluster. During execution, feature maps and gradients are streamed between these layer instances in a pipelined fashion, enabling overlap of computation and communication across forward and backward passes.
 
@@ -147,6 +147,7 @@ Configuration sensitivity in training energy is supported by evidence from adjac
 
 The preceding sections establish that @fpga @cnn acceleration is a technically mature field with strong results in throughput scaling, dataflow optimisation, and framework automation. At the same time, they reveal a consistent asymmetry between what is optimised and what is measured. Most studies report aggregate throughput-normalised efficiency at full-network scale rather than layer-level energy (@sec-fpga-acc), parallelism factor selection treats splits at the same compute product as equivalent without isolating their energy implications @ZLS15 @SCD16 @MCL17 @APSB18 @GZY19, and heterogeneous instrumentation boundaries make cross-study comparison unreliable for fine-grained mapping choices @Red20 @Int12 @VKB18. Training-mode @fpga frameworks do exist: F-CNN demonstrates fp32 training on a reconfigurable streaming datapath @ZFL16, FPDeep scales fixed-point training across multi-FPGA clusters with load balancing @GWS18, and @nada extends this to layer-parallel training on Ethernet-connected clusters @KKS24. However, all three report energy efficiency only at full-network aggregate level, without layer-level energy decomposition or systematic variation of parallelism parameters. The training-mode gap is therefore not the absence of @fpga training implementations, but the absence of layer-level, configuration-indexed energy characterisation within them @Hor14 @GZL24.
 
+#pagebreak()
 === Thesis Contributions
 
 @tab-gap-contribution-map maps each identified gap to the corresponding contribution of this thesis.

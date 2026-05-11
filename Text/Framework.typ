@@ -12,7 +12,7 @@ The framework automates the testing process. Layer specifications provided by th
 This chapter examines the framework's hardware components, control infrastructure, measurement protocols, and test execution flow. @framefig illustrates the end-to-end architecture and data flow within the framework. It highlights the modular design that splits the measurement control client from the hardware generation pipeline, and the limited direct interaction between the framework and the @fpga devices during testing.
 
 #figure(
-  image("../Graphics/testDiagram.drawio.pdf", width: 100%),
+  image("../Graphics/FrameworkDiagram.drawio.pdf", width: 100%),
   caption: [The measurement framework architecture]
 ) <framefig>
 \
@@ -81,8 +81,8 @@ While there is some resource overhead associated with in-hardware @rng:pl, this 
   }
 ) <algoRNG>
 
-=== Configuration and Control Interface <sec-cci>
-The hardware exposes a minimal Command/Control Interface (@cci) to synchronize execution with the external measurement system. The interface accepts:
+=== Command and Control Interface <sec-cci>
+The hardware exposes a minimal @cci to synchronize execution with the external measurement system. The interface accepts:
 
 - a master seed value to initialize parameter and data generation
 - a strategy value that controls the randomization mode
@@ -92,7 +92,7 @@ The hardware exposes a minimal Command/Control Interface (@cci) to synchronize e
 The internal measurement procedure shown in @waveform is triggered once a seed value is received by the device (1), which is distributed to all instantiated @rng:pl. A random number generator begins filling the convolution layer's kernel parameters (2), after which the layer waits for the start signal (3). Once it is received, random number generators begin generating pixel and gradient data streams for the convolution layers forward and backward processing. Fully calculated frames are counted (4), with the required number of frames to be processed by the layer determined as a function of the configured execution time:
 
 $
-  "frames" = f_"clk" / "cpf" times "time"_"test"
+  "frames" = f_"clk" / "cpf" dot "time"_"test"
 $
 
 where $f_"clk"$ is the layer's operating frequency and $"cpf"$ is the theoretical cycles-per-frame metric of the current configuration, derived as the maximum of the theoretical forward- and backward-pass cycles per frame, as these are processed sequentially in the current implementation:

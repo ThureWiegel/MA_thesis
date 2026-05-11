@@ -35,11 +35,6 @@
     long: "Gigabit Ethernet",
   ),
   (
-    key: "hdl",
-    short: "HDL",
-    long: "Hardware Description Language",
-  ),
-  (
     key: "lfsr",
     short: "LFSR",
     long: "Linear-Feedback Shift Register",
@@ -145,6 +140,11 @@
     long: "Application Programming Interface",
   ),
   (
+    key: "alu",
+    short: "ALU",
+    long: "Arithmetic Logic Unit",
+  ),
+  (
     key: "nada",
     short: "NADA",
     long: "Network Attached Deep Learning Accelerator"
@@ -170,8 +170,34 @@
     long: "output-stationary",
   ),
   (
+    key: "simd",
+    short: "SIMD",
+    long: "Single Instruction, Multiple Data",
+  ),
+  (
+    key: "simt",
+    short: "SIMT",
+    long: "Single Instruction, Multiple Threads",
+  ),
+  (
+    key: "hls",
+    short: "HLS",
+    long: "High-Level Synthesis",
+  ),
+  (
     key: "tpu",
     short: "TPU",
     long: "Tensor Processing Unit",
   ),
+  (
+    key: "flops",
+    short: "FLOPs",
+    long: "Floating-Point Operations Per Second",
+  ),
+  (
+    key: "hdl",
+    short: "HDL",
+    long: "Hardware Description Language",
+  ),
+  
 )
