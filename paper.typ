@@ -7,22 +7,22 @@ Convolutional neural networks (CNNs) dominate modern vision workloads, and Field
   ],
   authors: (
     (
-      name: "Thure Wiegel",
-      organization: [Fraunhofer HHI],
-      location: [Berlin, Germany],
-      email: "jhkj@typst.app"
+      name: "Anonymous Author",
+      organization: [Blinded for Review],
+      location: [Blinded for Review],
+      email: "blinded@review.com"
     ),
     (
-      name: "Philipp Kreowsky",
-      organization: [Fraunhofer HHI],
-      location: [Berlin, Germany],
-      email: "klkljljlj@typst.app"
+      name: "Anonymous Author",
+      organization: [Blinded for Review],
+      location: [Blinded for Review],
+      email: "blinded@review.com"
     ),
     (
-      name: "Benno Stabernack",
-      organization: [Fraunhofer HHI],
-      location: [Berlin, Germany],
-      email: "kljjjkkljkjlj@typst.app"
+      name: "Anonymous Author",
+      organization: [Blinded for Review],
+      location: [Blinded for Review],
+      email: "blinded@review.com"
     ),
   ),
   index-terms: ("CNN", "FPGA", "Convolution Acceleration", "Energy Aware Planning"),
@@ -59,7 +59,7 @@ The framework automates the complete path from layer specification to processed 
   caption: [Measurement framework architecture. The CI/CD pipeline automates manifest ingestion, parallel synthesis, and sequential per-device measurement. The measurement client decouples experiment control from device hardware via the CCI.]
 ) <framefig-paper>
 
-The hardware under test is a weight-stationary convolution layer generated from parameterised NADA SpinalHDL templates @KKS24 @SS25. A custom control top-level manages layer operation and measurement synchronisation through a Command and Control Interface (CCI). The CCI sequence is: the client issues a master seed, distributed to on-device RNGs to fill kernel parameters; the client then issues a start signal to begin generating input and gradient data streams; the hardware counts completed frames and sets a completion flag once the configured count is reached, precisely delimiting the active computation window. To remove host data-transfer overhead and eliminate non-DUT energy contributions, a Marsaglia XORshift LFSR @Mar03 on-device generates all convolution parameters and data streams from decorrelated seeds.
+The hardware under test is a weight-stationary convolution layer generated from parameterised SpinalHDL templates of the NADA framework @KKS24 @SS25. A custom control top-level manages layer operation and measurement synchronisation through a Command and Control Interface (CCI). The CCI sequence is: the client issues a master seed, distributed to on-device RNGs to fill kernel parameters; the client then issues a start signal to begin generating input and gradient data streams; the hardware counts completed frames and sets a completion flag once the configured count is reached, precisely delimiting the active computation window. To remove host data-transfer overhead and eliminate non-DUT energy contributions, a Marsaglia XORshift LFSR @Mar03 on-device generates all convolution parameters and data streams from decorrelated seeds.
 
 The framework operates on a dedicated FPGA cluster of 3 certified Arria 10 GX 1150 (1,515 DSPs, 5.9 MB BRAM, $f_"test"$ = 150 MHz) and 2 certified Agilex 7 IA-840F boards (8,528 DSPs, 31.4 MB BRAM, $f_"test"$ = 250 MHz) in a temperature-controlled rack; $f_"test"$ includes headroom for a $2 times$ multipumping clock domain. Certification required reproducible flashing and consistent $Delta E_"frame"$ across a representative run. Arria 10 draws power from its PCIe slot (~61.1 Hz); Agilex 7 draws from three rails (~1.72 Hz each), interpolated to a common 5 Hz base and summed.
 
@@ -67,7 +67,7 @@ The primary metric is differential energy per frame:
 $
   Delta E_"frame" = Delta P / f_"frame", quad f_"frame" = f_"clk" / "CPF"
 $
-where $Delta P = P_"active" - P_"idle"$ isolates the layer's energy contribution from device standing power, and CPF is the analytically determined maximum of forward- and backward-pass cycles per frame. $Delta E_"frame"$ normalises for throughput, enabling direct comparison across configurations with different parallelism and clock frequency.
+where $Delta P = P_"active" - P_"idle"$ isolates the layer's energy contribution from device standing power, and CPF is the analytically determined maximum of forward- and backward-pass cycles per frame; in the NADA framework the two passes execute sequentially @KKS24, so the maximum governs frame time. $Delta E_"frame"$ normalises for throughput, enabling direct comparison across configurations with different parallelism and clock frequency.
 
 Each configuration follows a fixed phase sequence: a cold warm-up (120 s first test on a device, 90 s subsequently), a 60 s idle baseline measurement, and an active computation phase until $f_"clk" / "CPF" times 240$ s of frames complete. Raw power traces are filtered with a second-order Butterworth low-pass filter (0.1 Hz for Arria 10, 0.04 Hz for Agilex 7) to suppress probe jitter. Configurations with $Delta P < 0.5$ W are excluded as below the noise floor.
 
@@ -119,7 +119,7 @@ A directional effect emerges only at extreme splits. Mirror-pair analysis---comp
   caption: [Per-bin mean $Delta E_"frame"$ for inference-only baseline versus center masking on Arria 10. Center masking reduces $Delta E_"frame"$ by a mean of 10.9% in every DSP bin.]
 ) <fig-centermasking>
 
-*DSP multipumping* halves DSP utilisation while maintaining frame throughput by running the remaining blocks at $2 times f_"clk"$ @KKS24, evaluated on the same Arria 10 anchor. Since frame throughput is preserved by design, any change in $Delta E_"frame"$ reflects a change in energy efficiency directly. In practice, $Delta E_"frame"$ increases by a mean of *+25.4%* across all DSP bins (@fig-multipumping), driven by super-linear energy scaling at double frequency. Multipumping is therefore a DSP resource reduction mechanism whose energy efficiency cost must be explicitly weighed against the capacity freed for other layers.
+*DSP multipumping* halves DSP utilisation while maintaining frame throughput by running the remaining blocks at $2 times f_"clk"$, as implemented in the NADA framework @KKS24, evaluated on the same Arria 10 anchor. Since frame throughput is preserved by design, any change in $Delta E_"frame"$ reflects a change in energy efficiency directly. In practice, $Delta E_"frame"$ increases by a mean of *+25.4%* across all DSP bins (@fig-multipumping), driven by super-linear energy scaling at double frequency. Multipumping is therefore a DSP resource reduction mechanism whose energy efficiency cost must be explicitly weighed against the capacity freed for other layers.
 
 #figure(
   image("Graphics/Results/Special opmodes/multipumpingINF.pdf", width: 100%),
@@ -130,6 +130,6 @@ A directional effect emerges only at extreme splits. Mirror-pair analysis---comp
 
 = Conclusion
 
-We presented an automated CI/CD framework for layer-level energy characterisation of weight-stationary FPGA convolution layers and applied it to 1440 baseline configurations across Intel Arria 10 and Agilex 7. The framework produces reproducible $Delta E_"frame"$ measurements with sub-0.5% run-to-run variation. The 36$times$ range in $Delta E_"frame"$ across DSP utilisation levels shows that maximising DSP utilisation is the dominant energy efficiency lever. Spatial parallelism and clock frequency are energy-neutral per frame and can be set freely for throughput. Channel asymmetry introduces a 5--6% $Delta E_"frame"$ penalty only at extreme splits ($|hat(alpha)| > 0.8$), attributable to accumulation-tree switching overhead in the weight-stationary dataflow. Center masking provides an unconditional 10.9% $Delta E_"frame"$ improvement through reduced per-frame memory traffic; multipumping imposes a 25.4% $Delta E_"frame"$ penalty in exchange for halved DSP utilisation. Current measurements are scoped to $3 times 3$, $14 times 14$ configurations; generalisation to other geometries and Agilex 7 operating modes remains future work. An energy penalty model derived from these findings is integrated into the NADA CP-SAT planner; network-level validation against a throughput-only baseline is ongoing.
+This paper has presented an automated CI/CD framework for layer-level energy characterisation of weight-stationary FPGA convolution layers, applied to 1440 baseline configurations across Intel Arria 10 and Agilex 7. The framework produces reproducible $Delta E_"frame"$ measurements with sub-0.5% run-to-run variation. The 36$times$ range in $Delta E_"frame"$ across DSP utilisation levels shows that maximising DSP utilisation is the dominant energy efficiency lever. Spatial parallelism and clock frequency are energy-neutral per frame and can be set freely for throughput. Channel asymmetry introduces a 5--6% $Delta E_"frame"$ penalty only at extreme splits ($|hat(alpha)| > 0.8$), attributable to accumulation-tree switching overhead in the weight-stationary dataflow. Center masking provides an unconditional 10.9% $Delta E_"frame"$ improvement through reduced per-frame memory traffic; multipumping imposes a 25.4% $Delta E_"frame"$ penalty in exchange for halved DSP utilisation. Current measurements are scoped to $3 times 3$, $14 times 14$ configurations; generalisation to other geometries and Agilex 7 operating modes remains future work. An energy penalty model derived from these findings is integrated into the NADA framework's CP-SAT planner @KKS24; network-level validation against a throughput-only baseline is ongoing.
 
 // ─── Network-Level Validation [TODO] ─────────────────────────────────────────
