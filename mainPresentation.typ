@@ -16,7 +16,7 @@
 Measurements of Convolution Layers 
 implemented on FPGAs",
   authors: "Thure Wiegel",
-  // info: [#link("https://github.com/manjavacas/typslides")],
+  info: [],
 )
 
 // // Custom outline
@@ -26,6 +26,22 @@ implemented on FPGAs",
 // #title-slide[
 //   This is a _Title slide_
 // ]
+// 
+#slide(title: "Overview")[
+- CNN primary way to approach vision tasks
+- 
+]
+
+#slide(title: "Contributions")[
+- Automated measurment framework
+  - CI/CD pipeline for generation, synthesis, measurement
+- Dataset/Characterization of representative layers
+  - Arria10, Agilex7 FPGAs
+]
+
+#slide(title: "Framework")[
+
+]
 
 // A simple slide
 #slide[

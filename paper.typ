@@ -1,177 +1,135 @@
-= Abstract
+#import "@preview/charged-ieee:0.1.4": ieee
 
-Convolutional neural networks are the dominant approach for vision workloads, and FPGAs are an attractive deployment target for their reconfigurable spatial dataflow and competitive energy efficiency. Existing work is almost exclusively throughput-focused at network level, leaving the energy behaviour of individual convolution layers under varied hardware configurations largely uncharacterised. We present an automated CI/CD measurement framework for systematic layer-level energy characterisation on Intel Arria 10 GX 1150 and Agilex 7 IA-840F hardware, requiring no manual intervention across the full synthesis, deployment, and measurement pipeline. Using this framework we characterise 1440 baseline parallelism configurations across both device families, derived from representative layer geometries in widely deployed deep neural network model libraries, together with targeted frequency sweep and operating mode evaluations on Arria 10. Spatial parallelism and clock frequency are shown to be energy-neutral per frame. Extreme output-channel-dominant asymmetry incurs a 5--6% differential energy overhead. Center masking reduces differential energy per frame by 10.9% at zero resource cost; DSP multipumping increases it by 25.4%. These findings are distilled into an energy penalty model integrated into the NADA CP-SAT planner and validated at network level.
+#show: ieee.with(
+  title: [A Typesetting System to Untangle the Scientific Writing Process],
+  abstract: [
+Convolutional neural networks (CNNs) dominate modern vision workloads, and Field-Programmable Gate Arrays (FPGAs) offer an attractive deployment platform due to their reconfigurable architectures and energy efficiency. However, the energy behaviour of individual convolution layers under varying architectural configurations remains poorly understood. This paper presents an automated framework for systematic layer-level energy characterisation on FPGA hardware. A total of 1,440 convolution-layer configurations, derived from representative deep neural network (DNN) layer geometries, were evaluated across Intel Arria 10 and Agilex 7 devices, together with frequency-scaling and operating-mode experiments. Differential energy per frame ($Delta E_"frame"$) was used to isolate computational energy costs. Measurements are highly repeatable, with run-to-run variation in $Delta E_"frame"$ below 0.4%. Results show that most parallelism and frequency configurations are approximately energy-neutral per frame: increases in power are largely offset by proportional throughput gains. Under extreme channel-parallelism imbalance, output-parallelism-dominant configurations incur a 5--6% energy penalty. Center masking reduces $Delta E_"frame"$ by 10.9% without additional resource cost, whereas DSP multipumping increases $Delta E_"frame"$ by 25.4% while halving DSP utilisation. These results provide an empirical basis for energy-aware FPGA convolution-layer design.
+  ],
+  authors: (
+    (
+      name: "Thure Wiegel",
+      organization: [Fraunhofer HHI],
+      location: [Berlin, Germany],
+      email: "jhkj@typst.app"
+    ),
+    (
+      name: "Philipp Kreowsky",
+      organization: [Fraunhofer HHI],
+      location: [Berlin, Germany],
+      email: "klkljljlj@typst.app"
+    ),
+    (
+      name: "Benno Stabernack",
+      organization: [Fraunhofer HHI],
+      location: [Berlin, Germany],
+      email: "kljjjkkljkjlj@typst.app"
+    ),
+  ),
+  index-terms: ("CNN", "FPGA", "Convolution Acceleration", "Energy Aware Planning"),
+  bibliography: bibliography("references.bib"),
+  figure-supplement: [Fig.],
+)
 
+// ─── Introduction ─────────────────────────────────────────────────────────────
 
 = Introduction
 
-Convolutional neural networks are the dominant computational model for vision-based inference tasks, spanning image classification, object detection, and segmentation @Sze17. As deployment extends to edge and embedded systems, energy consumption becomes a primary design constraint: thermal envelopes, power budgets, and cooling limitations impose hard bounds on sustained power draw. FPGAs occupy a distinctive position in this landscape, offering reconfigurability across compilation runs alongside energy efficiency competitive with GPU implementations for floating-point inference @NVSM17 @KR06. Their support for custom spatial dataflow architectures, tailored to the arithmetic structure of convolution, makes them a compelling deployment target for resource-constrained CNN inference.
+Convolutional neural networks are the dominant computational model for vision-based inference and training tasks @Sze17. As deployment extends to edge and embedded systems, energy becomes a primary design constraint. FPGAs occupy a distinctive position in this landscape, offering reconfigurability alongside energy efficiency competitive with GPU implementations for floating-point workloads @NVSM17. The energy consumption of a convolution layer is not a fixed property of the operation---it depends on how parallelism is configured, at what clock frequency the design operates, and which hardware operating modes are active @AN04. Data movement consistently dominates arithmetic as the primary energy cost @Hor14, and how parallelism parameters partition that movement can produce measurable energy differences between configurations with identical theoretical throughput @CKES17. Analytical power models cannot reliably account for these switching-activity effects @AN04; direct empirical measurement is therefore the only reliable path to actionable energy characterisation.
 
-The energy consumption of a convolution layer is not a fixed property of the operation. It depends on how parallelism is configured in hardware, at what clock frequency the design operates, and which hardware operating modes are active. These choices determine the arrangement of active DSP blocks, on-chip memory access patterns, and interconnect switching activity---all direct drivers of dynamic power consumption @AN04 @MCL17. Data movement consistently dominates arithmetic as the primary energy cost in CNN execution: a DRAM access costs two to three orders of magnitude more than a floating-point multiply in 45 nm CMOS @Hor14, and how parallelism parameters partition data movement can produce measurable energy differences between configurations with identical theoretical throughput @CKES17. Analytical power models cannot account for these switching-activity effects, whose activity factors are unknown until after place-and-route and whose routing power contributions resist reliable prediction from structural descriptions alone @AN04 @SKH02. Empirical measurement is therefore the only reliable path to actionable characterisation of energy behaviour across the parallelism design space.
+The FPGA CNN accelerator literature is technically mature, but systematic layer-level energy characterisation under controlled conditions remains uncommon @VKB18 @APSB18. NADA (Network-Attached Deep Learning Accelerator) is a hardware/software co-design framework for training deep neural networks on Ethernet-connected FPGA clusters @KKS24. Its CP-SAT planner maximises throughput subject to resource constraints without any energy objective, leaving potentially significant energy differences between equal-throughput configurations unaddressed. This paper makes three contributions: (i) an automated CI/CD measurement framework for layer-level energy characterisation of weight-stationary FPGA convolution layers on Intel Arria 10 GX 1150 and Agilex 7 IA-840F hardware; (ii) a systematic characterisation of 1440 baseline parallelism configurations together with targeted frequency sweep and operating mode evaluations; and (iii) an energy penalty model integrated into the NADA CP-SAT planner and validated at network level.
 
-The FPGA CNN accelerator literature is technically mature, but systematic layer-level energy characterisation under controlled conditions remains uncommon. Results are typically tied to fixed architectures optimised for throughput, with energy as a secondary metric @VKB18 @APSB18, and cross-study comparison is further complicated by inconsistent measurement boundaries, precision assumptions, and reporting conventions @Red20. How individual parallelism parameters contribute to power draw and energy efficiency has not been systematically isolated.
-
-This paper makes three contributions. First, we present an automated CI/CD measurement framework for layer-level energy characterisation of weight-stationary FPGA convolution layers, integrating hardware generation, synthesis, deployment, and power measurement without manual intervention across Intel Arria 10 GX 1150 and Agilex 7 IA-840F devices. Second, we characterise 1440 baseline parallelism configurations derived from representative layer geometries in published deep neural network model libraries, together with targeted frequency sweep and operating mode evaluations on Arria 10. Third, we derive an energy penalty model from these measurements, integrate it into the NADA CP-SAT planner @KKS24, and validate energy-aware plans against a throughput-only baseline at network level.
+// ─── Background ───────────────────────────────────────────────────────────────
 
 = Background and Related Work
 
-== Weight-Stationary Convolution on FPGAs
+In weight-stationary dataflow @CKES17, weight tiles are held stationary in on-chip BRAM across multiple input activations, minimising weight-fetch energy per output. Hardware parallelism is exposed through three factors: $Pi_"in"$ and $Pi_"out"$ (input and output channels processed concurrently) and $Pi_"spatial"$ (adjacent input pixels processed in parallel), together determining DSP utilisation as $"DSP" = Pi_"in" times Pi_"out" times Pi_"spatial"$. Two configurations sharing the same DSP count can differ substantially in memory access behaviour: a high-$Pi_"out"$, low-$Pi_"in"$ split deepens the output accumulation tree, while the mirror configuration widens the input feed bandwidth without the same overhead @AN04.
 
-A convolution layer maps an input feature map of spatial extent $H times W$ with $C_"in"$ channels through $C_"out"$ kernels of size $k times k$ to an output feature map of $C_"out"$ channels. In weight-stationary dataflow @CKES17, weight tiles are held in on-chip BRAM while input activations are streamed through the compute units, minimising weight-fetch energy per output. This is the dataflow strategy inherited from the NADA framework on which this work builds.
+FPGA CNN acceleration is well studied in throughput terms @ZLS15 @VKB18 @Umu17, with parallelism selection universally framed as throughput maximisation subject to resource feasibility. Energy efficiency is invariably reported as an aggregate GOPS/W figure at full-network scale @APSB18, providing no basis for layer-level configuration selection under an energy objective. Training frameworks similarly report only aggregate metrics @KKS24. On-chip vendor power estimation cannot reliably predict routing power contributions @AN04. The specific gap this paper fills is measurement-driven, configuration-indexed energy characterisation of the $(Pi_"in", Pi_"out", Pi_"spatial")$ design space, which prior dataflow analysis establishes the theoretical basis for @CKES17 but does not empirically isolate.
 
-Hardware parallelism is exposed through three factors: $Pi_"in"$ and $Pi_"out"$, the number of input and output channels processed concurrently, and $Pi_"spatial"$, the number of adjacent input pixels processed in parallel. Together, these determine DSP block utilisation:
-$
-  "DSP" = Pi_"in" times Pi_"out" times Pi_"spatial"
-$
-Two configurations sharing the same DSP count can differ substantially in memory access behaviour. A high-$Pi_"out"$, low-$Pi_"in"$ split replicates the weight-fetch path and deepens the output accumulation tree, while the mirror configuration widens the input feed bandwidth without the same accumulation overhead. These structural differences produce different switching activity and therefore potentially different power consumption, even at identical theoretical throughput @AN04 @Sze17.
-
-NADA (Network-Attached Deep Learning Accelerator) is a hardware/software co-design framework for training deep neural networks on Ethernet-connected FPGA clusters using layer parallelism @KKS24. Each layer is mapped to a dedicated hardware instance generated from parameterised SpinalHDL templates @SS25. A CP-SAT planner determines layer placements and parallelism parameters by maximising throughput subject to DSP, memory, and network bandwidth constraints, without incorporating any energy objective. This throughput-only objective leaves potentially significant energy differences between equal-throughput configurations unaddressed, motivating the present work.
-
-== Related Work
-
-FPGA CNN acceleration is well studied in throughput terms. Early work formalised loop unrolling and tiling under resource constraints and demonstrated scaling near roofline limits using analytical throughput models @ZLS15. OpenCL-based @SCD16 and HLS-based @Dur18 @VKB18 design flows, together with streaming ultra-low-precision pipelines such as FINN @Umu17 @Umu18, have since broadened the design space. Across all approaches, parallelism factor selection is framed as throughput maximisation subject to resource feasibility, treating configurations at the same DSP count as interchangeable from an energy perspective. Energy is reported as an aggregate GOPS/W or TOPS/W figure at full-network scale @APSB18 @GZY19, which conflates contributions from multiple layer types and operating points and provides no basis for selecting individual layer configurations under an energy objective.
-
-Training-mode FPGA frameworks exist but share this limitation. F-CNN demonstrates fp32 streaming-datapath training on reconfigurable hardware @ZFL16; FPDeep scales fixed-point training across multi-FPGA clusters @GWS18; NADA extends this to layer-parallel training on Ethernet-connected clusters @KKS24. All three report energy at aggregate network level only, without layer-level decomposition or systematic parallelism parameter variation.
-
-On-chip power estimation using vendor tools relies on activity propagation over post-synthesis netlists. Accuracy degrades when switching profiles depart from default assumptions---which occurs readily as parallelism factors or memory access patterns vary---and routing power, which constitutes a significant fraction of total FPGA dynamic power, cannot be predicted reliably from structural descriptions alone @AN04 @Int12. Published power figures are also not directly comparable across studies without aligned instrumentation boundaries, precision regimes, and workload definitions @Red20.
-
-The specific gap this paper fills is the absence of measurement-driven, configuration-indexed energy characterisation of the $(Pi_"in", Pi_"out", Pi_"spatial")$ design space for weight-stationary FPGA convolution layers. Prior dataflow analysis establishes the theoretical basis for energy differences at equal compute products @CKES16 @CKES17, but does not empirically isolate those effects at the individual layer level under controlled conditions on real hardware.
+// ─── Framework and Experimental Methodology ───────────────────────────────────
 
 = Framework and Experimental Methodology
 
-== Automated Measurement Pipeline
-
-The framework automates the complete path from layer specification to processed measurement results without manual intervention. @framefig-paper illustrates the end-to-end architecture. Layer configurations are specified in a JSON manifest that defines the convolution geometry ($k$, $H$, $W$, $C_"in"$, $C_"out"$), hardware parameters ($Pi_"in"$, $Pi_"out"$, $Pi_"spatial"$, $f_"clk"$, test duration), and operating mode flags (*inference_only*, *use_multipumping*, *skipcenter*). A parent CI job generates hardware projects for each permutation; a child pipeline then synthesises, flashes, and measures configurations sequentially per device. Synthesis jobs are batched at 40 per pipeline stage to respect runner availability limits, with excess jobs processed sequentially within the same batch.
-
-The hardware under test is a weight-stationary convolution layer generated from parameterised NADA SpinalHDL templates @KKS24 @SS25. A custom control top-level manages layer operation, memory arbitration, and measurement synchronisation through a Command and Control Interface (CCI). To remove host data-transfer overhead and eliminate non-DUT power contributions from the measured signal, a Marsaglia XORshift LFSR RNG @Mar03 running on-device generates all convolution parameters and input/gradient data streams independently. Three decorrelated seeds derived from a single master seed drive the parameter, forward-data, and backward-data generators; the shift triple $(5, 13, 6)$ is pre-verified by Marsaglia.
+The framework automates the complete path from layer specification to processed energy measurement without manual intervention. @framefig-paper illustrates the end-to-end architecture. Layer configurations are specified in a JSON manifest defining convolution geometry ($k$, $H$, $W$, $C_"in"$, $C_"out"$), test parameters ($f_"clk"$, test duration), and operating mode flags. A parent CI/CD job generates hardware projects for each permutation; a batched child pipeline synthesises them in parallel, after which configurations are flashed and measured sequentially per device.
 
 #figure(
-  image("Graphics/FrameworkDiagram.drawio.pdf", width: 100%),
-  caption: [Measurement framework architecture. The CI/CD pipeline automates manifest ingestion, parallel synthesis, and sequential per-device measurement without manual intervention. The measurement client decouples experiment control from device hardware via the CCI.]
+  image("Graphics/FrameworkOverview.drawio.pdf", width: 95%),
+  placement: top,
+  scope: "parent",
+  caption: [Measurement framework architecture. The CI/CD pipeline automates manifest ingestion, parallel synthesis, and sequential per-device measurement. The measurement client decouples experiment control from device hardware via the CCI.]
 ) <framefig-paper>
 
-== Infrastructure and Protocol
+The hardware under test is a weight-stationary convolution layer generated from parameterised NADA SpinalHDL templates @KKS24 @SS25. A custom control top-level manages layer operation and measurement synchronisation through a Command and Control Interface (CCI). The CCI sequence is: the client issues a master seed, distributed to on-device RNGs to fill kernel parameters; the client then issues a start signal to begin generating input and gradient data streams; the hardware counts completed frames and sets a completion flag once the configured count is reached, precisely delimiting the active computation window. To remove host data-transfer overhead and eliminate non-DUT energy contributions, a Marsaglia XORshift LFSR @Mar03 on-device generates all convolution parameters and data streams from decorrelated seeds.
 
-*Hardware.* The framework operates on a dedicated FPGA cluster in a temperature-controlled server rack. Of 8 available Arria 10 GX 1150 boards, 3 were certified for measurement; of 4 Agilex 7 IA-840F boards, 2 were certified. Certification required reproducible flashing over an indefinite number of tests and consistent $Delta P$ values across a reduced representative run. @tab-devices summarises key device parameters. All reported measurements are obtained exclusively from certified boards.
+The framework operates on a dedicated FPGA cluster of 3 certified Arria 10 GX 1150 (1,515 DSPs, 5.9 MB BRAM, $f_"test"$ = 150 MHz) and 2 certified Agilex 7 IA-840F boards (8,528 DSPs, 31.4 MB BRAM, $f_"test"$ = 250 MHz) in a temperature-controlled rack; $f_"test"$ includes headroom for a $2 times$ multipumping clock domain. Certification required reproducible flashing and consistent $Delta E_"frame"$ across a representative run. Arria 10 draws power from its PCIe slot (~61.1 Hz); Agilex 7 draws from three rails (~1.72 Hz each), interpolated to a common 5 Hz base and summed.
 
-#figure(
-  table(
-    columns: 3,
-    align: (left, center, center),
-    table.header(
-      [*Parameter*], [*Arria 10 GX 1150*], [*Agilex 7 IA-840F*]
-    ),
-    [Certified / total boards], [3 / 8], [2 / 4],
-    [DSP blocks (usable)],       [1,515], [8,528],
-    [M20K BRAM],                 [2,313 (5.9~MB)], [12,272 (31.4~MB)],
-    [Test frequency $f_"test"$], [150~MHz], [250~MHz],
-  ),
-  caption: [Device specifications. $f_"test"$ includes headroom for a 2$times$ multipumping clock domain. DSP and BRAM counts include NADA framework safety margins.]
-) <tab-devices>
-
-*Telemetry.* Arria 10 draws power exclusively from its PCIe slot, sampled at approximately 61.1 Hz. Agilex 7 draws from three rails (PCIe slot and two auxiliary connectors), each sampled at approximately 1.72 Hz; the three streams are linearly interpolated to a common 5 Hz base and summed to obtain total device power.
-
-*Differential metrics.* All results are reported as differential quantities to isolate the layer's contribution from device standing power. The differential active power $Delta P$ is defined as:
-$
-  Delta P = P_"active" - P_"idle"
-$
-where $P_"idle"$ and $P_"active"$ are mean power over the idle and active measurement windows. From this, the differential energy per frame is:
+The primary metric is differential energy per frame:
 $
   Delta E_"frame" = Delta P / f_"frame", quad f_"frame" = f_"clk" / "CPF"
 $
-where CPF (cycles per frame) is the analytically determined maximum of the forward- and backward-pass cycles per frame for the configured layer. $Delta E_"frame"$ normalises energy to the useful work performed, enabling throughput-neutral comparison across configurations with different parallelism and clock frequency.
+where $Delta P = P_"active" - P_"idle"$ isolates the layer's energy contribution from device standing power, and CPF is the analytically determined maximum of forward- and backward-pass cycles per frame. $Delta E_"frame"$ normalises for throughput, enabling direct comparison across configurations with different parallelism and clock frequency.
 
-*Measurement phases.* Each configuration follows a fixed phase sequence: a cold warm-up (120 s for the first test on a device, 90 s subsequently), a 60 s idle baseline measurement, and an active computation phase lasting until a frame count of $f_"clk" / "CPF" times 240"s"$ is reached. Raw power traces are filtered with a second-order Butterworth low-pass filter (0.1 Hz cutoff for Arria 10, 0.04 Hz for Agilex 7). The idle window is $[T_0, T_60]$; the active window is $[T_"max"-65"s",\ T_"max"-5"s"]$, where the 5 s trailing offset avoids layer wind-down artefacts. Configurations with $Delta P < 0.5$ W are excluded as below the noise floor.
+Each configuration follows a fixed phase sequence: a cold warm-up (120 s first test on a device, 90 s subsequently), a 60 s idle baseline measurement, and an active computation phase until $f_"clk" / "CPF" times 240$ s of frames complete. Raw power traces are filtered with a second-order Butterworth low-pass filter (0.1 Hz for Arria 10, 0.04 Hz for Agilex 7) to suppress probe jitter. Configurations with $Delta P < 0.5$ W are excluded as below the noise floor.
 
-== Sampling Strategy
+Convolution geometries are extracted from torchvision.models (v0.24.1) and keras.applications (v3.13) by exporting models at standard ImageNet resolution @Deng09 into ONNX @ONNX17. After excluding pointwise and spatially collapsed layers, 511 unique geometries remain. Distributional analysis shows $3 times 3$ kernels account for ~65% of configurations, $14 times 14$ is the most prevalent spatial resolution, and ~72% of layers are channel-symmetric---motivating a fixed $k = 3 times 3$, $H = W = 14$ anchor. Arria 10 baseline measurements use $C_"in" = C_"out" = 88$; Agilex 7 uses $C_"in" = C_"out" = 200$. Each device family contributes 720 baseline permutations; on Arria 10, additional 240-permutation campaigns cover repeatability, 100 MHz and 200 MHz frequency sweeps, center masking, and DSP multipumping.
 
-*Layer geometry extraction.* Convolution layer geometries are extracted from torchvision.models (v0.24.1) and keras.applications (v3.13) by exporting models instantiated at standard ImageNet resolution ($224 times 224$ pixels, 3 input channels) into ONNX and parsing the resulting graphs. Pointwise ($1 times 1$ kernel) and spatially collapsed ($1 times 1$ feature map) layers are excluded, leaving 511 unique layer geometries. Distributional analysis of the feasible set reveals that $3 times 3$ kernels account for approximately 65% of configurations, $14 times 14$ is the most prevalent spatial resolution, and approximately 72% of layers are channel-symmetric ($C_"in" = C_"out"$). These three observations motivate fixing $k = 3 times 3$ and $H = W = 14$ across all measurement runs, covering the most prevalent real-world configurations while minimising memory pressure.
-
-*Anchor configurations.* For Arria 10 baseline measurements, channel counts are anchored at $C_"in" = C_"out" = 88$, which fits comfortably within the 5.9 MB BRAM budget while permitting rich divisor enumerations. For Agilex 7, the larger 31.4 MB BRAM budget allows $C_"in" = C_"out" = 200$. Operating-mode and frequency-sweep experiments use a separate anchor of $C_"in" = 80$, $C_"out" = 84$ on Arria 10 to enable direct cross-mode comparison. In all baseline runs, $C_"in"$ and $C_"out"$ are varied independently within approximately 10% of the anchor value to diversify the divisor structure: channel counts are chosen to satisfy $tau(C) > tau_"min"$ (where $tau$ denotes the divisor count), avoiding prime-restricted factorizations that would severely limit feasible parallelism combinations.
-
-*Campaign volume.* Each device family contributes 720 baseline permutations (3 runs $times$ 240 permutations per run across certified boards). On Arria 10, additional campaigns of 240 permutations each cover a repeatability validation, a 100 MHz frequency sweep, a 200 MHz frequency sweep, center masking, and DSP multipumping. All Agilex 7 measurements are baseline inference-only runs.
-
-*Asymmetry metric.* To quantify the direction and magnitude of channel parallelism imbalance, we define the weighted asymmetry factor:
-$
-  hat(alpha) = ((Pi_"out" - Pi_"in") / (Pi_"out" + Pi_"in")) dot (Pi_"in" dot Pi_"out"), quad hat(alpha) in [-1, 1]
-$
-The product $Pi_"in" dot Pi_"out"$ scales the relative imbalance by the channel-parallelism DSP count, giving greater weight to asymmetries across large parallelism pairs. The result is normalised to $[-1, 1]$ by the maximum observed absolute value. Negative $hat(alpha)$ denotes $Pi_"in"$-dominant (input-heavy) configurations; positive $hat(alpha)$ denotes $Pi_"out"$-dominant (output-heavy) ones; balanced configurations have $hat(alpha) = 0$.
+// ─── Measurement Results ──────────────────────────────────────────────────────
 
 = Measurement Results
 
-Synthesis success rates were 98.89% on Arria 10 and 89.13% on Agilex 7; lower Agilex rates are attributable to routing difficulty on the larger fabric and do not indicate systematic measurement problems. @tab-power-summary gives device-level power statistics. Arria 10 boards exhibit mean idle power of 21.1--22.0 W and peak active power of 30.1--30.7 W; Agilex 7 boards exhibit mean idle power of 32.0--34.1 W and peak active power of 78.6--79.1 W, reflecting the larger fabric and its associated static power draw.
+Synthesis success rates were 98.89% on Arria 10 and 89.13% on Agilex 7; the lower Agilex rate reflects routing difficulty on the larger fabric. A repeatability validation re-synthesised and re-measured the first baseline configuration on all three Arria 10 boards. Run-to-run variation in $Delta E_"frame"$ is below 0.4% (@fig-repeat), confirming that the synthesis-to-measurement pipeline introduces no systematic drift beyond inherent measurement noise. A consistent synthesis overhead of approximately 53 DSP blocks above the theoretical estimate is observed on Arria 10, attributable to control logic and routing primitives; this offset is uniform and does not distort energy scaling trends.
+
+$Delta E_"frame"$ decreases monotonically with higher DSP utilisation in a near-exponential trend across all valid Arria 10 configurations, ranging from ~0.22 J/frame at low utilisation to ~0.006 J/frame near the device ceiling---a 36$times$ range. This reflects the efficiency benefit of amortising fixed per-frame overhead across more parallel compute units, and defines the landscape within which the configuration-level effects below are assessed.
 
 #figure(
-  table(
-    columns: 4,
-    align: (left, center, center, center),
-    table.header(
-      [*Device*], [*Idle (W)*], [*Peak active (W)*], [*Peak $Delta P$ (W)*]
-    ),
-    [Arria 10 (3 boards)], [21.1 -- 22.0], [30.1 -- 30.7], [8.1 -- 9.5],
-    [Agilex 7 (2 boards)], [32.0 -- 34.1], [78.6 -- 79.1], [37.2 -- 37.4],
-  ),
-  caption: [Device power characteristics across the baseline measurement campaign. Inter-board spread is handled by per-run $Delta P$ subtraction; cross-device comparisons are presented in relative terms.]
-) <tab-power-summary>
+  image("Graphics/Results/general/baselineVrepeat.pdf", width: 100%),
+  caption: [Baseline versus repeatability run on Arria 10. $Delta E_"frame"$ variation is below 0.4% across all three boards, confirming measurement stability across full synthesis and deployment cycles.]
+) <fig-repeat>
 
-A repeatability validation on Arria 10 re-synthesised and re-measured the first baseline configuration set on all three boards. The mean absolute $Delta P$ difference between baseline and repeat runs is 0.019 W, within the post-smoothing probe jitter range, and run-to-run variation in $Delta E_"frame"$ is below 0.4%. No equivalent validation was conducted on Agilex 7; cross-run consistency on that platform is inferred from the internal coherence of $Delta P$ trends across the three baseline runs.
-
-== Parallelism and Frequency Scaling
-
-*Spatial parallelism.* For each fixed channel pair $(Pi_"in", Pi_"out")$, $Delta P$ is regressed against $Pi_"spatial"$ using a linear model. Across 46 valid pairs on Arria 10 (pairs with at least three distinct $Pi_"spatial"$ values), the mean $R^2$ is 0.993; 37 of 46 pairs achieve $R^2 >= 0.99$. Reduced fit quality in the remaining pairs is concentrated at small $Pi_"in" dot Pi_"out"$ values, where low absolute $Delta P$ increases the measurement noise contribution. On Agilex 7 (28 valid pairs), the mean $R^2$ is 0.864, with fit quality again degrading at small channel products. @fig-spatial(a) shows a representative example for the pair $(Pi_"in" = 2,\ Pi_"out" = 6)$ on Arria 10, where $Delta P$ rises from 0.72 W at $Pi_"spatial" = 2$ to 1.90 W at $Pi_"spatial" = 14$, a 166.8% increase, with a near-perfect linear fit.
-
-The per-pair slope---the power cost per unit of $Pi_"spatial"$---varies systematically with the channel-parallelism product $Pi_"in" dot Pi_"out"$ and is not captured by DSP count alone. On Arria 10, the relationship is well described by a quadratic fit (@fig-spatial(b)):
+*Spatial parallelism.* For each fixed channel pair $(Pi_"in", Pi_"out")$, $Delta E_"frame"$ is constant across all measured $Pi_"spatial"$ values: spatial parallelism is energy-neutral per frame and is a free throughput lever on both devices. The underlying mechanism is that $Delta P$ scales linearly with $Pi_"spatial"$ (mean $R^2 = 0.993$ across 46 valid pairs on Arria 10; 0.864 on Agilex 7), and throughput scales proportionally, so the two effects cancel in $Delta E_"frame"$. Crucially, the per-pair slope varies quadratically with the channel-parallelism product $Pi_"in" dot Pi_"out"$. On Arria 10 ($R^2 = 0.988$):
 $
-  s(x) = 1.37 times 10^(-4) x^2 + 8.06 times 10^(-3) x - 1.98 times 10^(-2) quad (R^2 = 0.988)
+  s(x) = 1.37 times 10^(-4) x^2 + 8.06 times 10^(-3) x - 1.98 times 10^(-2)
 $
-where $x = Pi_"in" dot Pi_"out"$ and $s$ is in W per unit $Pi_"spatial"$. Slopes range from 0.033 to 0.852 W per spatial step across the measured domain---a factor of 26$times$---confirming that the three parallelism axes interact: $Delta P$ for a given $Pi_"spatial"$ value can only be predicted if the channel pair is also known. On Agilex 7 ($R^2 = 0.900$), the same positive trend holds but with substantially smaller curvature (quadratic coefficient $6.28 times 10^(-6)$ versus $1.37 times 10^(-4)$ on Arria), likely reflecting a combination of the larger Agilex fabric architecture and the wider domain on that device ($Pi_"in" dot Pi_"out"$ up to 303 versus 56 on Arria).
+where $x = Pi_"in" dot Pi_"out"$ and $s$ is in W per unit $Pi_"spatial"$. Slopes span a factor of 26$times$ (0.033 to 0.852 W per step) across the measured domain; the same positive trend holds on Agilex 7 ($R^2 = 0.900$) with substantially smaller curvature. This three-way interaction between $Pi_"in"$, $Pi_"out"$, and $Pi_"spatial"$ means DSP count alone is insufficient to predict instantaneous power: a model built on total DSPs would fail to capture the 26$times$ slope variation at identical utilisation.
 
-Since throughput scales proportionally with $Pi_"spatial"$, and $Delta P$ scales at the same rate, the two effects cancel in $Delta E_"frame" = Delta P / f_"frame"$: spatial parallelism is energy-neutral per frame across the full measured range on both devices and is therefore a free throughput lever.
-
-*Channel parallelism asymmetry.* @fig-assym(a) shows $Delta E_"frame"$ as a function of $|hat(alpha)|$, pooled across all 711 valid Arria 10 baseline measurements. Absolute $Delta E_"frame"$ shows no systematic dependence on $|hat(alpha)|$ across the full measured range: the throughput-normalised energy cost of a layer is determined primarily by its total DSP count rather than how that count is distributed across $Pi_"in"$ and $Pi_"out"$.
-
-A directional effect emerges only at extreme splits. Mirror-pair analysis---comparing configurations that share the same DSP count and $Pi_"spatial"$ but have $Pi_"in"$ and $Pi_"out"$ swapped---reveals that $Pi_"out"$-dominant configurations systematically incur higher $Delta E_"frame"$ than their $Pi_"in"$-dominant counterparts at high asymmetry (@fig-assym(b)). For $|hat(alpha)| > 0.8$, the mean percentage excess is $+5.88%$ on Arria 10 and $+4.79%$ on Agilex 7; the effect trends to zero below $|hat(alpha)| = 0.8$. This directional bias is consistent with weight-stationary dataflow structure @CKES17: increasing $Pi_"out"$ deepens the output accumulation tree and raises output-side switching activity, while increasing $Pi_"in"$ widens the input feed bandwidth without the same accumulation overhead. The effect is small in absolute terms but consistent across both device families, confirming it is a hardware characteristic rather than measurement noise.
+*Frequency scaling.* Comparing 100 MHz and 200 MHz on Arria 10 (@fig-freq), $Delta E_"frame"$ increases by only $+3.8%$---the near-neutrality follows directly from the definition, since doubling $f_"clk"$ doubles throughput and $Delta P$ by approximately the same factor. The 3.8% residual penalty is attributable to super-linear switching activity at tighter 200 MHz synthesis closure. Clock frequency is therefore a near-free throughput lever, not an energy efficiency lever.
 
 #figure(
-  grid(
-    columns: (1fr, 1fr),
-    gutter: 6pt,
-    image("Graphics/Results/lr assym/LR_joule_per_asssymmetry.pdf", width: 100%),
-    image("Graphics/Results/lr assym/left_right_heavy_diff.pdf", width: 100%),
-  ),
-  caption: [(a) Mean $Delta E_"frame"$ versus binned $|hat(alpha)|$, pooled across all Arria 10 baseline measurements ($n = 711$). Absolute energy per frame shows no systematic dependence on asymmetry. (b) Mirror-pair percentage difference in $Delta E_"frame"$ for $|hat(alpha)| > 0.5$ on Arria 10 and Agilex 7. The output-dominant excess reaches a mean of 5.88% (Arria) and 4.79% (Agilex) at $|hat(alpha)| > 0.8$, trending to zero below that threshold.]
+  image("Graphics/Results/general/100v200sweep.pdf", width: 100%),
+  caption: [Frequency sweep at 100 MHz and 200 MHz on Arria 10. $Delta E_"frame"$ increases by only 3.8% over the full range, confirming near energy-neutral frequency scaling.]
+) <fig-freq>
+
+*Channel parallelism asymmetry.* Channel asymmetry is quantified by the weighted asymmetry factor:
+$
+  hat(alpha) = ((Pi_"out" - Pi_"in") / (Pi_"out" + Pi_"in")) dot (Pi_"in" dot Pi_"out"), quad hat(alpha) in [-1, 1]
+$
+where $Pi_"in" dot Pi_"out"$ scales relative imbalance by channel-parallelism DSP count, giving greater weight to asymmetries across large parallelism pairs. Across all 711 valid Arria 10 baseline measurements, $Delta E_"frame"$ shows no systematic dependence on $|hat(alpha)|$: the throughput-normalised energy cost of a layer is determined by its total DSP count, not how that count is distributed between $Pi_"in"$ and $Pi_"out"$.
+
+A directional effect emerges only at extreme splits. Mirror-pair analysis---comparing configurations that share the same DSP count and $Pi_"spatial"$ but swap $Pi_"in"$ and $Pi_"out"$---reveals that $Pi_"out"$-dominant configurations incur higher $Delta E_"frame"$ at high asymmetry (@fig-assym). For $|hat(alpha)| > 0.8$, the mean $Delta E_"frame"$ excess is $+5.88%$ on Arria 10 and $+4.79%$ on Agilex 7, trending to zero below that threshold. The consistency across both device families confirms this is a hardware characteristic, not measurement noise, and is consistent with weight-stationary dataflow @CKES17: increasing $Pi_"out"$ deepens the output accumulation tree and raises output-side switching activity, while increasing $Pi_"in"$ widens input feed bandwidth without the same overhead.
+
+#figure(
+  image("Graphics/Results/lr assym/left_right_heavy_diff.pdf", width: 100%),
+  caption: [Mirror-pair $Delta E_"frame"$ percentage difference for $|hat(alpha)| > 0.5$ on Arria 10 and Agilex 7. Output-dominant excess reaches 5.88% (Arria) and 4.79% (Agilex) at $|hat(alpha)| > 0.8$, trending to zero below that threshold.]
 ) <fig-assym>
 
-#figure(
-  grid(
-    columns: (1fr, 1fr),
-    gutter: 6pt,
-    image("Graphics/Results/spatial/spatial_scaling_example.pdf", width: 100%),
-    image("Graphics/Results/spatial/spatial_slope_vs_lr_dsp_count.pdf", width: 100%),
-  ),
-  caption: [(a) $Delta P$ versus $Pi_"spatial"$ for the pair $(Pi_"in" = 2,\ Pi_"out" = 6)$ on Arria 10, illustrating near-perfect linear scaling (166.8% increase from $Pi_"spatial" = 2$ to 14). (b) Per-pair $Delta P$ slope versus the channel-parallelism product $Pi_"in" dot Pi_"out"$ for all 46 valid pairs on Arria 10, with quadratic fit ($R^2 = 0.988$). The 26$times$ slope range across the domain confirms that DSP count alone does not predict power.]
-) <fig-spatial>
-
-*Frequency scaling.* Two additional runs on Arria 10 re-measured the first baseline configuration at 100 MHz and 200 MHz. Moving from 100 to 200 MHz raises $Delta P$ by $+107.6%$, super-linear relative to the frequency ratio, reflecting higher switching activity and routing overhead at the tighter 200 MHz synthesis closure. $Delta E_"frame"$ increases by only $+3.8%$, consistent with the definitional cancellation: doubling $f_"clk"$ halves $t_"frame" = "CPF"/f_"clk"$ while $Delta P$ roughly doubles, leaving $Delta E_"frame" = Delta P times t_"frame"$ approximately flat. Frequency, like spatial parallelism, is therefore a free throughput lever---it raises instantaneous power draw substantially but delivers a proportional throughput gain with negligible $Delta E_"frame"$ penalty.
-
-== Operating Modes
-
-Both alternative operating modes were evaluated on Arria 10 in inference-only mode, using the $C_"in" = 80$, $C_"out" = 84$ anchor configuration. Removing the backward pass isolates forward-pass energy and prevents the gradient update phase from confounding the comparison. All results are reported relative to an inference-only baseline at 150 MHz.
-
-*Center masking* omits the multiply-accumulate operation for the center pixel of each $3 times 3$ kernel, reducing arithmetic workload by one ninth and eliminating the associated weight and activation memory fetches per frame. $Delta P$ remains essentially unchanged ($+0.75%$ relative to baseline), confirming no additional switching activity. The reduction is entirely in frame time: fewer cycles per frame means each frame completes faster at the same instantaneous power, and since memory access is the dominant energy cost in CNN execution @Hor14, the reduction in per-frame memory traffic is the primary mechanism. The result is a mean $Delta E_"frame"$ reduction of *10.9%* across all DSP bins---a genuine improvement in energy efficiency at no resource cost. Applicability depends on whether the center kernel element can be omitted without unacceptable accuracy loss for the target network.
-
-*DSP multipumping* halves the DSP count relative to the inference baseline while maintaining equivalent frame throughput by running the remaining DSP blocks at $2 times f_"clk"$ @KKS24. Since frame throughput is preserved by design, any change in $Delta P$ translates directly into $Delta E_"frame"$. In practice, $Delta P$ increases by $+24.5%$: each multipumped DSP block consumes substantially more than twice the power of its baseline counterpart at $2 times f_"clk"$, consistent with super-linear dynamic power scaling. The result is a mean $Delta E_"frame"$ penalty of *+25.4%* across all DSP bins (@fig-opmodes). Multipumping is therefore a DSP resource reduction mechanism only; its energy cost must be explicitly weighed against the DSP capacity freed for other layers.
+*Center masking* omits the multiply-accumulate for the center pixel of each $3 times 3$ kernel, evaluated on Arria 10 in inference-only mode. The operation reduction shortens frame time and eliminates the associated weight and activation memory fetches per frame. As memory access dominates CNN energy cost by orders of magnitude over arithmetic @Hor14, the per-frame memory traffic reduction is the primary efficiency mechanism. The result is a mean $Delta E_"frame"$ reduction of *10.9%* across all DSP bins (@fig-centermasking)---a genuine efficiency gain at zero resource cost and negligible impact on instantaneous power ($+0.75%$).
 
 #figure(
-  grid(
-    columns: (1fr, 1fr),
-    gutter: 6pt,
-    image("Graphics/Results/Special opmodes/skipcenterINF.pdf", width: 100%),
-    image("Graphics/Results/Special opmodes/multipumpingINF.pdf", width: 100%),
-  ),
-  caption: [Per-bin mean $Delta E_"frame"$ (J/frame) versus theoretical DSP count for inference-only baseline versus (a) center masking and (b) multipumping on Arria 10. Center masking reduces $Delta E_"frame"$ by a mean of 10.9% in every bin; multipumping increases it by a mean of 25.4%.]
-) <fig-opmodes>
+  image("Graphics/Results/Special opmodes/skipcenterINF.pdf", width: 100%),
+  caption: [Per-bin mean $Delta E_"frame"$ for inference-only baseline versus center masking on Arria 10. Center masking reduces $Delta E_"frame"$ by a mean of 10.9% in every DSP bin.]
+) <fig-centermasking>
 
-= Network-Level Validation
+*DSP multipumping* halves DSP utilisation while maintaining frame throughput by running the remaining blocks at $2 times f_"clk"$ @KKS24, evaluated on the same Arria 10 anchor. Since frame throughput is preserved by design, any change in $Delta E_"frame"$ reflects a change in energy efficiency directly. In practice, $Delta E_"frame"$ increases by a mean of *+25.4%* across all DSP bins (@fig-multipumping), driven by super-linear energy scaling at double frequency. Multipumping is therefore a DSP resource reduction mechanism whose energy efficiency cost must be explicitly weighed against the capacity freed for other layers.
+
+#figure(
+  image("Graphics/Results/Special opmodes/multipumpingINF.pdf", width: 100%),
+  caption: [Per-bin mean $Delta E_"frame"$ for inference-only baseline versus DSP multipumping on Arria 10. Multipumping increases $Delta E_"frame"$ by a mean of 25.4% in every DSP bin despite halving DSP utilisation.]
+) <fig-multipumping>
+
+// ─── Conclusion ───────────────────────────────────────────────────────────────
 
 = Conclusion
+
+We presented an automated CI/CD framework for layer-level energy characterisation of weight-stationary FPGA convolution layers and applied it to 1440 baseline configurations across Intel Arria 10 and Agilex 7. The framework produces reproducible $Delta E_"frame"$ measurements with sub-0.5% run-to-run variation. The 36$times$ range in $Delta E_"frame"$ across DSP utilisation levels shows that maximising DSP utilisation is the dominant energy efficiency lever. Spatial parallelism and clock frequency are energy-neutral per frame and can be set freely for throughput. Channel asymmetry introduces a 5--6% $Delta E_"frame"$ penalty only at extreme splits ($|hat(alpha)| > 0.8$), attributable to accumulation-tree switching overhead in the weight-stationary dataflow. Center masking provides an unconditional 10.9% $Delta E_"frame"$ improvement through reduced per-frame memory traffic; multipumping imposes a 25.4% $Delta E_"frame"$ penalty in exchange for halved DSP utilisation. Current measurements are scoped to $3 times 3$, $14 times 14$ configurations; generalisation to other geometries and Agilex 7 operating modes remains future work. An energy penalty model derived from these findings is integrated into the NADA CP-SAT planner; network-level validation against a throughput-only baseline is ongoing.
+
+// ─── Network-Level Validation [TODO] ─────────────────────────────────────────
