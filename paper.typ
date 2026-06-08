@@ -81,7 +81,7 @@ $Delta E_"frame"$ decreases monotonically with higher DSP utilisation in a near-
 
 *Spatial parallelism.* For each fixed channel pair $(Pi_"in", Pi_"out")$, $Delta E_"frame"$ is constant across all measured $Pi_"spatial"$ values: spatial parallelism is energy-neutral per frame and is a free throughput lever on both devices. $Delta P$ scales linearly with increasing $Pi_"spatial"$ (mean $R^2 = 0.993$ across 46 valid pairs on Arria 10; 0.864 on Agilex 7), with troughput scaling proportionally, so the two effects cancel in $Delta E_"frame"$. Crucially, the per-pair slope this increase varies quadratically with the product of channel parallelism $Pi_"in" dot Pi_"out"$ ($R^2 = 0.988$ on Arria 10; $R^2 = 0.900$ on Agilex 7 with substantially smaller curvature), spanning a factor of 26$times$ (0.033 to 0.852 W per step) across the measured domain. This three-way interaction between $Pi_"in"$, $Pi_"out"$, and $Pi_"spatial"$ means DSP count alone is insufficient to predict instantaneous power: the relative impact of $Pi_"spatial"$ scaling increases with higher resource utilization.
 
-*Frequency scaling.* Comparing 100 MHz and 200 MHz on Arria 10, $Delta E_"frame"$ increases by only $+3.8%$, since doubling $f_"clk"$ doubles throughput and $Delta P$ by approximately the same factor. The 3.8% residual penalty is attributable to super-linear switching activity at tighter 200 MHz synthesis closure. Clock frequency is therefore a near-free throughput lever, not an energy efficiency lever. @fig-freq illustrates the near perfect $2 times$ scaling across the resource utilization range.
+*Frequency scaling.* Comparing 100 MHz and 200 MHz on Arria 10, $Delta E_"frame"$ increases by only $+3.8%$, since doubling $f_"clk"$ doubles throughput and $Delta P$ by approximately the same factor. The 3.8% residual penalty is attributable to super-linear switching activity at tighter 200 MHz synthesis closure. Clock frequency is therefore a near-free throughput lever, not an energy efficiency lever. @fig-freq illustrates the near $2 times$power scaling across the resource utilization range.
 
 #figure(
   image("Graphics/Results/general/100v200sweep.pdf", width: 100%),
@@ -101,19 +101,19 @@ A directional effect emerges only at extreme splits. Mirror-pair analysis compar
   caption: [Mirror-pair $Delta E_"frame"$ percentage difference for $|alpha| > 0.5$ on Arria 10 and Agilex 7. Output-dominant excess reaches 5.88% (Arria) and 4.79% (Agilex) at $|alpha| > 0.8$, trending to zero below that threshold.]
 ) <fig-assym>
 
-*Center masking* omits the multiply-accumulate for the center pixel of each $3 times 3$ kernel, evaluated on Arria 10 in inference-only mode. The operation reduction shortens frame time and eliminates the associated weight and activation memory fetches per frame. As memory access dominates CNN energy cost by orders of magnitude over arithmetic @Hor14, the per-frame memory traffic reduction is the primary efficiency mechanism. The result is a mean $Delta E_"frame"$ reduction of *10.9%* across all DSP bins (@fig-centermasking), only slighly below the theoretical reduction of $approx 11.1%$.
-
-#figure(
-  image("Graphics/Results/Special opmodes/baseline_vs_sc.pdf", width: 100%),
-  caption: [Per-bin mean $Delta E_"frame"$ for inference-only baseline versus center masking on Arria 10. Center masking reduces $Delta E_"frame"$ by a mean of 10.9% in every DSP bin.]
-) <fig-centermasking>
-
 *DSP multipumping* halves DSP utilisation while maintaining frame throughput by running the remaining blocks at $2 times f_"clk"$ @KKS24. Since frame throughput is preserved, any change in $Delta E_"frame"$ reflects a change in energy efficiency directly. In practice, $Delta E_"frame"$ increases by a mean of *+25.4%* across all DSP bins (@fig-multipumping), driven by super-linear energy scaling at double frequency. Multipumping is therefore a DSP resource reduction mechanism whose energy efficiency cost must be explicitly weighed against the capacity freed for other layers.
 
 #figure(
   image("Graphics/Results/Special opmodes/baseline_vs_mp.pdf", width: 100%),
   caption: [Per-bin mean $Delta E_"frame"$ for inference-only baseline versus DSP multipumping on Arria 10. Baseline $f_"clk" = 150 "Mhz"$, multipumped $f_"clk" = 300 "Mhz"$. Multipumping increases $Delta E_"frame"$ by a mean of 25.4% in every DSP bin despite halving DSP utilisation.]
 ) <fig-multipumping>
+
+*Center masking* omits the multiply-accumulate for the center pixel of each $3 times 3$ kernel, evaluated on Arria 10 in inference-only mode. The operation reduction shortens frame time and eliminates the associated weight and activation memory fetches per frame. As memory access dominates CNN energy cost by orders of magnitude over arithmetic @Hor14, the per-frame memory traffic reduction is the primary efficiency mechanism. The result is a mean $Delta E_"frame"$ reduction of *10.9%* across all DSP bins (@fig-centermasking), only slighly below the theoretical reduction of $approx 11.1%$.
+
+#figure(
+  image("Graphics/Results/Special opmodes/baseline_vs_sc.pdf", width: 100%),
+  caption: [Per-bin mean $Delta E_"frame"$ for inference-only baseline versus center masking on Arria 10. Center masking reduces $Delta E_"frame"$ by a mean of 10.9% in every DSP bin.]
+) <fig-centermasking>
 
 = Conclusion
 
