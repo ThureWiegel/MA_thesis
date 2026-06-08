@@ -54,6 +54,17 @@ The proposed framework automates the complete pipeline from layer specification 
   caption: [Measurement framework architecture. The CI/CD pipeline automates manifest ingestion, parallel synthesis, and sequential per-device measurement. The measurement client decouples experiment control from device hardware via a CCI.]
 ) <framefig-paper>
 
+
+#figure(
+  grid(
+    columns: (1fr, 1fr),
+    column-gutter: 1em,
+    image("Graphics/Results/general/scatter_measured_vs_theoretical_power.pdf"),
+    image("Graphics/Results/general/scatter_power_increase_vs_core_dynamic.pdf"),
+  ),
+  caption: [(Left) Comparison between measured and simulated total active power. (Right) Comparison between measured power increase and simulated core dynamic power. ]
+) <scatter-both>
+
 The hardware under test is a weight-stationary convolution layer generated from parameterised SpinalHDL templates of the NADA framework @KKS24 @SS25. A custom control top-level manages layer operation and measurement synchronisation through a Command and Control Interface (CCI).The CCI sequence is: the client issues a master seed, distributed to on-device RNGs to fill kernel parameters; the client then issues a start signal to begin generating input and gradient data streams; the hardware counts completed frames and sets a completion flag once the configured count is reached, precisely delimiting the active computation window. To remove host data-transfer overhead and eliminate non-DUT energy contributions, a Marsaglia XORshift LFSR @Mar03 generates all convolution parameters and data streams from seeds on-device.
 
 The framework operates on a dedicated FPGA cluster of 3 Arria 10 GX 1150 (1,515 DSPs, 5.9 MB BRAM, $f_"test"$ = 150 MHz) and 2 Agilex 7 IA-840F boards (8,528 DSPs, 31.4 MB BRAM, $f_"test"$ = 250 MHz) in a temperature-controlled rack; $f_"test"$ includes headroom for a $2 times$ multipumping clock domain. Arria 10 draws power from its PCIe slot (~61.1 Hz); Agilex 7 draws from three rails (PCIe slot, two 8pin PCIe plugs ~1.72 Hz each), interpolated to a common 5 Hz base and summed.
@@ -108,12 +119,12 @@ A directional effect emerges only at extreme splits. Mirror-pair analysis compar
   caption: [Per-bin mean $Delta E_"frame"$ for inference-only baseline versus DSP multipumping on Arria 10. Baseline $f_"clk" = 150 "Mhz"$, multipumped $f_"clk" = 300 "Mhz"$. Multipumping increases $Delta E_"frame"$ by a mean of 25.4% in every DSP bin despite halving DSP utilisation.]
 ) <fig-multipumping>
 
-*Center masking* omits the multiply-accumulate for the center pixel of each $3 times 3$ kernel, evaluated on Arria 10 in inference-only mode. The operation reduction shortens frame time and eliminates the associated weight and activation memory fetches per frame. As memory access dominates CNN energy cost by orders of magnitude over arithmetic @Hor14, the per-frame memory traffic reduction is the primary efficiency mechanism. The result is a mean $Delta E_"frame"$ reduction of *10.9%* across all DSP bins (@fig-centermasking), only slighly below the theoretical reduction of $approx 11.1%$.
+// ** omits the multiply-accumulate for the center pixel of each $3 times 3$ kernel, evaluated on Arria 10 in inference-only mode. The operation reduction shortens frame time and eliminates the associated weight and activation memory fetches per frame. As memory access dominates CNN energy cost by orders of magnitude over arithmetic @Hor14, the per-frame memory traffic reduction is the primary efficiency mechanism. The result is a mean $Delta E_"frame"$ reduction of *10.9%* across all DSP bins (@fig-centermasking), only slighly below the theoretical reduction of $approx 11.1%$.
 
-#figure(
-  image("Graphics/Results/Special opmodes/baseline_vs_sc.pdf", width: 100%),
-  caption: [Per-bin mean $Delta E_"frame"$ for inference-only baseline versus center masking on Arria 10. Center masking reduces $Delta E_"frame"$ by a mean of 10.9% in every DSP bin.]
-) <fig-centermasking>
+// #figure(
+//   image("Graphics/Results/Special opmodes/baseline_vs_sc.pdf", width: 100%),
+//   caption: [Per-bin mean $Delta E_"frame"$ for inference-only baseline versus center masking on Arria 10. Center masking reduces $Delta E_"frame"$ by a mean of 10.9% in every DSP bin.]
+// ) <fig-centermasking>
 
 = Conclusion
 
