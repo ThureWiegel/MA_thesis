@@ -103,14 +103,14 @@ A directional effect emerges only at extreme splits. Mirror-pair analysis compar
 *Center masking* omits the multiply-accumulate for the center pixel of each $3 times 3$ kernel, evaluated on Arria 10 in inference-only mode. The operation reduction shortens frame time and eliminates the associated weight and activation memory fetches per frame. As memory access dominates CNN energy cost by orders of magnitude over arithmetic @Hor14, the per-frame memory traffic reduction is the primary efficiency mechanism. The result is a mean $Delta E_"frame"$ reduction of *10.9%* across all DSP bins (@fig-centermasking), only slighly below the theoretical reduction of $approx 11.1%$.
 
 #figure(
-  image("Graphics/Results/Special opmodes/skipcenterINF.pdf", width: 100%),
+  image("Graphics/Results/Special opmodes/baseline_vs_sc.pdf", width: 100%),
   caption: [Per-bin mean $Delta E_"frame"$ for inference-only baseline versus center masking on Arria 10. Center masking reduces $Delta E_"frame"$ by a mean of 10.9% in every DSP bin.]
 ) <fig-centermasking>
 
 *DSP multipumping* In our convolution layer implementation, multipumping halves DSP utilisation while maintaining frame throughput by running the remaining blocks at $2 times f_"clk"$. Since frame throughput is preserved, any change in $Delta E_"frame"$ reflects a change in energy efficiency directly. In practice, $Delta E_"frame"$ increases by a mean of *+25.4%* across all DSP bins (@fig-multipumping), driven by super-linear energy scaling at double frequency. Multipumping is therefore a DSP resource reduction mechanism whose energy efficiency cost must be explicitly weighed against the capacity freed for other layers.
 
 #figure(
-  image("Graphics/Results/Special opmodes/multipumpingINF.pdf", width: 100%),
+  image("Graphics/Results/Special opmodes/baseline_vs_mp.pdf", width: 100%),
   caption: [Per-bin mean $Delta E_"frame"$ for inference-only baseline versus DSP multipumping on Arria 10. Multipumping increases $Delta E_"frame"$ by a mean of 25.4% in every DSP bin despite halving DSP utilisation.]
 ) <fig-multipumping>
 
