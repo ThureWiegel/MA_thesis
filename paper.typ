@@ -74,7 +74,7 @@ Synthesis success rates were 98.89% on Arria 10 and 89.13% on Agilex 7; the lowe
 $Delta E_"frame"$ decreases monotonically with higher DSP utilisation in a near-exponential trend across all valid Arria 10 configurations, ranging from ~0.22 J/frame at low utilisation to ~0.006 J/frame near the device resource ceiling. This reflects the efficiency benefit of amortising fixed per-frame overhead across more parallel compute units, and defines the landscape within which the configuration-level effects below are assessed.
 
 #figure(
-  image("Graphics/Results/general/baselineVrepeat.pdf", width: 100%),
+  image("Graphics/Results/general/baseline_vs_repeat.pdf", width: 100%),
   caption: [Baseline versus repeatability run on Arria 10. $Delta E_"frame"$ variation is below 0.4% across all three boards, confirming measurement stability across full synthesis and deployment cycles.]
 ) <fig-repeat>
 
