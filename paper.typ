@@ -59,8 +59,8 @@ The proposed framework automates the complete pipeline from layer specification 
   grid(
     columns: (1fr, 1fr),
     column-gutter: 1em,
-    image("Graphics/Results/general/scatter_measured_vs_theoretical_power.pdf"),
-    image("Graphics/Results/general/scatter_power_increase_vs_core_dynamic.pdf"),
+    image("Graphics/Results/general/scatter_total.pdf"),
+    image("Graphics/Results/general/scatter_increase.pdf"),
   ),
   caption: [(Left) Comparison between measured and simulated total active power. (Right) Comparison between measured power increase and simulated core dynamic power. ]
 ) <scatter-both>
