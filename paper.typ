@@ -72,7 +72,7 @@ Convolution geometries used in testing and validation were extracted from torchv
 
 A repeatability validation re-synthesised and re-measured a baseline configuration on all three Arria 10 boards. Run-to-run variation in $Delta E_"frame"$ is below 0.4% (@fig-repeat), confirming that the synthesis-to-measurement pipeline introduces no systematic drift beyond inherent measurement noise.
 
-$Delta E_"frame"$ decreases monotonically with higher DSP utilisation in a near-exponential trend across all valid Arria 10 configurations, ranging from ~0.22 J/frame at low utilisation to ~0.006 J/frame near the device resource ceiling. This reflects the efficiency benefit of amortising fixed per-frame overhead across more parallel compute units, and defines the landscape within which the configuration-level effects below are assessed.
+$Delta E_"frame"$ decreases monotonically with higher DSP utilisation in a near-exponential trend across all valid Arria 10 configurations, ranging from ~220 mJ/frame at low utilisation to ~6 mJ/frame near the device resource ceiling. This reflects the efficiency benefit of amortising fixed per-frame overhead across more parallel compute units, and defines the landscape within which the configuration-level effects below are assessed.
 
 #figure(
   image("Graphics/Results/general/baseline_vs_repeat.pdf", width: 100%),
