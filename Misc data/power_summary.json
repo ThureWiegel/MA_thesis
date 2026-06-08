@@ -315,17 +315,173 @@
     "total_mw": 28252.15,
     "core_dynamic_mw": 6138.53
   },
+  "arria-baseline1-2-config-10": {
+    "total_mw": 24648.13,
+    "core_dynamic_mw": 5686.16
+  },
+  "arria-baseline1-2-config-11": {
+    "total_mw": 23889.11,
+    "core_dynamic_mw": 5694.51
+  },
+  "arria-baseline1-2-config-12": {
+    "total_mw": 23781.87,
+    "core_dynamic_mw": 5670.8
+  },
+  "arria-baseline1-2-config-13": {
+    "total_mw": 23976.68,
+    "core_dynamic_mw": 5687.36
+  },
+  "arria-baseline1-2-config-14": {
+    "total_mw": 23887.92,
+    "core_dynamic_mw": 6051.94
+  },
+  "arria-baseline1-2-config-15": {
+    "total_mw": 28130.53,
+    "core_dynamic_mw": 6016.7
+  },
+  "arria-baseline1-2-config-16": {
+    "total_mw": 29190.52,
+    "core_dynamic_mw": 6387.0
+  },
+  "arria-baseline1-2-config-17": {
+    "total_mw": 24201.18,
+    "core_dynamic_mw": 5769.05
+  },
+  "arria-baseline1-2-config-18": {
+    "total_mw": 24384.49,
+    "core_dynamic_mw": 5834.31
+  },
+  "arria-baseline1-2-config-19": {
+    "total_mw": 26978.23,
+    "core_dynamic_mw": 5835.95
+  },
+  "arria-baseline1-2-config-2": {
+    "total_mw": 25503.96,
+    "core_dynamic_mw": 6523.31
+  },
+  "arria-baseline1-2-config-20": {
+    "total_mw": 27615.42,
+    "core_dynamic_mw": 5912.77
+  },
+  "arria-baseline1-2-config-21": {
+    "total_mw": 24618.58,
+    "core_dynamic_mw": 6209.75
+  },
   "arria-baseline1-2-config-22": {
     "total_mw": 23617.92,
     "core_dynamic_mw": 5710.59
+  },
+  "arria-baseline1-2-config-23": {
+    "total_mw": 23915.73,
+    "core_dynamic_mw": 5803.64
+  },
+  "arria-baseline1-2-config-24": {
+    "total_mw": 24732.69,
+    "core_dynamic_mw": 6582.9
+  },
+  "arria-baseline1-2-config-25": {
+    "total_mw": 22793.73,
+    "core_dynamic_mw": 5138.13
+  },
+  "arria-baseline1-2-config-26": {
+    "total_mw": 25141.09,
+    "core_dynamic_mw": 5309.6
+  },
+  "arria-baseline1-2-config-27": {
+    "total_mw": 22745.91,
+    "core_dynamic_mw": 5145.86
+  },
+  "arria-baseline1-2-config-28": {
+    "total_mw": 23499.05,
+    "core_dynamic_mw": 5403.08
+  },
+  "arria-baseline1-2-config-29": {
+    "total_mw": 23272.0,
+    "core_dynamic_mw": 5289.75
+  },
+  "arria-baseline1-2-config-3": {
+    "total_mw": 25072.52,
+    "core_dynamic_mw": 6326.0
+  },
+  "arria-baseline1-2-config-30": {
+    "total_mw": 23295.93,
+    "core_dynamic_mw": 5296.54
+  },
+  "arria-baseline1-2-config-31": {
+    "total_mw": 25151.31,
+    "core_dynamic_mw": 5267.67
+  },
+  "arria-baseline1-2-config-32": {
+    "total_mw": 25669.76,
+    "core_dynamic_mw": 5390.49
   },
   "arria-baseline1-2-config-33": {
     "total_mw": 26731.0,
     "core_dynamic_mw": 5762.7
   },
+  "arria-baseline1-2-config-34": {
+    "total_mw": 22315.59,
+    "core_dynamic_mw": 5082.67
+  },
+  "arria-baseline1-2-config-35": {
+    "total_mw": 22505.54,
+    "core_dynamic_mw": 5087.9
+  },
+  "arria-baseline1-2-config-36": {
+    "total_mw": 22493.98,
+    "core_dynamic_mw": 5191.73
+  },
+  "arria-baseline1-2-config-37": {
+    "total_mw": 22221.37,
+    "core_dynamic_mw": 4819.18
+  },
+  "arria-baseline1-2-config-38": {
+    "total_mw": 21975.99,
+    "core_dynamic_mw": 4704.73
+  },
+  "arria-baseline1-2-config-39": {
+    "total_mw": 23300.95,
+    "core_dynamic_mw": 4787.63
+  },
   "arria-baseline1-2-config-4": {
     "total_mw": 25078.49,
     "core_dynamic_mw": 6726.17
+  },
+  "arria-baseline1-2-config-40": {
+    "total_mw": 25311.35,
+    "core_dynamic_mw": 5264.66
+  },
+  "arria-baseline1-2-config-41": {
+    "total_mw": 21702.51,
+    "core_dynamic_mw": 4484.09
+  },
+  "arria-baseline1-2-config-42": {
+    "total_mw": 21774.12,
+    "core_dynamic_mw": 4762.68
+  },
+  "arria-baseline1-2-config-43": {
+    "total_mw": 23699.15,
+    "core_dynamic_mw": 5206.16
+  },
+  "arria-baseline1-2-config-44": {
+    "total_mw": 22459.17,
+    "core_dynamic_mw": 5071.15
+  },
+  "arria-baseline1-2-config-45": {
+    "total_mw": 22075.28,
+    "core_dynamic_mw": 4840.06
+  },
+  "arria-baseline1-2-config-46": {
+    "total_mw": 21569.75,
+    "core_dynamic_mw": 4636.46
+  },
+  "arria-baseline1-2-config-47": {
+    "total_mw": 21678.43,
+    "core_dynamic_mw": 4684.63
+  },
+  "arria-baseline1-2-config-48": {
+    "total_mw": 22020.5,
+    "core_dynamic_mw": 4828.41
   },
   "arria-baseline1-2-config-49": {
     "total_mw": 25581.85,
@@ -335,24 +491,440 @@
     "total_mw": 26889.0,
     "core_dynamic_mw": 6440.44
   },
+  "arria-baseline1-2-config-50": {
+    "total_mw": 26312.68,
+    "core_dynamic_mw": 5609.36
+  },
+  "arria-baseline1-2-config-51": {
+    "total_mw": 25352.46,
+    "core_dynamic_mw": 6637.62
+  },
+  "arria-baseline1-2-config-52": {
+    "total_mw": 24377.96,
+    "core_dynamic_mw": 6128.25
+  },
+  "arria-baseline1-2-config-53": {
+    "total_mw": 23522.23,
+    "core_dynamic_mw": 5824.04
+  },
   "arria-baseline1-2-config-54": {
     "total_mw": 23457.4,
     "core_dynamic_mw": 5796.2
+  },
+  "arria-baseline1-2-config-55": {
+    "total_mw": 24416.51,
+    "core_dynamic_mw": 6344.2
+  },
+  "arria-baseline1-2-config-56": {
+    "total_mw": 25759.5,
+    "core_dynamic_mw": 7141.55
+  },
+  "arria-baseline1-2-config-57": {
+    "total_mw": 21580.29,
+    "core_dynamic_mw": 4371.05
+  },
+  "arria-baseline1-2-config-58": {
+    "total_mw": 21764.51,
+    "core_dynamic_mw": 4470.71
+  },
+  "arria-baseline1-2-config-59": {
+    "total_mw": 21933.7,
+    "core_dynamic_mw": 4591.62
   },
   "arria-baseline1-2-config-6": {
     "total_mw": 25745.1,
     "core_dynamic_mw": 6509.03
   },
+  "arria-baseline1-2-config-60": {
+    "total_mw": 20725.48,
+    "core_dynamic_mw": 3958.17
+  },
+  "arria-baseline1-2-config-61": {
+    "total_mw": 20895.24,
+    "core_dynamic_mw": 4046.39
+  },
+  "arria-baseline1-2-config-62": {
+    "total_mw": 21205.51,
+    "core_dynamic_mw": 4317.91
+  },
+  "arria-baseline1-2-config-63": {
+    "total_mw": 20971.04,
+    "core_dynamic_mw": 4274.91
+  },
+  "arria-baseline1-2-config-64": {
+    "total_mw": 21364.13,
+    "core_dynamic_mw": 4487.64
+  },
   "arria-baseline1-2-config-65": {
     "total_mw": 23284.9,
     "core_dynamic_mw": 5510.76
+  },
+  "arria-baseline1-2-config-66": {
+    "total_mw": 22531.17,
+    "core_dynamic_mw": 5235.31
+  },
+  "arria-baseline1-2-config-67": {
+    "total_mw": 22719.72,
+    "core_dynamic_mw": 5339.09
+  },
+  "arria-baseline1-2-config-68": {
+    "total_mw": 23399.06,
+    "core_dynamic_mw": 5780.77
+  },
+  "arria-baseline1-2-config-69": {
+    "total_mw": 21378.91,
+    "core_dynamic_mw": 4172.86
   },
   "arria-baseline1-2-config-7": {
     "total_mw": 26020.18,
     "core_dynamic_mw": 6628.84
   },
+  "arria-baseline1-2-config-70": {
+    "total_mw": 21175.61,
+    "core_dynamic_mw": 4040.71
+  },
+  "arria-baseline1-2-config-71": {
+    "total_mw": 20986.84,
+    "core_dynamic_mw": 4056.62
+  },
+  "arria-baseline1-2-config-72": {
+    "total_mw": 20969.66,
+    "core_dynamic_mw": 4012.7
+  },
+  "arria-baseline1-2-config-73": {
+    "total_mw": 20925.76,
+    "core_dynamic_mw": 3990.5
+  },
+  "arria-baseline1-2-config-74": {
+    "total_mw": 21323.9,
+    "core_dynamic_mw": 4214.15
+  },
+  "arria-baseline1-2-config-75": {
+    "total_mw": 22405.47,
+    "core_dynamic_mw": 4239.12
+  },
+  "arria-baseline1-2-config-76": {
+    "total_mw": 23665.22,
+    "core_dynamic_mw": 4698.4
+  },
   "arria-baseline1-2-config-77": {
     "total_mw": 21086.83,
     "core_dynamic_mw": 3975.16
+  },
+  "arria-baseline1-2-config-78": {
+    "total_mw": 21042.09,
+    "core_dynamic_mw": 3914.6
+  },
+  "arria-baseline1-2-config-79": {
+    "total_mw": 20647.73,
+    "core_dynamic_mw": 3861.4
+  },
+  "arria-baseline1-2-config-9": {
+    "total_mw": 26015.2,
+    "core_dynamic_mw": 5966.27
+  },
+  "arria-baseline1-3-config-10": {
+    "total_mw": 22912.06,
+    "core_dynamic_mw": 5319.02
+  },
+  "arria-baseline1-3-config-11": {
+    "total_mw": 22188.57,
+    "core_dynamic_mw": 4882.92
+  },
+  "arria-baseline1-3-config-12": {
+    "total_mw": 22903.54,
+    "core_dynamic_mw": 5295.09
+  },
+  "arria-baseline1-3-config-13": {
+    "total_mw": 26974.17,
+    "core_dynamic_mw": 5820.04
+  },
+  "arria-baseline1-3-config-14": {
+    "total_mw": 22333.7,
+    "core_dynamic_mw": 4447.73
+  },
+  "arria-baseline1-3-config-15": {
+    "total_mw": 22041.43,
+    "core_dynamic_mw": 4277.68
+  },
+  "arria-baseline1-3-config-16": {
+    "total_mw": 21235.07,
+    "core_dynamic_mw": 4183.85
+  },
+  "arria-baseline1-3-config-17": {
+    "total_mw": 22855.2,
+    "core_dynamic_mw": 4386.49
+  },
+  "arria-baseline1-3-config-18": {
+    "total_mw": 23970.44,
+    "core_dynamic_mw": 4845.75
+  },
+  "arria-baseline1-3-config-19": {
+    "total_mw": 21459.56,
+    "core_dynamic_mw": 4157.79
+  },
+  "arria-baseline1-3-config-20": {
+    "total_mw": 21572.61,
+    "core_dynamic_mw": 4139.68
+  },
+  "arria-baseline1-3-config-21": {
+    "total_mw": 20708.09,
+    "core_dynamic_mw": 3941.21
+  },
+  "arria-baseline1-3-config-22": {
+    "total_mw": 23379.78,
+    "core_dynamic_mw": 5610.06
+  },
+  "arria-baseline1-3-config-23": {
+    "total_mw": 20386.56,
+    "core_dynamic_mw": 3894.42
+  },
+  "arria-baseline1-3-config-24": {
+    "total_mw": 22838.07,
+    "core_dynamic_mw": 4442.16
+  },
+  "arria-baseline1-3-config-25": {
+    "total_mw": 24618.52,
+    "core_dynamic_mw": 4950.3
+  },
+  "arria-baseline1-3-config-26": {
+    "total_mw": 23839.74,
+    "core_dynamic_mw": 5308.46
+  },
+  "arria-baseline1-3-config-27": {
+    "total_mw": 24912.98,
+    "core_dynamic_mw": 5768.72
+  },
+  "arria-baseline1-3-config-28": {
+    "total_mw": 20895.83,
+    "core_dynamic_mw": 4200.73
+  },
+  "arria-baseline1-3-config-29": {
+    "total_mw": 21382.06,
+    "core_dynamic_mw": 4520.73
+  },
+  "arria-baseline1-3-config-3": {
+    "total_mw": 27708.06,
+    "core_dynamic_mw": 6337.94
+  },
+  "arria-baseline1-3-config-30": {
+    "total_mw": 21603.19,
+    "core_dynamic_mw": 4600.73
+  },
+  "arria-baseline1-3-config-31": {
+    "total_mw": 20328.76,
+    "core_dynamic_mw": 3736.14
+  },
+  "arria-baseline1-3-config-32": {
+    "total_mw": 20052.01,
+    "core_dynamic_mw": 3673.61
+  },
+  "arria-baseline1-3-config-33": {
+    "total_mw": 20524.74,
+    "core_dynamic_mw": 3944.82
+  },
+  "arria-baseline1-3-config-34": {
+    "total_mw": 19721.76,
+    "core_dynamic_mw": 3174.82
+  },
+  "arria-baseline1-3-config-35": {
+    "total_mw": 19630.93,
+    "core_dynamic_mw": 3166.5
+  },
+  "arria-baseline1-3-config-36": {
+    "total_mw": 19344.86,
+    "core_dynamic_mw": 3073.17
+  },
+  "arria-baseline1-3-config-37": {
+    "total_mw": 19498.84,
+    "core_dynamic_mw": 3159.75
+  },
+  "arria-baseline1-3-config-38": {
+    "total_mw": 20481.17,
+    "core_dynamic_mw": 3401.47
+  },
+  "arria-baseline1-3-config-39": {
+    "total_mw": 22189.66,
+    "core_dynamic_mw": 4052.37
+  },
+  "arria-baseline1-3-config-4": {
+    "total_mw": 27405.66,
+    "core_dynamic_mw": 6097.91
+  },
+  "arria-baseline1-3-config-40": {
+    "total_mw": 19544.41,
+    "core_dynamic_mw": 3178.71
+  },
+  "arria-baseline1-3-config-41": {
+    "total_mw": 19251.3,
+    "core_dynamic_mw": 3076.5
+  },
+  "arria-baseline1-3-config-42": {
+    "total_mw": 19124.09,
+    "core_dynamic_mw": 2994.62
+  },
+  "arria-baseline1-3-config-43": {
+    "total_mw": 19407.69,
+    "core_dynamic_mw": 3262.07
+  },
+  "arria-baseline1-3-config-44": {
+    "total_mw": 21185.41,
+    "core_dynamic_mw": 3673.3
+  },
+  "arria-baseline1-3-config-45": {
+    "total_mw": 20697.68,
+    "core_dynamic_mw": 3964.04
+  },
+  "arria-baseline1-3-config-46": {
+    "total_mw": 19800.78,
+    "core_dynamic_mw": 3464.87
+  },
+  "arria-baseline1-3-config-47": {
+    "total_mw": 19857.44,
+    "core_dynamic_mw": 3554.73
+  },
+  "arria-baseline1-3-config-48": {
+    "total_mw": 19030.92,
+    "core_dynamic_mw": 2960.51
+  },
+  "arria-baseline1-3-config-49": {
+    "total_mw": 19930.09,
+    "core_dynamic_mw": 3549.5
+  },
+  "arria-baseline1-3-config-5": {
+    "total_mw": 26222.19,
+    "core_dynamic_mw": 6178.07
+  },
+  "arria-baseline1-3-config-50": {
+    "total_mw": 19911.07,
+    "core_dynamic_mw": 3572.71
+  },
+  "arria-baseline1-3-config-51": {
+    "total_mw": 20012.64,
+    "core_dynamic_mw": 3623.4
+  },
+  "arria-baseline1-3-config-52": {
+    "total_mw": 19260.12,
+    "core_dynamic_mw": 3147.28
+  },
+  "arria-baseline1-3-config-53": {
+    "total_mw": 18703.55,
+    "core_dynamic_mw": 2687.56
+  },
+  "arria-baseline1-3-config-54": {
+    "total_mw": 18619.7,
+    "core_dynamic_mw": 2660.01
+  },
+  "arria-baseline1-3-config-55": {
+    "total_mw": 18587.51,
+    "core_dynamic_mw": 2654.08
+  },
+  "arria-baseline1-3-config-56": {
+    "total_mw": 18832.5,
+    "core_dynamic_mw": 2791.95
+  },
+  "arria-baseline1-3-config-57": {
+    "total_mw": 19860.05,
+    "core_dynamic_mw": 3102.92
+  },
+  "arria-baseline1-3-config-58": {
+    "total_mw": 18624.49,
+    "core_dynamic_mw": 2670.79
+  },
+  "arria-baseline1-3-config-59": {
+    "total_mw": 18617.35,
+    "core_dynamic_mw": 2682.41
+  },
+  "arria-baseline1-3-config-6": {
+    "total_mw": 29170.3,
+    "core_dynamic_mw": 6316.47
+  },
+  "arria-baseline1-3-config-60": {
+    "total_mw": 18915.21,
+    "core_dynamic_mw": 2924.76
+  },
+  "arria-baseline1-3-config-61": {
+    "total_mw": 19088.8,
+    "core_dynamic_mw": 3008.75
+  },
+  "arria-baseline1-3-config-62": {
+    "total_mw": 19176.0,
+    "core_dynamic_mw": 3070.67
+  },
+  "arria-baseline1-3-config-63": {
+    "total_mw": 19174.39,
+    "core_dynamic_mw": 3108.36
+  },
+  "arria-baseline1-3-config-64": {
+    "total_mw": 18655.34,
+    "core_dynamic_mw": 2714.43
+  },
+  "arria-baseline1-3-config-65": {
+    "total_mw": 18765.13,
+    "core_dynamic_mw": 2833.39
+  },
+  "arria-baseline1-3-config-66": {
+    "total_mw": 18906.81,
+    "core_dynamic_mw": 2900.77
+  },
+  "arria-baseline1-3-config-67": {
+    "total_mw": 18415.75,
+    "core_dynamic_mw": 2542.68
+  },
+  "arria-baseline1-3-config-68": {
+    "total_mw": 18481.6,
+    "core_dynamic_mw": 2592.93
+  },
+  "arria-baseline1-3-config-69": {
+    "total_mw": 18510.09,
+    "core_dynamic_mw": 2649.61
+  },
+  "arria-baseline1-3-config-70": {
+    "total_mw": 18267.17,
+    "core_dynamic_mw": 2463.81
+  },
+  "arria-baseline1-3-config-71": {
+    "total_mw": 18284.04,
+    "core_dynamic_mw": 2467.01
+  },
+  "arria-baseline1-3-config-72": {
+    "total_mw": 18567.14,
+    "core_dynamic_mw": 2639.36
+  },
+  "arria-baseline1-3-config-73": {
+    "total_mw": 18523.13,
+    "core_dynamic_mw": 2627.94
+  },
+  "arria-baseline1-3-config-74": {
+    "total_mw": 17966.23,
+    "core_dynamic_mw": 2269.72
+  },
+  "arria-baseline1-3-config-75": {
+    "total_mw": 17992.2,
+    "core_dynamic_mw": 2281.72
+  },
+  "arria-baseline1-3-config-76": {
+    "total_mw": 18132.5,
+    "core_dynamic_mw": 2356.69
+  },
+  "arria-baseline1-3-config-77": {
+    "total_mw": 18556.8,
+    "core_dynamic_mw": 2672.25
+  },
+  "arria-baseline1-3-config-78": {
+    "total_mw": 18588.07,
+    "core_dynamic_mw": 2708.05
+  },
+  "arria-baseline1-3-config-79": {
+    "total_mw": 18553.95,
+    "core_dynamic_mw": 2666.89
+  },
+  "arria-baseline1-3-config-8": {
+    "total_mw": 23183.7,
+    "core_dynamic_mw": 5248.49
+  },
+  "arria-baseline1-3-config-9": {
+    "total_mw": 26027.24,
+    "core_dynamic_mw": 5597.73
   }
 }
