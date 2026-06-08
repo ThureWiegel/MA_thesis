@@ -3,7 +3,21 @@
 #show: ieee.with(
   title: [A Framework for Automated Energy Measurements of Convolution Layers implemented on FPGAs],
   abstract: [
-Convolutional neural networks (CNNs) dominate modern vision workloads, and Field-Programmable Gate Arrays (FPGAs) offer an attractive deployment platform due to their reconfigurable architectures and energy efficiency. However, the energy behaviour of individual convolution layers under varying architectural configurations remains poorly understood. This paper presents an automated framework for systematic layer-level energy characterisation on FPGA hardware. A total of 1,440 convolution-layer configurations, derived from representative deep neural network (DNN) layer geometries, were evaluated across Intel Arria 10 and Agilex 7 devices, together with frequency-scaling and operating-mode experiments. Differential energy per frame ($Delta E_"frame"$) was used to isolate computational energy costs. Measurements are highly repeatable, with run-to-run variation in $Delta E_"frame"$ below 0.4%. Results show that most parallelism and frequency configurations are approximately energy-neutral per frame: increases in power are largely offset by proportional throughput gains. Under extreme channel-parallelism imbalance, output-parallelism-dominant configurations incur a 5--6% energy penalty. Center masking reduces $Delta E_"frame"$ by 10.9% without additional resource cost, whereas DSP multipumping increases $Delta E_"frame"$ by 25.4% while halving DSP utilisation. These results provide an empirical basis for energy-aware FPGA convolution-layer design.
+Convolutional Neural Networks (CNNs) dominate modern vision workloads, and FPGAs offer an attractive deployment platform due to their reconfigurable architectures and energy efficiency.
+However, the energy behaviour of individual convolution layers under varying architectural configurations remains poorly understood.
+This paper presents an automated framework for systematic layer-level energy characterisation on FPGA hardware.
+
+A total of 1,440 convolution-layer configurations, derived from representative Deep Neural Network (DNN) layer geometries, were evaluated across Intel Arria 10 and Agilex 7 devices, together with frequency-scaling and operating-mode experiments.
+Differential energy per frame ($Delta E$ frame) was used to isolate computational energy costs.
+
+Measurements are highly repeatable, with run-to-run variation in $Delta E$ frame below 0.4%.
+Results show that most parallelism and frequency configurations are approximately energy-neutral per frame:
+increases in power are largely offset by proportional throughput gains.
+Our measurements show that:
+Under extreme channel-parallelism imbalance, output-parallelism-dominant configurations incur a 5-6% energy penalty.
+Center masking reduces $Delta E$ frame by 10.9% without additional resource cost, whereas multipumping the DSPs increases $Delta E$ frame by 25.4% while halving DSP utilisation.
+
+These results provide an empirical basis for energy-aware FPGA convolution-layer design and demonstrate a scalable methodology for future energy characterisation studies.
   ],
   // authors: (
   //   (
