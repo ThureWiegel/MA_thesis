@@ -8,21 +8,21 @@ Results show that most parallelism and frequency configurations are approximatel
   ],
   // authors: (
   //   (
-  //     name: "Anonymous Author",
-  //     organization: [Blinded for Review],
-  //     location: [Blinded for Review],
-  //     email: "blinded@review.com"
+  //     name: "Thure Wiegel",
+  //     organization: "Fraunhofer HHI",
+  //     location: "Berlin, Germany",
+  //     email: "thure.wiegel@hhi.fraunhofer.de"
   //   ),
   //   (
-  //     name: "Anonymous Author",
-  //     organization: [Blinded for Review],
-  //     location: [Blinded for Review],
-  //     email: "blinded@review.com"
+  //     name: "Philipp Kerowsky",
+  //     organization: "Fraunhofer HHI",
+  //     location: "Berlin, Germany",
+  //     email: "philipp.kreowsky@hhi.fraunhofer.de"
   //   ),
   //   (
-  //     name: "Anonymous Author",
-  //     organization: [Blinded for Review],
-  //     location: [Blinded for Review],
+  //     name: "Benno Stabernack",
+  //     organization: "Fraunhofer HHI",
+  //     location: "Berlin, Germany",
   //     email: "blinded@review.com"
   //   ),
   // ),
@@ -45,16 +45,6 @@ FPGA CNN acceleration is well studied in terms of troughput @ZLS15 @VKB18 @Umu17
 
 = Framework and Experimental Methodology
 
-The proposed framework automates the complete pipeline from layer specification to processed energy measurement without manual intervention. @framefig-paper illustrates the end-to-end architecture. Layer configurations are specified in a JSON manifest defining convolution geometry (kernel size $k$, spatial dimensions $H$ and $W$, input channels $C_"in"$, output channels $C_"out"$), test parameters ($f_"clk"$, test duration), and operating mode flags. From these, random permutations with varying parallelism parameters are generated. A script generates hardware descriptions for every permutation; a batch process then synthesises them in parallel. Once synthesis is complete, each resulting configuration is flashed to its targed device and measured sequentially.
-
-#figure(
-  image("Graphics/FrameworkOverview.drawio.pdf", width: 95%),
-  placement: top,
-  scope: "parent",
-  caption: [Measurement framework architecture. The CI/CD pipeline automates manifest ingestion, parallel synthesis, and sequential per-device measurement. The measurement client decouples experiment control from device hardware via a CCI.]
-) <framefig-paper>
-
-
 #figure(
   grid(
     columns: (1fr, 1fr),
@@ -65,7 +55,21 @@ The proposed framework automates the complete pipeline from layer specification 
   caption: [(Left) Comparison between measured and simulated total active power. (Right) Comparison between measured power increase and simulated core dynamic power. ]
 ) <scatter-both>
 
-The hardware under test is a weight-stationary convolution layer generated from parameterised SpinalHDL templates of the NADA framework @KKS24 @SS25. A custom control top-level manages layer operation and measurement synchronisation through a Command and Control Interface (CCI).The CCI sequence is: the client issues a master seed, distributed to on-device RNGs to fill kernel parameters; the client then issues a start signal to begin generating input and gradient data streams; the hardware counts completed frames and sets a completion flag once the configured count is reached, precisely delimiting the active computation window. To remove host data-transfer overhead and eliminate non-DUT energy contributions, a Marsaglia XORshift LFSR @Mar03 generates all convolution parameters and data streams from seeds on-device.
+
+The measurement framework is further motivated by the inability of power stimation tool to accurately predict the active and idle power draw of convolution layers. @scatter-both illustrates the differences for measured and simulated power draw for $P_"total"$ (Left) and $Delta P$ (Right). No clear trend or offset is detectable, with total power being consistently underestimated in the simulation while $Delta P$ estimation varies across the measured range. To simulate power draw, Intel Quartus 25.3 post-synthesis power-estimation was used.
+The framework automates the complete pipeline from layer specification to processed energy measurement without manual intervention. @framefig-paper illustrates the end-to-end architecture. Layer configurations are specified in a JSON manifest defining convolution geometry (kernel size $k$, spatial dimensions $H$ and $W$, input channels $C_"in"$, output channels $C_"out"$), test parameters ($f_"clk"$, test duration), and operating mode flags. From these, random permutations with varying parallelism parameters are generated. A script generates hardware descriptions for every permutation; a batch process then synthesises them in parallel. Once synthesis is complete, each resulting configuration is flashed to its targed device and measured sequentially.
+
+#figure(
+  image("Graphics/FrameworkOverview.drawio.pdf", width: 95%),
+  placement: top,
+  scope: "parent",
+  caption: [Measurement framework architecture. The CI/CD pipeline automates manifest ingestion, parallel synthesis, and sequential per-device measurement. The measurement client decouples experiment control from device hardware via a CCI.]
+) <framefig-paper>
+
+
+
+
+The hardware under test is a weight-stationary convolution layer generated from parameterised SpinalHDL templates of the NADA framework @KKS24 @SS25. A custom control top-level manages layer operation and measurement synchronisation through a Command and Control Interface (CCI). The CCI sequence is: the client issues a master seed, distributed to on-device RNGs to fill kernel parameters; the client then issues a start signal to begin generating input and gradient data streams; the hardware counts completed frames and sets a completion flag once the configured count is reached, precisely delimiting the active computation window. To remove host data-transfer overhead and eliminate non-DUT energy contributions, a Marsaglia XORshift LFSR @Mar03 generates all convolution parameters and data streams from seeds on-device.
 
 The framework operates on a dedicated FPGA cluster of 3 Arria 10 GX 1150 (1,515 DSPs, 5.9 MB BRAM, $f_"test"$ = 150 MHz) and 2 Agilex 7 IA-840F boards (8,528 DSPs, 31.4 MB BRAM, $f_"test"$ = 250 MHz) in a temperature-controlled rack; $f_"test"$ includes headroom for a $2 times$ multipumping clock domain. Arria 10 draws power from its PCIe slot (~61.1 Hz); Agilex 7 draws from three rails (PCIe slot, two 8pin PCIe plugs ~1.72 Hz each), interpolated to a common 5 Hz base and summed.
 
@@ -81,9 +85,15 @@ Convolution geometries used in testing and validation were extracted from torchv
 
 = Measurement Results
 
-A repeatability validation re-synthesised and re-measured a baseline configuration on all three Arria 10 boards. Run-to-run variation in $Delta E_"frame"$ is below 0.4% (@fig-repeat), confirming that the synthesis-to-measurement pipeline introduces no systematic drift beyond inherent measurement noise.
+Overall the framework produces reliable results in terms of test sucess rates, artifact capture and measurement reporting. A repeatability validation re-synthesised and re-measured an identical baseline configuration on all three Arria 10 boards. Run-to-run variation in $Delta E_"frame"$ is below 0.4% (@fig-repeat), confirming that the synthesis-to-measurement pipeline introduces no systematic drift beyond inherent measurement noise.
 
-$Delta E_"frame"$ decreases monotonically with higher DSP utilisation in a near-exponential trend across all valid Arria 10 configurations, ranging from ~220 mJ/frame at low utilisation to ~6 mJ/frame near the device resource ceiling. This reflects the efficiency benefit of amortising fixed per-frame overhead across more parallel compute units, and defines the landscape within which the configuration-level effects below are assessed.
+$Delta E_"frame"$ decreases monotonically with higher DSP utilisation in a near-exponential trend, ranging from ~220 mJ/frame to ~6.4 mJ/frame for Arria 10 and from ~10.11 J/frame to 4.9 mJ/frame for Agilex, respectively at the lowest and highest device resource utilization measured. This reflects the efficiency benefit of amortising fixed per-frame overhead across more parallel compute units, and defines the landscape within which the configuration-level effects below are assessed.
+
+//  0.22 𝐽
+// frame to ≈ 0.0064 𝐽
+// frame for Arria devices. On Agilex devices,
+// Δ𝐸frame ranges from ≈ 10.11 𝐽
+// frame to ≈ 0.0049 
 
 #figure(
   image("Graphics/Results/general/baseline_vs_repeat.pdf", width: 100%),
@@ -109,7 +119,7 @@ A directional effect emerges only at extreme splits. Mirror-pair analysis compar
 
 #figure(
   image("Graphics/Results/lr assym/left_right_heavy_diff.pdf", width: 100%),
-  caption: [Mirror-pair $Delta E_"frame"$ percentage difference for $|alpha| > 0.5$ on Arria 10 and Agilex 7. Output-dominant excess reaches 5.88% (Arria) and 4.79% (Agilex) at $|alpha| > 0.8$, trending to zero below that threshold.]
+  caption: [Mirror-pair $Delta E_"frame"$ percentage difference for $|alpha| > 0.5$ on Arria 10 and Agilex 7. Output-dominant excess averages 5.88% (Arria) and 4.79% (Agilex) at $|alpha| > 0.8$, trending to zero below that threshold.]
 ) <fig-assym>
 
 *DSP multipumping* halves DSP utilisation while maintaining frame throughput by running the remaining blocks at $2 times f_"clk"$ @KKS24. Since frame throughput is preserved, any change in $Delta E_"frame"$ reflects a change in energy efficiency directly. In practice, $Delta E_"frame"$ increases by a mean of *+25.4%* across all DSP bins (@fig-multipumping), driven by super-linear energy scaling at double frequency. Multipumping is therefore a DSP resource reduction mechanism whose energy efficiency cost must be explicitly weighed against the capacity freed for other layers.

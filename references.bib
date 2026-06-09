@@ -1,24 +1,48 @@
-% references.bib
-% MA Thesis — A Framework for Automated Energy Measurements of
-%             Convolution Layers implemented on FPGAs
-%
-% Keys match @citation tags used in Text Drafts/*.typ
-% Generated from Reference guides/references_master.txt
-%
-% Entry types:
-%   @article        — peer-reviewed journal papers
-%   @inproceedings  — conference papers
-%   @book           — books
-%   @techreport     — Intel technical references / white papers
-%   @misc           — arXiv preprints, online docs, software repos, standards
-%
-% TODO markers: fields that need to be filled in manually before final submission.
-% ============================================================
+Hidden FPT citations
 
+@inproceedings{KKS24,
+  author    = {Kreowsky, Philipp and Knapheide, Jost and Stabernack, Benno},
+  title     = {An Approach Towards Distributed {DNN} Training on {FPGA} Clusters},
+  booktitle = {Architecture of Computing Systems -- {ARCS} 2024},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {14842},
+  year      = {2024},
+  pages     = {18--32},
+  publisher = {Springer, Cham},
+  doi       = {10.1007/978-3-031-66146-4_2},
+}
 
-%% ============================================================
-%%  2.1  CNN Fundamentals
-%% ============================================================
+@misc{KKS26,
+  author = {Kreowsky, Philipp and Knapheide, Justin and Stabernack, Benno},
+  title  = {A Flexible Framework for Layer-Parallel {CNN} Training on
+            {FPGA} Clusters},
+  year   = {2026},
+  note   = {Preprint / under review. DOI placeholder: 10.1145/nnnnnnn.nnnnnnn.
+            TODO -- update venue, DOI, pages on publication.},
+}
+
+@inproceedings{Ste20,
+  author    = {Steinert, Fabian and Schelten, Niklas and Schulte, Alexander
+               and Stabernack, Benno},
+  title     = {Hardware and Software Components Towards the Integration of
+               Network-Attached Accelerators into Data Centers},
+  booktitle = {{IEEE} Conference Proceedings},
+  year      = {2020},
+  pages     = {149--153},
+  note      = {Kranj, Slovenia},
+  doi       = {10.1109/DSD51259.2020.00033},
+}
+
+@misc{SS25,
+  author  = {Schelten, Niklas and Stabernack, Benno},
+  title   = {A Flexible Open-Source Framework for {FPGA}-based Network-Attached
+             Accelerators using {SpinalHDL}},
+  year    = {2025},
+  note    = {Under review. Introduces the {TESSERA} framework.
+             TODO -- update venue, year, DOI on publication.},
+}
+
+Regular citations
 
 @inproceedings{Deng09,
   author    = {Deng, Jia and Dong, Wei and Socher, Richard and Li, Li-Jia and Li, Kai and Fei-Fei, Li},
@@ -57,8 +81,6 @@
   doi       = {10.1109/CVPR.2016.90},
 }
 
-% NOTE: key HZRS16b does NOT refer to He et al. (ResNet) — it is Howard et al. (MobileNets).
-% Consider renaming to How17 for clarity; update citation tags in .typ files if you do.
 @misc{HZRS16b,
   author        = {Howard, Andrew G. and Zhu, Menglong and Chen, Bo and
                    Kalenichenko, Dmitry and Wang, Weijun and Weyand, Tobias and
@@ -118,12 +140,6 @@
   doi     = {10.1038/323533a0},
 }
 
-
-%% ============================================================
-%%  2.2  FPGA Architecture
-%% ============================================================
-
-
 @ARTICLE{B24,
   author={Boutros, Andrew and Arora, Aman and Betz, Vaughn},
   journal={Proceedings of the IEEE}, 
@@ -174,12 +190,6 @@
   url         = {https://www.intel.com/programmable/technical-pdfs/683037.pdf},
 }
 
-
-%% ============================================================
-%%  2.3  SpinalHDL
-%% ============================================================
-
-% NOTE: update the year/note field with your actual access date before submission.
 @misc{SpH-doc,
   author       = {{SpinalHDL Team}},
   title        = {{SpinalHDL} Documentation},
@@ -226,12 +236,6 @@
   doi     = {10.1109/JSSC.2016.2616357},
 }
 
-% Frames the 7D convolution loop nest as a data and instruction streaming problem
-% on reconfigurable hardware (MAVeC CGRA, not standard FPGA DSP array). Introduces
-% filter-fold / image-fold / image-block abstractions specific to that architecture.
-% Potentially citable in Related Work (§3.2) for systematic loop-nest decomposition
-% on reconfigurable accelerators. Not needed in §2.4 — Li25 and MCL17 cover the same
-% loop-nest framing for the FPGA DSP-array context this thesis is concerned with.
 @misc{CR25,
   author        = {Chowdhury, Md Rownak Hossain and Rahman, Mostafizur},
   title         = {Demystifying the 7-{D} Convolution Loop Nest for Data and
@@ -275,9 +279,6 @@
   url          = {https://github.com/onnx/onnx},
 }
 
-% Comprehensive tutorial and survey covering dataflow strategies (WS/OS/row-stationary),
-% loop nest analysis, and hardware mapping for DNN accelerators. Standard reference for
-% the WS/OS taxonomy alongside Eyeriss (CKES16). -- TODO: verify volume/number/pages.
 @article{Sze17,
   author  = {Sze, Vivienne and Chen, Yu-Hsin and Yang, Tien-Ju and Emer, Joel~S.},
   title   = {Efficient Processing of Deep Neural Networks: A Tutorial and Survey},
@@ -289,10 +290,6 @@
   doi     = {10.1109/JPROC.2017.2761740},
 }
 
-% Seminal FPGA CNN accelerator paper. Introduces the roofline model showing DSP count
-% and memory bandwidth as the two binding constraints on throughput. Supports the claim
-% that DSP availability is the primary binding constraint. Nearly universal citation in
-% FPGA CNN acceleration work. -- TODO: verify page range and confirm DOI.
 @inproceedings{ZLS15,
   author    = {Zhang, Cong and Li, Peng and Sun, Guangyu and Guan, Yijin and
                Xiao, Bingjun and Cong, Jason},
@@ -305,11 +302,6 @@
   doi       = {10.1145/2684746.2689060},
 }
 
-
-%% ============================================================
-%%  2.5  Power and Energy
-%% ============================================================
-
 @article{AN04,
   author  = {Anderson, Jason~H. and Najm, Farid~N.},
   title   = {Power Estimation Techniques for {FPGAs}},
@@ -321,10 +313,6 @@
   doi     = {10.1109/TVLSI.2004.833387},
 }
 
-% Canonical source for energy cost per operation figures in 45nm CMOS:
-% 32-bit FP multiply ≈ 3.7 pJ, 32-bit SRAM access ≈ 5 pJ/bit (~160 pJ total),
-% DRAM access ≈ 1300–2600 pJ. Primary citation for "memory access costs orders
-% of magnitude more than arithmetic" claims. Plenary talk, ISSCC 2014.
 @inproceedings{Hor14,
   author    = {Horowitz, Mark},
   title     = {Computing's Energy Problem (and What We Can Do About It)},
@@ -343,11 +331,6 @@
   pages     = {157--164},
   doi       = {10.1145/503048.503072},
 }
-
-
-%% ============================================================
-%%  Related Work (Chapter 3)
-%% ============================================================
 
 @article{Dur18,
   author  = {Duarte, Javier and others},
@@ -374,18 +357,6 @@
   doi       = {10.1007/978-3-031-66146-4_3},
 }
 
-@inproceedings{KKS24,
-  author    = {Kreowsky, Philipp and Knapheide, Jost and Stabernack, Benno},
-  title     = {An Approach Towards Distributed {DNN} Training on {FPGA} Clusters},
-  booktitle = {Architecture of Computing Systems -- {ARCS} 2024},
-  series    = {Lecture Notes in Computer Science},
-  volume    = {14842},
-  year      = {2024},
-  pages     = {18--32},
-  publisher = {Springer, Cham},
-  doi       = {10.1007/978-3-031-66146-4_2},
-}
-
 @inproceedings{QCL24,
   author    = {Qian, Chao and Cichiwskyj, Christian and Ling, Tao and Schiele, Gregor},
   title     = {Idle is the New Sleep: Configuration-Aware Alternative to
@@ -397,19 +368,6 @@
   pages     = {161--176},
   publisher = {Springer, Cham},
   doi       = {10.1007/978-3-031-66146-4_11},
-}
-
-% NOTE: DOI not confirmed; cited as [21] in KKS24. Verify on IEEE Xplore before submission.
-@inproceedings{Ste20,
-  author    = {Steinert, Fabian and Schelten, Niklas and Schulte, Alexander
-               and Stabernack, Benno},
-  title     = {Hardware and Software Components Towards the Integration of
-               Network-Attached Accelerators into Data Centers},
-  booktitle = {{IEEE} Conference Proceedings},
-  year      = {2020},
-  pages     = {149--153},
-  note      = {Kranj, Slovenia},
-  doi       = {10.1109/DSD51259.2020.00033},
 }
 
 @inproceedings{Umu17,
@@ -472,11 +430,6 @@
   note        = {V1.0},
 }
 
-
-%% ============================================================
-%%  CNN Background / Context (additional papers in folder)
-%% ============================================================
-
 @inproceedings{KSH12,
   author    = {Krizhevsky, Alex and Sutskever, Ilya and Hinton, Geoffrey~E.},
   title     = {{ImageNet} Classification with Deep Convolutional Neural Networks},
@@ -520,44 +473,11 @@
   year      = {2019},
 }
 
-% NOTE: verify arXiv ID and full author list from the PDF in Background_Context/.
 @misc{Zhu21,
   author        = {Zhu, Xiaohua and others},
   title         = {Are We Done with {ImageNet}?},
   year          = {2021},
   note          = {TODO -- add arXiv ID / DOI from PDF in Background\_Context/},
-}
-
-
-%% ============================================================
-%%  Theoretical Background — SpinalHDL
-%% ============================================================
-
-% NOTE: venue and year TBD (under review). Update booktitle/journal, year,
-% and DOI fields when the paper is published.
-@misc{SS25,
-  author  = {Schelten, Niklas and Stabernack, Benno},
-  title   = {A Flexible Open-Source Framework for {FPGA}-based Network-Attached
-             Accelerators using {SpinalHDL}},
-  year    = {2025},
-  note    = {Under review. Introduces the {TESSERA} framework.
-             TODO -- update venue, year, DOI on publication.},
-}
-
-
-%% ============================================================
-%%  Related Work — primary papers
-%% ============================================================
-
-% Extended successor to KKS24 — evaluated on Agilex 7 cluster.
-% TODO — update DOI and booktitle/journal when published.
-@misc{KKS26,
-  author = {Kreowsky, Philipp and Knapheide, Justin and Stabernack, Benno},
-  title  = {A Flexible Framework for Layer-Parallel {CNN} Training on
-            {FPGA} Clusters},
-  year   = {2026},
-  note   = {Preprint / under review. DOI placeholder: 10.1145/nnnnnnn.nnnnnnn.
-            TODO -- update venue, DOI, pages on publication.},
 }
 
 @inproceedings{NVSM17,
@@ -573,11 +493,6 @@
   year      = {2017},
   doi       = {10.1145/3020078.3021740},
 }
-
-
-%% ============================================================
-%%  Related Work — survey papers
-%% ============================================================
 
 @misc{APSB18,
   author        = {Abdelouahab, Kamel and Pelcat, Maxime and S{\'e}rot, Jocelyn
@@ -616,11 +531,6 @@
   doi       = {10.1145/3186332},
 }
 
-
-%% ============================================================
-%%  §4  Framework
-%% ============================================================
-
 @article{Mar03,
   author  = {Marsaglia, George},
   title   = {Xorshift {RNGs}},
@@ -632,14 +542,6 @@
   doi     = {10.18637/jss.v008.i14},
 }
 
-
-%% ============================================================
-%%  §3.1  Related Work — CNN Accelerators
-%% ============================================================
-
-% GPU DL software ecosystem — makes GPU training practical at scale via optimised
-% primitives for convolution, pooling, activation. arXiv:1410.0759. Canonical
-% citation for GPU ecosystem maturity argument in §3.1.
 @misc{Che14,
   author        = {Chetlur, Sharan and Woolley, Cliff and Vandermersch, Philippe and
                    Cohen, Jonathan and Tran, John and Catanzaro, Bryan and
@@ -653,10 +555,6 @@
   note          = {arXiv preprint arXiv:1410.0759},
 }
 
-% Broad GPU/FPGA/ASIC CNN accelerator survey with energy-performance comparisons,
-% modern GPU specs (V100, A100), DianNao ASIC family, and roofline treatment.
-% IEEE ICCRD 2022. DOI: 10.1109/ICCRD54409.2022.9730377.
-% Use in §3.1 for platform comparison alongside Sze17.
 @inproceedings{HLL22,
   author    = {Hu, Yunxiang and Liu, Yuhao and Liu, Zhuoyuan},
   title     = {A Survey on Convolutional Neural Network Accelerators: {GPU},
@@ -668,9 +566,6 @@
   doi       = {10.1109/ICCRD54409.2022.9730377},
 }
 
-% Canonical ASIC/NPU accelerator reference. Custom silicon optimised for
-% matrix multiply; fixed after tape-out. Used in §3.1 platform comparison
-% (GPU / ASIC / FPGA taxonomy). arXiv:1704.04760
 @inproceedings{Jou17,
   author    = {Jouppi, Norman~P. and Young, Cliff and Patil, Nishant and
                Patterson, David and Agrawal, Gaurav and Bajwa, Raminder and
@@ -736,17 +631,6 @@
   url       = {https://arxiv.org/abs/1911.02549},
 }
 
-
-%% ============================================================
-%%  §3.2  Related Work — FPGA Accelerators
-%% ============================================================
-
-% Fused-layer dataflow: processes adjacent CNN layers together to keep
-% intermediate feature maps on-chip. Reduces off-chip data transfer by 95%
-% (from 77 MB to 3.6 MB per image on VGGNet-E first 5 layers) with 362 KB
-% on-chip storage overhead. Primary citation for cross-layer dataflow and
-% off-chip transfer reduction figures in §3.2 Dataflow subsection.
-% TODO: confirm DOI via IEEE Xplore before submission.
 @inproceedings{ACFM16,
   author    = {Alwani, Manoj and Chen, Han and Ferdman, Michael and Milder, Peter},
   title     = {Fused-Layer {CNN} Accelerators},
@@ -784,11 +668,6 @@
   doi       = {10.1145/2847263.2847276},
 }
 
-% Pipelined FPGA cluster approach for CNN inference with explicit energy-efficiency
-% framing. Uses deeply pipelined layer-parallel mapping across multiple FPGAs —
-% the same architectural idea NADA extends to training. Notable as a prior cluster
-% approach that is energy-titled but still operates at full-network granularity.
-% Cite in §3.2 Evolution subsection and gap closing paragraph.
 @inproceedings{ZWS16,
   author    = {Zhang, Chen and Wu, Di and Sun, Jiayu and Sun, Guangyu and
                Luo, Guojie and Cong, Jason},
