@@ -12,9 +12,9 @@
 
 // The front slide is the first slide of your presentation
 #front-slide(
-  title: "A Framework for Automated Energy
-Measurements of Convolution Layers
-implemented on FPGAs",
+  title: text(size: 28pt)[A Framework for Automated Energy
+    Measurements of Convolution Layers
+    implemented on FPGAs],
   authors: "Thure Wiegel",
   info: [],
 )
@@ -44,11 +44,11 @@ implemented on FPGAs",
 ]
 
 #slide(title: "Contributions")[
-  #cols(columns: (1fr, 1fr), gutter: 1em)[
+  #cols(columns: (1fr, 1fr), gutter: 0.1em)[
     #framed(title: "Measurement Framework")[
       CI/CD pipeline:
-      - JSON manifest → HDL generation
-      - Synthesis → bitstream flash
+      - JSON manifest -> HDL generation
+      - Synthesis -> bitstream flash
       - Autonomous on-hardware measurement
       - No manual intervention required
     ]
@@ -70,15 +70,15 @@ implemented on FPGAs",
 
 #slide(title: "Framework Pipeline")[
   #figure(
-  image("Graphics/Presentation/FrameworkNative.drawio.png", width: 70%),
-)
+    image("Graphics/Presentation/FrameworkNative.drawio.png", width: 70%),
+  )
   + *JSON manifest* defines the layer configuration to test
 ]
 
 #slide(title: "Framework Pipeline")[
   #figure(
-  image("Graphics/Presentation/FrameworkGeneration.drawio.png", width: 70%),
-)
+    image("Graphics/Presentation/FrameworkGeneration.drawio.png", width: 70%),
+  )
 
   + *HDL generation* enumerates all valid hardware mapping configurations per layer configuration
   + *CI/CD child jobs* spawn per configuration, handle synthesis and bitstream collection
@@ -86,8 +86,8 @@ implemented on FPGAs",
 
 #slide(title: "Framework Pipeline")[
   #figure(
-  image("Graphics/Presentation/FrameworkMeasuring.drawio.png", width: 70%),
-)
+    image("Graphics/Presentation/FrameworkMeasuring.drawio.png", width: 70%),
+  )
   + *Hardware test jobs* flash bitstreams to devices and run autonomous measurements
     - Device control via CCI (Command & Control Interface)
     - Seed, timing, and completion flags only communication
@@ -99,16 +99,16 @@ implemented on FPGAs",
 
 #slide(title: "Active Measurement Procedure (hardware view)")[
   #figure(
-  image("Graphics/Presentation/WaveformAnnotated.png", width: 100%),
-)
-#cols(columns: (1fr, 1fr), gutter: 1em)[
-  - *1* Master seed transmitted
-  - *2* Parameter generation (Kernel weight RNGs start)
-  - *3* Start signal transmitted (image data RNGs start)
-][
-  - *4* Completed frames counted (according to transmitted measurement time)
-  - *5* Finish flag set
-]
+    image("Graphics/Presentation/WaveformAnnotated.png", width: 100%),
+  )
+  #cols(columns: (1fr, 1fr), gutter: 1em)[
+    - *1* Master seed transmitted
+    - *2* Parameter generation (Kernel weight RNGs start)
+    - *3* Start signal transmitted (image data RNGs start)
+  ][
+    - *4* Completed frames counted (according to transmitted measurement time)
+    - *5* Finish flag set
+  ]
 ]
 
 // Hardware platforms supported
@@ -135,7 +135,7 @@ implemented on FPGAs",
 
 #slide(title: "Layer Extraction")[
   - Conv layers extracted from all popular networks in *PyTorch* (torchvision v0.24.1) and *Keras* (v3.13)
-  - Exported via *ONNX* (Open Neural Network Exchange) → parsed computation graphs for conv nodes
+  - Exported via *ONNX* (Open Neural Network Exchange) -> parsed computation graphs for Conv2D nodes
   - Scoped to standard ImageNet input ($224 times 224 times 3$)
 
   #framed(title: "Key observations across 511 extracted geometries")[
@@ -153,65 +153,61 @@ implemented on FPGAs",
 
   240 permutations $times$ 3 runs = *720 measurements per device family*
 
-  *Telemetry:* JSON via MQTT listener — device name, instantaneous power, cumulative energy, timestamps
+  *Telemetry:* JSON via MQTT listener: device name, instantaneous power, cumulative energy, timestamps
 ]
 
 #slide(title: "Measurement Procedure")[
   #figure(
-  image("Graphics/test_phases_gantt.pdf", width: 100%),
-)
+    image("Graphics/test_phases_gantt.pdf", width: 100%),
+  )
 ]
 
 #slide(title: "Framework Validation")[
   #cols(columns: (0.8fr, 1.2fr), gutter: 1em)[
-      - Run-to-run $Delta P$ variation: *0.019 W* (within probe jitter)
-      - $Delta E_"frame"$ variation: *< 0.4%*
-      - Variation within probe jitter — observed trends reflect hardware, not measurement artefacts
+    - Average run-to-run $Delta P$ variation: *0.019 W* (within probe jitter)
+    - Average $Delta E_"frame"$ variation: *< 0.4%*
+    - Observed trends reflect hardware, not measurement artefacts
   ][
-#figure(
-  image("Graphics/Results/general/baseline_vs_repeat.pdf", width: 100%),
-)
-    ]
+    #figure(
+      image("Graphics/Results/general/baseline_vs_repeat.pdf", width: 100%),
+    )
+  ]
 ]
 
 #slide(title: "Framework Validation")[
   #cols(columns: (0.8fr, 1.2fr), gutter: 1em)[
-      - *Arria 10:* 97.9% - ~16 h per run
-      - *Agilex 7:* 89.0% - ~59 h per run
-      - Failures from routing/resource contention; handled gracefully without interrupting the campaign
-    ][
-#figure(
-  image("Graphics/Presentation/testDuration.pdf", width: 110%),
-)
-    ]
+    - *Arria 10:* 97.9% - ~16 h per run
+    - *Agilex 7:* 89.0% - ~59 h per run
+    - Failures from routing/resource contention; handled gracefully without interrupting the campaign
+  ][
+    #figure(
+      image("Graphics/Presentation/testDuration.pdf", width: 110%),
+    )
+  ]
 ]
 
 #slide(title: "General Energy Trends")[
   #cols(columns: (1.2fr, 1fr), gutter: 1em)[
-  #figure(
-  image("Graphics/Presentation/idleVactive.pdf", width: 100%),
-)
+    #figure(
+      image("Graphics/Presentation/idleVactive.pdf", width: 100%),
+    )
   ][
-#{
-  show table.cell: set text(size: 14pt)
-  
-  table(
-    columns: 3,
-    align: (left, center, center, center),
-    table.header(
-      [*Device*],
-      [*Mean Idle Power (W)*],
-      [*Peak Active Power (W)*],
-    ),
-    [*Arria 10*], [], [],
-    [Device 1], [21.12], [30.06],
-    [Device 2], [21.99], [30.68],
-    [Device 3], [21.58], [30.34],
-    [*Agilex 7*], [], [],
-    [Device 1], [31.95], [78.59],
-    [Device 2], [34.11], [79.09],
-  )
-}
+    #{
+      show table.cell: set text(size: 14pt)
+
+      table(
+        columns: 3,
+        align: (left, center, center, center),
+        table.header([*Device*], [*Mean Idle Power (W)*], [*Peak Active Power (W)*]),
+        [*Arria 10*], [], [],
+        [Device 1], [21.12], [30.06],
+        [Device 2], [21.99], [30.68],
+        [Device 3], [21.58], [30.34],
+        [*Agilex 7*], [], [],
+        [Device 1], [31.95], [78.59],
+        [Device 2], [34.11], [79.09],
+      )
+    }
   ]
 ]
 
@@ -223,93 +219,119 @@ implemented on FPGAs",
 ]
 
 #slide(title: "Frequency Scaling")[
-  #cols(columns: (1fr, 1fr), gutter: 2em)[
-    *Effect on power*
-    - 100 MHz → 200 MHz: $Delta P$ *+107.6%*
-    - Super-linear relative to the $2times$ frequency ratio
-    - Likely higher switching activity at tighter timing closure
-  ][
-    *Effect on energy per frame*
-    - $Delta E_"frame"$: only *+3.8%*
-    - Doubling $f_"clk"$ halves frame time — nearly cancels the power increase
-  ]
+  #cols(columns: (0.75fr, 1.25fr), gutter: 1em)[
+    - 100 MHz -> 200 MHz: $Delta P$ *+107.6%*
+    - Super-linear - exceeds simple $P prop f$ model
+    - $Delta E_"frame"$: *+3.8%* increase
 
-  #framed[Frequency is a *throughput lever*, not an efficiency lever. Peak $Delta P$ more than doubles with no compensating energy gain.]
+    #framed[Frequency improves *throughput*, not efficiency]
+  ][
+    #figure(
+      image("Graphics/Results/general/100v200sweep.pdf", width: 100%),
+    )
+  ]
 ]
 
 #slide(title: "Channel Parallelism Asymmetry")[
-  - Asymmetry metric: $hat(alpha) = (Pi_"out" - Pi_"in") \/ (Pi_"out" + Pi_"in") in [-1, 1]$
-
-  #cols(columns: (1fr, 1fr), gutter: 2em)[
-    *Absolute analysis*
-    - No systematic effect of asymmetry on $Delta E_"frame"$
-    - Energy per frame set by *total DSP count*, not how parallelism is split
+  #cols(columns: (0.75fr, 1.25fr), gutter: 1em)[
+    - $Delta E_"frame"$ shows *no systematic effect* of asymmetry
+    - Energy per frame set by *total DSP count*, not the split between $Pi_"in"$ and $Pi_"out"$
   ][
-    *Mirror-pair analysis* (controlled $Pi_"in" dot Pi_"out" = "const"$)
-    - At $|hat(alpha)| > 0.8$, $Pi_"out"$-dominant configs cost more:
-    - Arria: *+5.88%* $Delta E_"frame"$
-    - Agilex: *+4.79%* $Delta E_"frame"$
-    - Consistent with weight-stationary accumulation overhead
+    #figure(
+      image("Graphics/Results/lr assym/LR_joule_per_asssymmetry.pdf", width: 100%),
+    )
+  ]
+]
+
+#slide(title: "Mirror Pairs Asymmetry Analysis")[
+  #cols(columns: (0.75fr, 1.25fr), gutter: 1em)[
+    - Controlled comparison: same $Pi_"in" dot Pi_"out"$
+      - fixed $Pi_"spatial"$
+      - device
+      - test run
+
+    - $Pi_"out"$-dominant costs more at $|hat(alpha)| > 0.8$:
+      - Arria: *+5.88%* $Delta E_"frame"$
+      - Agilex: *+4.79%* $Delta E_"frame"$
+  ][
+    #figure(
+      image("Graphics/Results/lr assym/left_right_heavy_diff.pdf", width: 100%),
+    )
   ]
 ]
 
 #slide(title: "Spatial Parallelism Scaling")[
-  - $Delta P$ scales *linearly* with $Pi_"spatial"$ within every fixed channel pair
-    - Mean $R^2 = 0.993$ on Arria · $R^2 = 0.864$ on Agilex
-  - Per-pair slope scales *quadratically* with $Pi_"in" dot Pi_"out"$ on Arria ($R^2 = 0.988$), nearly linearly on Agilex ($R^2 = 0.900$)
-  - Slope range: *26×* across channel pairs
-
-  #framed[$Delta P$ cannot be predicted from $Pi_"spatial"$ alone — all three parallelism factors interact. Spatial scaling is *energy-neutral* per frame.]
+  #cols(columns: (0.75fr, 1.25fr), gutter: 1em)[
+    - $Delta P$ scales *linearly* with $Pi_"spatial"$ within every channel pair
+    - Mean $R^2 = 0.993$ (Arria), $R^2 = 0.864$ (Agilex)
+    - Throughput scales equally -> *energy-neutral* per frame
+  ][
+    #figure(
+      image("Graphics/Results/spatial/spatial_scaling_example.pdf", width: 100%),
+    )
+  ]
 ]
 
+// #slide(title: "Spatial Parallelism")[
+//   #cols(columns: (0.75fr, 1.25fr), gutter: 1em)[
+//     - Per-pair slope varies across channel pairs (Arria), effectively linear for Agilex
+
+//     #framed[$Delta P$ cannot be predicted from $Pi_"spatial"$ alone]
+//   ][
+//     #figure(
+//       image("Graphics/Results/spatial/spatial_slope_vs_lr_dsp_count.pdf", width: 100%),
+//     )
+//   ]
+// ]
+
 #slide(title: "Operating Mode: Center Masking")[
-  - Omits the center-pixel multiply-accumulate (one of nine kernel operations)
-
-  #cols(columns: (1fr, 1fr), gutter: 2em)[
-    *Measured effect*
-    - $Delta P$: essentially unchanged (*+0.75%*)
+  #cols(columns: (0.75fr, 1.25fr), gutter: 1em)[
+    - Omits center-pixel MAC (1/9 kernel ops)
+    - $Delta P$: minor penalty (*+0.75%*)
     - $Delta E_"frame"$: *−10.9%*
-  ][
-    *Why?*
-    - Fewer kernel operations → shorter frame time
-    - Eliminates associated weight & activation *memory fetches*
-    - Memory access dominates CNN energy → large impact per removed operation
-  ]
+    - $approx$ 11.1% fewer operations, reduction scales as expected
 
-  #framed[Genuine energy efficiency gain at *no resource cost*]
+    #framed[Tradeoff: Efficiency vs Accuracy]
+  ][
+    #figure(
+      image("Graphics/Results/Special opmodes/baseline_vs_sc.pdf", width: 100%),
+    )
+  ]
 ]
 
 #slide(title: "Operating Mode: Multipumping")[
-  - Each DSP runs at $2 times f_"clk"$ — halves the required DSP count at identical throughput
-
-  #cols(columns: (1fr, 1fr), gutter: 2em)[
-    *Measured effect*
+  #cols(columns: (0.75fr, 1.25fr), gutter: 1em)[
+    - DSPs run at $2 times f_"clk"$ -> halves DSP count at same throughput
     - $Delta P$: *+24.5%*
     - $Delta E_"frame"$: *+25.4%*
-    - Frame throughput: unchanged
-  ][
-    *Practical role*
-    - Frees device capacity for additional layers or wider parallelism
-    - Not an efficiency mechanism — a *resource reduction* mechanism
-  ]
 
-  #framed[Real power and energy penalty in exchange for halved DSP utilisation]
+    #framed[*Resource lever*, frees DSPs under energy penalty]
+  ][
+    #figure(
+      image("Graphics/Results/Special opmodes/baseline_vs_mp.pdf", width: 100%),
+    )
+  ]
 ]
 
 #title-slide[
-  Limitations
+  Conclusion
 ]
 
-#slide(title: "Limitations")[
-  - Scope fixed to *3×3 kernels and 14×14 spatial resolution* — trends not validated for other kernel sizes or spatial dimensions
-  - Operating mode experiments (center masking, multipumping) on *Arria 10 only*; Agilex 7 behaviour under those modes unmeasured
-  - DSP overhead validation limited to Arria 10 (Quartus primitive reporting differences prevent equivalent Agilex accounting)
-  - *Steady-state average power only* — transient startup costs and single-inference energy profiles not captured
-  - Dataset biased toward *low-DSP-count* configurations (enumeration produces more combinations at lower utilisation)
-  - Asymmetry and spatial scaling findings rest on *statistical analysis* across heterogeneous configurations, not controlled single-variable sweeps
-]
+#slide(title: "Conclusion")[
+  #cols(columns: (1fr, 1fr), gutter: 0.1em)[
+    #framed(title: "Limitations")[
+      - Scope fixed to *$3 times 3$ kernels and $14 times 14$ spatial resolution*
+      - Operating mode experiments on *Arria 10 only*
+      - Dataset biased toward *low-DSP-count*
+    ]
+  ][
+    #framed(title: "Future Work")[
+      - Extend to more layer geometries, device families, and operating modes
+      - Implement layer level penalties according to energy trends
+    ]
 
-// ─── Bibliography ─────────────────────────────────────────────────────────────
+  ]
+]
 
 #let bib = bibliography("references.bib")
-#bibliography-slide(bib)
+// #bibliography-slide(bib)
