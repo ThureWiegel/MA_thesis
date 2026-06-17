@@ -1,231 +1,175 @@
-% references.bib
-% MA Thesis — A Framework for Automated Energy Measurements of
-%             Convolution Layers implemented on FPGAs
-%
-% Keys match @citation tags used in Text Drafts/*.typ
-% Generated from Reference guides/references_master.txt
-%
-% Entry types:
-%   @article        — peer-reviewed journal papers
-%   @inproceedings  — conference papers
-%   @book           — books
-%   @techreport     — Intel technical references / white papers
-%   @misc           — arXiv preprints, online docs, software repos, standards
-%
-% TODO markers: fields that need to be filled in manually before final submission.
-% ============================================================
-
-
-%% ============================================================
-%%  2.1  CNN Fundamentals
-%% ============================================================
 
 @inproceedings{Deng09,
-  author    = {Deng, Jia and Dong, Wei and Socher, Richard and Li, Li-Jia and Li, Kai and Fei-Fei, Li},
-  title     = {{ImageNet}: A Large-Scale Hierarchical Image Database},
-  booktitle = {Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
-  year      = {2009},
-  pages     = {248--255},
+  author        = {Deng, Jia and Dong, Wei and Socher, Richard and Li, Li-Jia and Li, Kai and Fei-Fei, Li},
+  title         = {{ImageNet}: A Large-Scale Hierarchical Image Database},
+  booktitle     = {Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year          = {2009},
+  pages         = {248--255}
 }
-
 @inproceedings{CPS06,
-  author    = {Chellapilla, Kumar and Puri, Sidd and Simard, Patrice},
-  title     = {High Performance Convolutional Neural Networks for Document
-               Processing},
-  booktitle = {Tenth International Workshop on Frontiers in Handwriting
-               Recognition},
-  year      = {2006},
-  url       = {https://inria.hal.science/inria-00112631},
+  author        = {Chellapilla, Kumar and Puri, Sidd and Simard, Patrice},
+  title         = {High Performance Convolutional Neural Networks for Document Processing},
+  booktitle     = {Tenth International Workshop on Frontiers in Handwriting Recognition},
+  year          = {2006},
+  url           = {https://inria.hal.science/inria-00112631}
 }
-
 @book{GBC16,
-  author    = {Goodfellow, Ian and Bengio, Yoshua and Courville, Aaron},
-  title     = {Deep Learning},
-  publisher = {MIT Press},
-  year      = {2016},
-  isbn      = {978-0-262-03561-3},
-  url       = {https://www.deeplearningbook.org},
+  author        = {Goodfellow, Ian and Bengio, Yoshua and Courville, Aaron},
+  title         = {Deep Learning},
+  publisher     = {MIT Press},
+  year          = {2016},
+  isbn          = {978-0-262-03561-3},
+  url           = {https://www.deeplearningbook.org}
 }
-
 @inproceedings{HZRS16,
-  author    = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},
-  title     = {Deep Residual Learning for Image Recognition},
-  booktitle = {Proceedings of the {IEEE} Conference on Computer Vision and
-               Pattern Recognition ({CVPR})},
-  year      = {2016},
-  pages     = {770--778},
-  doi       = {10.1109/CVPR.2016.90},
+  author        = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},
+  title         = {Deep Residual Learning for Image Recognition},
+  booktitle     = {Proceedings of the {IEEE} Conference on Computer Vision and Pattern Recognition ({CVPR})},
+  year          = {2016},
+  pages         = {770--778},
+  doi           = {10.1109/CVPR.2016.90}
 }
-
 % NOTE: key HZRS16b does NOT refer to He et al. (ResNet) — it is Howard et al. (MobileNets).
 % Consider renaming to How17 for clarity; update citation tags in .typ files if you do.
 @misc{HZRS16b,
-  author        = {Howard, Andrew G. and Zhu, Menglong and Chen, Bo and
-                   Kalenichenko, Dmitry and Wang, Weijun and Weyand, Tobias and
-                   Andreetto, Marco and Adam, Hartwig},
-  title         = {{MobileNets}: Efficient Convolutional Neural Networks for
-                   Mobile Vision Applications},
+  author        = {Howard, Andrew G. and Zhu, Menglong and Chen, Bo and Kalenichenko, Dmitry and Wang, Weijun and Weyand, Tobias and Andreetto, Marco and Adam, Hartwig},
+  title         = {{MobileNets}: Efficient Convolutional Neural Networks for Mobile Vision Applications},
   year          = {2017},
   eprint        = {1704.04861},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.CV},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.CV},
   url           = {https://arxiv.org/abs/1704.04861},
-  note          = {arXiv preprint arXiv:1704.04861},
+  note          = {arXiv preprint arXiv:1704.04861}
 }
-
 @misc{Lai17,
   author        = {Lai, Cong and Zeng, Guoping and Ren, Hua and Liu, Yi},
-  title         = {Deep Convolutional Neural Network Inference with
-                   Floating-point Weights and Fixed-point Activations},
+  title         = {Deep Convolutional Neural Network Inference with Floating-point Weights and Fixed-point Activations},
   year          = {2017},
   eprint        = {1703.03073},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.CV},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.CV},
   url           = {https://arxiv.org/abs/1703.03073},
-  note          = {arXiv preprint arXiv:1703.03073},
+  note          = {arXiv preprint arXiv:1703.03073}
 }
-
 @article{LBBH98,
-  author  = {LeCun, Yann and Bottou, L{\'e}on and Bengio, Yoshua and Haffner, Patrick},
-  title   = {Gradient-Based Learning Applied to Document Recognition},
-  journal = {Proceedings of the {IEEE}},
-  year    = {1998},
-  volume  = {86},
-  number  = {11},
-  pages   = {2278--2324},
-  doi     = {10.1109/5.726791},
+  author        = {LeCun, Yann and Bottou, L{\'e}on and Bengio, Yoshua and Haffner, Patrick},
+  title         = {Gradient-Based Learning Applied to Document Recognition},
+  journal       = {Proceedings of the {IEEE}},
+  year          = {1998},
+  volume        = {86},
+  number        = {11},
+  pages         = {2278--2324},
+  doi           = {10.1109/5.726791}
 }
-
 @article{LGW21,
-  author  = {Liang, Tailin and Glossner, John and Wang, Lei and
-             Shi, Shaobo and Zhang, Xiaotong},
-  title   = {Pruning and Quantization for Deep Neural Network Acceleration:
-             A Survey},
-  journal = {Neurocomputing},
-  year    = {2021},
-  volume  = {461},
-  pages   = {370--403},
-  doi     = {10.1016/j.neucom.2021.04.178},
+  author        = {Liang, Tailin and Glossner, John and Wang, Lei and Shi, Shaobo and Zhang, Xiaotong},
+  title         = {Pruning and Quantization for Deep Neural Network Acceleration: A Survey},
+  journal       = {Neurocomputing},
+  year          = {2021},
+  volume        = {461},
+  pages         = {370--403},
+  doi           = {10.1016/j.neucom.2021.04.178}
 }
-
 @article{RHW86,
-  author  = {Rumelhart, David E. and Hinton, Geoffrey E. and Williams, Ronald J.},
-  title   = {Learning Representations by Back-propagating Errors},
-  journal = {Nature},
-  year    = {1986},
-  volume  = {323},
-  pages   = {533--536},
-  doi     = {10.1038/323533a0},
+  author        = {Rumelhart, David E. and Hinton, Geoffrey E. and Williams, Ronald J.},
+  title         = {Learning Representations by Back-propagating Errors},
+  journal       = {Nature},
+  year          = {1986},
+  volume        = {323},
+  pages         = {533--536},
+  doi           = {10.1038/323533a0}
 }
-
-
 %% ============================================================
 %%  2.2  FPGA Architecture
 %% ============================================================
-
-
-@ARTICLE{B24,
-  author={Boutros, Andrew and Arora, Aman and Betz, Vaughn},
-  journal={Proceedings of the IEEE},
-  title={Field-Programmable Gate Array Architecture for Deep Learning: Survey and Future Directions},
-  year={2025},
-  volume={113},
-  number={7},
-  pages={613-639},
-  doi={10.1109/JPROC.2025.3623023}}
-
+@article{B24,
+  author        = {Boutros, Andrew and Arora, Aman and Betz, Vaughn},
+  journal       = {Proceedings of the IEEE},
+  title         = {Field-Programmable Gate Array Architecture for Deep Learning: Survey and Future Directions},
+  year          = {2025},
+  volume        = {113},
+  number        = {7},
+  pages         = {613--639},
+  doi           = {10.1109/JPROC.2025.3623023}
+}
 @article{BB21,
-  author  = {Boutros, Andrew and Betz, Vaughn},
-  title   = {{FPGA} Architecture: Principles and Progression},
-  journal = {{IEEE} Circuits and Systems Magazine},
-  year    = {2021},
-  volume  = {21},
-  number  = {2},
-  pages   = {4--29},
-  doi     = {10.1109/MCAS.2021.3071607},
+  author        = {Boutros, Andrew and Betz, Vaughn},
+  title         = {{FPGA} Architecture: Principles and Progression},
+  journal       = {{IEEE} Circuits and Systems Magazine},
+  year          = {2021},
+  volume        = {21},
+  number        = {2},
+  pages         = {4--29},
+  doi           = {10.1109/MCAS.2021.3071607}
 }
-
 @techreport{Int12,
-  author      = {{Intel Corporation}},
-  title       = {{FPGA} Power Management and Modeling Techniques},
-  institution = {Intel Corporation},
-  year        = {2012},
-  number      = {WP-01044},
-  note        = {White Paper WP-01044},
+  author        = {{Intel Corporation}},
+  title         = {{FPGA} Power Management and Modeling Techniques},
+  institution   = {Intel Corporation},
+  year          = {2012},
+  number        = {WP-01044},
+  note          = {White Paper WP-01044}
 }
-
 @techreport{IntA10,
-  author      = {{Intel Corporation}},
-  title       = {Intel {Arria}~10 Device Overview},
-  institution = {Intel Corporation},
-  year        = {2015},
-  number      = {AN-683332},
-  note        = {Technical Reference AN-683332, last updated 2023},
-  url         = {https://www.intel.com/programmable/technical-pdfs/683332.pdf},
+  author        = {{Intel Corporation}},
+  title         = {Intel {Arria}~10 Device Overview},
+  institution   = {Intel Corporation},
+  year          = {2015},
+  number        = {AN-683332},
+  note          = {Technical Reference AN-683332, last updated 2023},
+  url           = {https://www.intel.com/programmable/technical-pdfs/683332.pdf}
 }
-
 @techreport{IntAgi7,
-  author      = {{Intel Corporation}},
-  title       = {{Agilex}~7 Variable Precision {DSP} Blocks User Guide},
-  institution = {Intel Corporation},
-  year        = {2023},
-  number      = {683037},
-  note        = {Technical Reference 683037},
-  url         = {https://www.intel.com/programmable/technical-pdfs/683037.pdf},
+  author        = {{Intel Corporation}},
+  title         = {{Agilex}~7 Variable Precision {DSP} Blocks User Guide},
+  institution   = {Intel Corporation},
+  year          = {2023},
+  number        = {683037},
+  note          = {Technical Reference 683037},
+  url           = {https://www.intel.com/programmable/technical-pdfs/683037.pdf}
 }
-
-
 %% ============================================================
 %%  2.3  SpinalHDL
 %% ============================================================
 
 % NOTE: update the year/note field with your actual access date before submission.
 @misc{SpH-doc,
-  author       = {{SpinalHDL Team}},
-  title        = {{SpinalHDL} Documentation},
-  howpublished = {Online},
-  year         = {2024},
-  url          = {https://spinalhdl.github.io/SpinalDoc-RTD/},
-  note         = {Accessed: TODO -- add access date},
+  author        = {{SpinalHDL Team}},
+  title         = {{SpinalHDL} Documentation},
+  howpublished  = {Online},
+  year          = {2024},
+  url           = {https://spinalhdl.github.io/SpinalDoc-RTD/},
+  note          = {Accessed: TODO -- add access date}
 }
-
 @misc{SpH-repo,
-  author       = {Papon, Charles and others},
-  title        = {{SpinalHDL} [Software Repository]},
-  howpublished = {GitHub},
-  year         = {2015},
-  url          = {https://github.com/SpinalHDL/SpinalHDL},
+  author        = {Papon, Charles and others},
+  title         = {{SpinalHDL} [Software Repository]},
+  howpublished  = {GitHub},
+  year          = {2015},
+  url           = {https://github.com/SpinalHDL/SpinalHDL}
 }
-
-
 %% ============================================================
 %%  2.4  Hardware Mapping
 %% ============================================================
-
 @inproceedings{CKES16,
-  author    = {Chen, Yu-Hsin and Krishna, Tushar and Emer, Joel~S. and Sze, Vivienne},
-  title     = {Eyeriss: A Spatial Architecture for Energy-Efficient Dataflow
-               for Convolutional Neural Networks},
-  booktitle = {{IEEE} International Solid-State Circuits Conference ({ISSCC})},
-  year      = {2016},
-  pages     = {367--368},
-  doi       = {10.1109/ISSCC.2016.7418007},
-  note      = {Extended journal version: {IEEE} {JSSC} 2017,
-               DOI:~10.1109/JSSC.2016.2616357},
+  author        = {Chen, Yu-Hsin and Krishna, Tushar and Emer, Joel~S. and Sze, Vivienne},
+  title         = {Eyeriss: A Spatial Architecture for Energy-Efficient Dataflow for Convolutional Neural Networks},
+  booktitle     = {{IEEE} International Solid-State Circuits Conference ({ISSCC})},
+  year          = {2016},
+  pages         = {367--368},
+  doi           = {10.1109/ISSCC.2016.7418007},
+  note          = {Extended journal version: {IEEE} {JSSC} 2017, DOI:~10.1109/JSSC.2016.2616357}
 }
-
 @article{CKES17,
-  author  = {Chen, Yu-Hsin and Emer, Joel and Sze, Vivienne},
-  title   = {Eyeriss: A Spatial Architecture for Energy-Efficient Dataflow
-             for Convolutional Neural Networks},
-  journal = {{IEEE} Journal of Solid-State Circuits},
-  year    = {2017},
-  volume  = {52},
-  number  = {1},
-  pages   = {127--138},
-  doi     = {10.1109/JSSC.2016.2616357},
+  author        = {Chen, Yu-Hsin and Emer, Joel and Sze, Vivienne},
+  title         = {Eyeriss: A Spatial Architecture for Energy-Efficient Dataflow for Convolutional Neural Networks},
+  journal       = {{IEEE} Journal of Solid-State Circuits},
+  year          = {2017},
+  volume        = {52},
+  number        = {1},
+  pages         = {127--138},
+  doi           = {10.1109/JSSC.2016.2616357}
 }
-
 % Frames the 7D convolution loop nest as a data and instruction streaming problem
 % on reconfigurable hardware (MAVeC CGRA, not standard FPGA DSP array). Introduces
 % filter-fold / image-fold / image-block abstractions specific to that architecture.
@@ -234,301 +178,238 @@
 % loop-nest framing for the FPGA DSP-array context this thesis is concerned with.
 @misc{CR25,
   author        = {Chowdhury, Md Rownak Hossain and Rahman, Mostafizur},
-  title         = {Demystifying the 7-{D} Convolution Loop Nest for Data and
-                   Instruction Streaming in Reconfigurable {AI} Accelerators},
+  title         = {Demystifying the 7-{D} Convolution Loop Nest for Data and Instruction Streaming in Reconfigurable {AI} Accelerators},
   year          = {2025},
   eprint        = {2507.20420},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.AR},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.AR},
   url           = {https://arxiv.org/abs/2507.20420},
-  note          = {arXiv preprint arXiv:2507.20420},
+  note          = {arXiv preprint arXiv:2507.20420}
 }
-
 @misc{Li25,
   author        = {Li, Jiajun},
   year          = {2025},
-  title         = {Dataflow \& Tiling Strategies in Edge-{AI} {FPGA} Accelerators:
-                   A Comprehensive Literature Review},
+  title         = {Dataflow \& Tiling Strategies in Edge-{AI} {FPGA} Accelerators: A Comprehensive Literature Review},
   eprint        = {2505.08992},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.AR},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.AR},
   url           = {https://arxiv.org/abs/2505.08992},
-  note          = {arXiv preprint arXiv:2505.08992},
+  note          = {arXiv preprint arXiv:2505.08992}
 }
-
 @inproceedings{MCL17,
-  author    = {Ma, Yufei and Cao, Yu and Vrudhula, Sarma and Seo, Jae-sun},
-  title     = {Optimizing Loop Operation and Dataflow in {FPGA} Acceleration
-               of Deep Convolutional Neural Networks},
-  booktitle = {Proceedings of the 2017 {ACM/SIGDA} International Symposium
-               on Field-Programmable Gate Arrays ({FPGA~'17})},
-  year      = {2017},
-  pages     = {45--54},
-  doi       = {10.1145/3020078.3021736},
+  author        = {Ma, Yufei and Cao, Yu and Vrudhula, Sarma and Seo, Jae-sun},
+  title         = {Optimizing Loop Operation and Dataflow in {FPGA} Acceleration of Deep Convolutional Neural Networks},
+  booktitle     = {Proceedings of the 2017 {ACM/SIGDA} International Symposium on Field-Programmable Gate Arrays ({FPGA~'17})},
+  year          = {2017},
+  pages         = {45--54},
+  doi           = {10.1145/3020078.3021736}
 }
-
 @misc{ONNX17,
-  author       = {{ONNX Contributors}},
-  title        = {{ONNX}: Open Neural Network Exchange},
-  howpublished = {Online},
-  year         = {2017},
-  url          = {https://github.com/onnx/onnx},
+  author        = {{ONNX Contributors}},
+  title         = {{ONNX}: Open Neural Network Exchange},
+  howpublished  = {Online},
+  year          = {2017},
+  url           = {https://github.com/onnx/onnx}
 }
-
 % Comprehensive tutorial and survey covering dataflow strategies (WS/OS/row-stationary),
 % loop nest analysis, and hardware mapping for DNN accelerators. Standard reference for
 % the WS/OS taxonomy alongside Eyeriss (CKES16). -- TODO: verify volume/number/pages.
 @article{Sze17,
-  author  = {Sze, Vivienne and Chen, Yu-Hsin and Yang, Tien-Ju and Emer, Joel~S.},
-  title   = {Efficient Processing of Deep Neural Networks: A Tutorial and Survey},
-  journal = {Proceedings of the {IEEE}},
-  year    = {2017},
-  volume  = {105},
-  number  = {13},
-  pages   = {2295--2329},
-  doi     = {10.1109/JPROC.2017.2761740},
+  author        = {Sze, Vivienne and Chen, Yu-Hsin and Yang, Tien-Ju and Emer, Joel~S.},
+  title         = {Efficient Processing of Deep Neural Networks: A Tutorial and Survey},
+  journal       = {Proceedings of the {IEEE}},
+  year          = {2017},
+  volume        = {105},
+  number        = {13},
+  pages         = {2295--2329},
+  doi           = {10.1109/JPROC.2017.2761740}
 }
-
 % Seminal FPGA CNN accelerator paper. Introduces the roofline model showing DSP count
 % and memory bandwidth as the two binding constraints on throughput. Supports the claim
 % that DSP availability is the primary binding constraint. Nearly universal citation in
 % FPGA CNN acceleration work. -- TODO: verify page range and confirm DOI.
 @inproceedings{ZLS15,
-  author    = {Zhang, Cong and Li, Peng and Sun, Guangyu and Guan, Yijin and
-               Xiao, Bingjun and Cong, Jason},
-  title     = {Optimizing {FPGA}-based Accelerator Design for Deep Convolutional
-               Neural Networks},
-  booktitle = {Proceedings of the 2015 {ACM/SIGDA} International Symposium on
-               Field-Programmable Gate Arrays ({FPGA~'15})},
-  year      = {2015},
-  pages     = {161--170},
-  doi       = {10.1145/2684746.2689060},
+  author        = {Zhang, Cong and Li, Peng and Sun, Guangyu and Guan, Yijin and Xiao, Bingjun and Cong, Jason},
+  title         = {Optimizing {FPGA}-based Accelerator Design for Deep Convolutional Neural Networks},
+  booktitle     = {Proceedings of the 2015 {ACM/SIGDA} International Symposium on Field-Programmable Gate Arrays ({FPGA~'15})},
+  year          = {2015},
+  pages         = {161--170},
+  doi           = {10.1145/2684746.2689060}
 }
-
-
 %% ============================================================
 %%  2.5  Power and Energy
 %% ============================================================
-
 @article{AN04,
-  author  = {Anderson, Jason~H. and Najm, Farid~N.},
-  title   = {Power Estimation Techniques for {FPGAs}},
-  journal = {{IEEE} Transactions on Very Large Scale Integration ({VLSI}) Systems},
-  year    = {2004},
-  volume  = {12},
-  number  = {10},
-  pages   = {1015--1027},
-  doi     = {10.1109/TVLSI.2004.833387},
+  author        = {Anderson, Jason~H. and Najm, Farid~N.},
+  title         = {Power Estimation Techniques for {FPGAs}},
+  journal       = {{IEEE} Transactions on Very Large Scale Integration ({VLSI}) Systems},
+  year          = {2004},
+  volume        = {12},
+  number        = {10},
+  pages         = {1015--1027},
+  doi           = {10.1109/TVLSI.2004.833387}
 }
-
 % Canonical source for energy cost per operation figures in 45nm CMOS:
 % 32-bit FP multiply ≈ 3.7 pJ, 32-bit SRAM access ≈ 5 pJ/bit (~160 pJ total),
 % DRAM access ≈ 1300–2600 pJ. Primary citation for "memory access costs orders
 % of magnitude more than arithmetic" claims. Plenary talk, ISSCC 2014.
 @inproceedings{Hor14,
-  author    = {Horowitz, Mark},
-  title     = {Computing's Energy Problem (and What We Can Do About It)},
-  booktitle = {{IEEE} International Solid-State Circuits Conference ({ISSCC})},
-  year      = {2014},
-  pages     = {10--14},
-  doi       = {10.1109/ISSCC.2014.6757323},
+  author        = {Horowitz, Mark},
+  title         = {Computing's Energy Problem (and What We Can Do About It)},
+  booktitle     = {{IEEE} International Solid-State Circuits Conference ({ISSCC})},
+  year          = {2014},
+  pages         = {10--14},
+  doi           = {10.1109/ISSCC.2014.6757323}
 }
-
 @inproceedings{SKH02,
-  author    = {Shang, Li and Kaviani, Alireza~S. and Hasegawa, Kimmo},
-  title     = {Dynamic Power Consumption in {Virtex-II} {FPGA} Family},
-  booktitle = {Proceedings of the 2002 {ACM/SIGDA} International Symposium
-               on Field-Programmable Gate Arrays ({FPGA~'02})},
-  year      = {2002},
-  pages     = {157--164},
-  doi       = {10.1145/503048.503072},
+  author        = {Shang, Li and Kaviani, Alireza~S. and Hasegawa, Kimmo},
+  title         = {Dynamic Power Consumption in {Virtex-II} {FPGA} Family},
+  booktitle     = {Proceedings of the 2002 {ACM/SIGDA} International Symposium on Field-Programmable Gate Arrays ({FPGA~'02})},
+  year          = {2002},
+  pages         = {157--164},
+  doi           = {10.1145/503048.503072}
 }
-
-
 %% ============================================================
 %%  Related Work (Chapter 3)
 %% ============================================================
-
 @article{Dur18,
-  author  = {Duarte, Javier and others},
-  title   = {Fast Inference of Deep Neural Networks in {FPGAs} for Particle
-             Physics},
-  journal = {Journal of Instrumentation},
-  year    = {2018},
-  volume  = {13},
-  pages   = {P07027},
-  doi     = {10.1088/1748-0221/13/07/P07027},
+  author        = {Duarte, Javier and others},
+  title         = {Fast Inference of Deep Neural Networks in {FPGAs} for Particle Physics},
+  journal       = {Journal of Instrumentation},
+  year          = {2018},
+  volume        = {13},
+  pages         = {P07027},
+  doi           = {10.1088/1748-0221/13/07/P07027}
 }
-
 @inproceedings{GZL24,
-  author    = {Gei{\ss}ler, Dominik and Zhou, Bo and Liu, Mengyu and
-               Suh, Seungwon and Lukowicz, Paul},
-  title     = {The Power of Training: How Different Neural Network Setups
-               Influence the Energy Demand},
-  booktitle = {Architecture of Computing Systems -- {ARCS} 2024},
-  series    = {Lecture Notes in Computer Science},
-  volume    = {14842},
-  year      = {2024},
-  pages     = {33--47},
-  publisher = {Springer, Cham},
-  doi       = {10.1007/978-3-031-66146-4_3},
+  author        = {Gei{\ss}ler, Dominik and Zhou, Bo and Liu, Mengyu and Suh, Seungwon and Lukowicz, Paul},
+  title         = {The Power of Training: How Different Neural Network Setups Influence the Energy Demand},
+  booktitle     = {Architecture of Computing Systems -- {ARCS} 2024},
+  series        = {Lecture Notes in Computer Science},
+  volume        = {14842},
+  year          = {2024},
+  pages         = {33--47},
+  publisher     = {Springer, Cham},
+  doi           = {10.1007/978-3-031-66146-4_3}
 }
-
 @inproceedings{KKS24,
-  author    = {Kreowsky, Philipp and Knapheide, Justin and Stabernack, Benno},
-  title     = {An Approach Towards Distributed {DNN} Training on {FPGA} Clusters},
-  booktitle = {Architecture of Computing Systems -- {ARCS} 2024},
-  series    = {Lecture Notes in Computer Science},
-  volume    = {14842},
-  year      = {2024},
-  pages     = {18--32},
-  publisher = {Springer, Cham},
-  doi       = {10.1007/978-3-031-66146-4_2},
+  author        = {Kreowsky, Philipp and Knapheide, Justin and Stabernack, Benno},
+  title         = {An Approach Towards Distributed {DNN} Training on {FPGA} Clusters},
+  booktitle     = {Architecture of Computing Systems -- {ARCS} 2024},
+  series        = {Lecture Notes in Computer Science},
+  volume        = {14842},
+  year          = {2024},
+  pages         = {18--32},
+  publisher     = {Springer, Cham},
+  doi           = {10.1007/978-3-031-66146-4_2}
 }
-
 @inproceedings{QCL24,
-  author    = {Qian, Chao and Cichiwskyj, Christian and Ling, Tao and Schiele, Gregor},
-  title     = {Idle is the New Sleep: Configuration-Aware Alternative to
-               Powering Off {FPGA}-Based {DL} Accelerators During Inactivity},
-  booktitle = {Architecture of Computing Systems -- {ARCS} 2024},
-  series    = {Lecture Notes in Computer Science},
-  volume    = {14842},
-  year      = {2024},
-  pages     = {161--176},
-  publisher = {Springer, Cham},
-  doi       = {10.1007/978-3-031-66146-4_11},
+  author        = {Qian, Chao and Cichiwskyj, Christian and Ling, Tao and Schiele, Gregor},
+  title         = {Idle is the New Sleep: Configuration-Aware Alternative to Powering Off {FPGA}-Based {DL} Accelerators During Inactivity},
+  booktitle     = {Architecture of Computing Systems -- {ARCS} 2024},
+  series        = {Lecture Notes in Computer Science},
+  volume        = {14842},
+  year          = {2024},
+  pages         = {161--176},
+  publisher     = {Springer, Cham},
+  doi           = {10.1007/978-3-031-66146-4_11}
 }
-
 % NOTE: DOI not confirmed; cited as [21] in KKS24. Verify on IEEE Xplore before submission.
 @inproceedings{Ste20,
-  author    = {Steinert, Fabian and Schelten, Niklas and Schulte, Alexander
-               and Stabernack, Benno},
-  title     = {Hardware and Software Components Towards the Integration of
-               Network-Attached Accelerators into Data Centers},
-  booktitle = {{IEEE} Conference Proceedings},
-  year      = {2020},
-  pages     = {149--153},
-  note      = {Kranj, Slovenia},
-  doi       = {10.1109/DSD51259.2020.00033},
+  author        = {Steinert, Fabian and Schelten, Niklas and Schulte, Alexander and Stabernack, Benno},
+  title         = {Hardware and Software Components Towards the Integration of Network-Attached Accelerators into Data Centers},
+  booktitle     = {{IEEE} Conference Proceedings},
+  year          = {2020},
+  pages         = {149--153},
+  note          = {Kranj, Slovenia},
+  doi           = {10.1109/DSD51259.2020.00033}
 }
-
 @inproceedings{Umu17,
-  author    = {Umuroglu, Yaman and Fraser, Nicholas~J. and Gambardella, Giulio
-               and Blott, Michaela and Leong, Philip and Jahre, Magnus
-               and Vissers, Kees},
-  title     = {{FINN}: A Framework for Fast, Scalable Binarized Neural Network
-               Inference},
-  booktitle = {Proceedings of the 2017 {ACM/SIGDA} International Symposium
-               on Field-Programmable Gate Arrays ({FPGA~'17})},
-  year      = {2017},
-  pages     = {65--74},
-  doi       = {10.1145/3020078.3021744},
+  author        = {Umuroglu, Yaman and Fraser, Nicholas~J. and Gambardella, Giulio and Blott, Michaela and Leong, Philip and Jahre, Magnus and Vissers, Kees},
+  title         = {{FINN}: A Framework for Fast, Scalable Binarized Neural Network Inference},
+  booktitle     = {Proceedings of the 2017 {ACM/SIGDA} International Symposium on Field-Programmable Gate Arrays ({FPGA~'17})},
+  year          = {2017},
+  pages         = {65--74},
+  doi           = {10.1145/3020078.3021744}
 }
-
 @article{Umu18,
-  author  = {Umuroglu, Yaman and Rasnayake, Lahiru and Summers, Charlie and
-             Vissers, Kees and Leong, Philip~H.~W.},
-  title   = {{FINN-R}: An End-to-End Deep-Learning Framework for Fast
-             Exploration of Quantized Neural Networks},
-  journal = {{ACM} Transactions on Reconfigurable Technology and Systems
-             ({TRETS})},
-  year    = {2018},
-  volume  = {11},
-  number  = {3},
-  doi     = {10.1145/3242897},
+  author        = {Umuroglu, Yaman and Rasnayake, Lahiru and Summers, Charlie and Vissers, Kees and Leong, Philip~H.~W.},
+  title         = {{FINN-R}: An End-to-End Deep-Learning Framework for Fast Exploration of Quantized Neural Networks},
+  journal       = {{ACM} Transactions on Reconfigurable Technology and Systems ({TRETS})},
+  year          = {2018},
+  volume        = {11},
+  number        = {3},
+  doi           = {10.1145/3242897}
 }
-
 @inproceedings{ZFL16,
-  author    = {Zhao, Wenlai and Fu, Haohuan and Luk, Wayne and Yu, Teng
-               and Wang, Shaojun and Feng, Bo and Ma, Yuchun and Yang, Guangwen},
-  title     = {{F-CNN}: An {FPGA}-based Framework for Training Convolutional
-               Neural Networks},
-  booktitle = {Proceedings of the 27th {IEEE} International Conference on
-               Application-specific Systems, Architectures and Processors
-               ({ASAP~'16})},
-  year      = {2016},
-  pages     = {107--114},
-  doi       = {10.1109/ASAP.2016.7760779},
+  author        = {Zhao, Wenlai and Fu, Haohuan and Luk, Wayne and Yu, Teng and Wang, Shaojun and Feng, Bo and Ma, Yuchun and Yang, Guangwen},
+  title         = {{F-CNN}: An {FPGA}-based Framework for Training Convolutional Neural Networks},
+  booktitle     = {Proceedings of the 27th {IEEE} International Conference on Application-specific Systems, Architectures and Processors ({ASAP~'16})},
+  year          = {2016},
+  pages         = {107--114},
+  doi           = {10.1109/ASAP.2016.7760779}
 }
-
 @inproceedings{GWS18,
-  author    = {Geng, Tong and Wang, Tianqi and Sanaullah, Ahmed and Yang, Chen
-               and Xu, Rui and Patel, Rushi and Herbordt, Martin},
-  title     = {{FPDeep}: Acceleration and Load Balancing of {CNN} Training
-               on {FPGA} Clusters},
-  booktitle = {Proceedings of the 26th {IEEE} Annual International Symposium
-               on Field-Programmable Custom Computing Machines ({FCCM~'18})},
-  year      = {2018},
-  pages     = {81--84},
-  doi       = {10.1109/FCCM.2018.00021},
+  author        = {Geng, Tong and Wang, Tianqi and Sanaullah, Ahmed and Yang, Chen and Xu, Rui and Patel, Rushi and Herbordt, Martin},
+  title         = {{FPDeep}: Acceleration and Load Balancing of {CNN} Training on {FPGA} Clusters},
+  booktitle     = {Proceedings of the 26th {IEEE} Annual International Symposium on Field-Programmable Custom Computing Machines ({FCCM~'18})},
+  year          = {2018},
+  pages         = {81--84},
+  doi           = {10.1109/FCCM.2018.00021}
 }
-
 @techreport{NVAmp20,
-  author      = {{NVIDIA Corporation}},
-  title       = {{NVIDIA A100 Tensor Core GPU Architecture}},
-  institution = {NVIDIA Corporation},
-  year        = {2020},
-  type        = {White Paper},
-  note        = {V1.0},
+  author        = {{NVIDIA Corporation}},
+  title         = {{NVIDIA A100 Tensor Core GPU Architecture}},
+  institution   = {NVIDIA Corporation},
+  year          = {2020},
+  type          = {White Paper},
+  note          = {V1.0}
 }
-
-
 %% ============================================================
 %%  CNN Background / Context (additional papers in folder)
 %% ============================================================
-
 @inproceedings{KSH12,
-  author    = {Krizhevsky, Alex and Sutskever, Ilya and Hinton, Geoffrey~E.},
-  title     = {{ImageNet} Classification with Deep Convolutional Neural Networks},
-  booktitle = {Advances in Neural Information Processing Systems ({NeurIPS})},
-  year      = {2012},
-  volume    = {25},
+  author        = {Krizhevsky, Alex and Sutskever, Ilya and Hinton, Geoffrey~E.},
+  title         = {{ImageNet} Classification with Deep Convolutional Neural Networks},
+  booktitle     = {Advances in Neural Information Processing Systems ({NeurIPS})},
+  year          = {2012},
+  volume        = {25}
 }
-
 @article{LBH15,
-  author  = {LeCun, Yann and Bengio, Yoshua and Hinton, Geoffrey},
-  title   = {Deep Learning},
-  journal = {Nature},
-  year    = {2015},
-  volume  = {521},
-  pages   = {436--444},
-  doi     = {10.1038/nature14539},
+  author        = {LeCun, Yann and Bengio, Yoshua and Hinton, Geoffrey},
+  title         = {Deep Learning},
+  journal       = {Nature},
+  year          = {2015},
+  volume        = {521},
+  pages         = {436--444},
+  doi           = {10.1038/nature14539}
 }
-
 @inproceedings{San18,
-  author    = {Sandler, Mark and Howard, Andrew and Zhu, Menglong and
-               Zhmoginov, Andrey and Chen, Liang-Chieh},
-  title     = {{MobileNetV2}: Inverted Residuals and Linear Bottlenecks},
-  booktitle = {Proceedings of the {IEEE} Conference on Computer Vision and
-               Pattern Recognition ({CVPR})},
-  year      = {2018},
+  author        = {Sandler, Mark and Howard, Andrew and Zhu, Menglong and Zhmoginov, Andrey and Chen, Liang-Chieh},
+  title         = {{MobileNetV2}: Inverted Residuals and Linear Bottlenecks},
+  booktitle     = {Proceedings of the {IEEE} Conference on Computer Vision and Pattern Recognition ({CVPR})},
+  year          = {2018}
 }
-
 @inproceedings{SZ15,
-  author    = {Simonyan, Karen and Zisserman, Andrew},
-  title     = {Very Deep Convolutional Networks for Large-Scale Image Recognition},
-  booktitle = {International Conference on Learning Representations ({ICLR})},
-  year      = {2015},
-  url       = {https://arxiv.org/abs/1409.1556},
+  author        = {Simonyan, Karen and Zisserman, Andrew},
+  title         = {Very Deep Convolutional Networks for Large-Scale Image Recognition},
+  booktitle     = {International Conference on Learning Representations ({ICLR})},
+  year          = {2015},
+  url           = {https://arxiv.org/abs/1409.1556}
 }
-
 @inproceedings{TL19,
-  author    = {Tan, Mingxing and Le, Quoc~V.},
-  title     = {{EfficientNet}: Rethinking Model Scaling for Convolutional
-               Neural Networks},
-  booktitle = {International Conference on Machine Learning ({ICML})},
-  year      = {2019},
+  author        = {Tan, Mingxing and Le, Quoc~V.},
+  title         = {{EfficientNet}: Rethinking Model Scaling for Convolutional Neural Networks},
+  booktitle     = {International Conference on Machine Learning ({ICML})},
+  year          = {2019}
 }
-
 % NOTE: verify arXiv ID and full author list from the PDF in Background_Context/.
 @misc{Zhu21,
   author        = {Zhu, Xiaohua and others},
   title         = {Are We Done with {ImageNet}?},
   year          = {2021},
-  note          = {TODO -- add arXiv ID / DOI from PDF in Background\_Context/},
+  note          = {TODO -- add arXiv ID / DOI from PDF in Background\_Context/}
 }
-
-
 %% ============================================================
 %%  Theoretical Background — SpinalHDL
 %% ============================================================
@@ -536,15 +417,11 @@
 % NOTE: venue and year TBD (under review). Update booktitle/journal, year,
 % and DOI fields when the paper is published.
 @misc{SS25,
-  author  = {Schelten, Niklas and Stabernack, Benno},
-  title   = {A Flexible Open-Source Framework for {FPGA}-based Network-Attached
-             Accelerators using {SpinalHDL}},
-  year    = {2025},
-  note    = {Under review. Introduces the {TESSERA} framework.
-             TODO -- update venue, year, DOI on publication.},
+  author        = {Schelten, Niklas and Stabernack, Benno},
+  title         = {A Flexible Open-Source Framework for {FPGA}-based Network-Attached Accelerators using {SpinalHDL}},
+  year          = {2025},
+  note          = {Under review. Introduces the {TESSERA} framework. TODO -- update venue, year, DOI on publication.}
 }
-
-
 %% ============================================================
 %%  Related Work — primary papers
 %% ============================================================
@@ -552,87 +429,64 @@
 % Extended successor to KKS24 — evaluated on Agilex 7 cluster.
 % TODO — update DOI and booktitle/journal when published.
 @misc{KKS26,
-  author = {Kreowsky, Philipp and Knapheide, Justin and Stabernack, Benno},
-  title  = {A Flexible Framework for Layer-Parallel {CNN} Training on
-            {FPGA} Clusters},
-  year   = {2026},
-  note   = {Preprint / under review. DOI placeholder: 10.1145/nnnnnnn.nnnnnnn.
-            TODO -- update venue, DOI, pages on publication.},
+  author        = {Kreowsky, Philipp and Knapheide, Justin and Stabernack, Benno},
+  title         = {A Flexible Framework for Layer-Parallel {CNN} Training on {FPGA} Clusters},
+  year          = {2026},
+  note          = {Preprint / under review. DOI placeholder: 10.1145/nnnnnnn.nnnnnnn. TODO -- update venue, DOI, pages on publication.}
 }
-
 @inproceedings{NVSM17,
-  author    = {Nurvitadhi, Eriko and Venkatesh, Ganesh and Sim, Jaewoong and
-               Marr, Debbie and Huang, Randy and Ong, Jason Gee~Hock and
-               Liew, Yeong~Tat and Srivatsan, Krishnan and Moss, Duncan and
-               Subhaschandra, Suchit and Boudoukh, Guy},
-  title     = {Can {FPGAs} Beat {GPUs} in Accelerating Next-Generation Deep
-               Neural Networks?},
-  booktitle = {Proceedings of the 2017 {ACM/SIGDA} International Symposium on
-               Field-Programmable Gate Arrays ({FPGA} '17)},
-  pages     = {5--14},
-  year      = {2017},
-  doi       = {10.1145/3020078.3021740},
+  author        = {Nurvitadhi, Eriko and Venkatesh, Ganesh and Sim, Jaewoong and Marr, Debbie and Huang, Randy and Ong, Jason Gee~Hock and Liew, Yeong~Tat and Srivatsan, Krishnan and Moss, Duncan and Subhaschandra, Suchit and Boudoukh, Guy},
+  title         = {Can {FPGAs} Beat {GPUs} in Accelerating Next-Generation Deep Neural Networks?},
+  booktitle     = {Proceedings of the 2017 {ACM/SIGDA} International Symposium on Field-Programmable Gate Arrays ({FPGA} '17)},
+  pages         = {5--14},
+  year          = {2017},
+  doi           = {10.1145/3020078.3021740}
 }
-
-
 %% ============================================================
 %%  Related Work — survey papers
 %% ============================================================
-
 @misc{APSB18,
-  author        = {Abdelouahab, Kamel and Pelcat, Maxime and S{\'e}rot, Jocelyn
-                   and Berry, Fran{\c{c}}ois},
+  author        = {Abdelouahab, Kamel and Pelcat, Maxime and S{\'e}rot, Jocelyn and Berry, Fran{\c{c}}ois},
   title         = {Accelerating {CNN} Inference on {FPGAs}: A Survey},
   year          = {2018},
   eprint        = {1806.01683},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.AR},
-  note          = {arXiv:1806.01683v1},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.AR},
+  note          = {arXiv:1806.01683v1}
 }
-
 @article{GZY19,
-  author    = {Guo, Kaiyuan and Zeng, Shulin and Yu, Jincheng and Wang, Yu
-               and Yang, Huazhong},
-  title     = {A Survey of {FPGA}-based Neural Network Inference Accelerators},
-  journal   = {{ACM} Transactions on Reconfigurable Technology and Systems
-               ({TRETS})},
-  volume    = {12},
-  number    = {1},
-  pages     = {2:1--2:26},
-  year      = {2019},
-  doi       = {10.1145/3289185},
+  author        = {Guo, Kaiyuan and Zeng, Shulin and Yu, Jincheng and Wang, Yu and Yang, Huazhong},
+  title         = {A Survey of {FPGA}-based Neural Network Inference Accelerators},
+  journal       = {{ACM} Transactions on Reconfigurable Technology and Systems ({TRETS})},
+  volume        = {12},
+  number        = {1},
+  pages         = {2:1--2:26},
+  year          = {2019},
+  doi           = {10.1145/3289185}
 }
-
 @article{VKB18,
-  author    = {Venieris, Stylianos~I. and Kouris, Alexandros and Bouganis,
-               Christos-Savvas},
-  title     = {Toolflows for Mapping {CNNs} on {FPGAs}: A Survey and Future
-               Directions},
-  journal   = {{ACM} Computing Surveys},
-  volume    = {51},
-  number    = {3},
-  pages     = {56:1--56:39},
-  year      = {2018},
-  doi       = {10.1145/3186332},
+  author        = {Venieris, Stylianos~I. and Kouris, Alexandros and Bouganis, Christos-Savvas},
+  title         = {Toolflows for Mapping {CNNs} on {FPGAs}: A Survey and Future Directions},
+  journal       = {{ACM} Computing Surveys},
+  volume        = {51},
+  number        = {3},
+  pages         = {56:1--56:39},
+  year          = {2018},
+  doi           = {10.1145/3186332}
 }
-
-
 %% ============================================================
 %%  §4  Framework
 %% ============================================================
-
 @article{Mar03,
-  author  = {Marsaglia, George},
-  title   = {Xorshift {RNGs}},
-  journal = {Journal of Statistical Software},
-  volume  = {8},
-  number  = {14},
-  pages   = {1--6},
-  year    = {2003},
-  doi     = {10.18637/jss.v008.i14},
+  author        = {Marsaglia, George},
+  title         = {Xorshift {RNGs}},
+  journal       = {Journal of Statistical Software},
+  volume        = {8},
+  number        = {14},
+  pages         = {1--6},
+  year          = {2003},
+  doi           = {10.18637/jss.v008.i14}
 }
-
-
 %% ============================================================
 %%  §3.1  Related Work — CNN Accelerators
 %% ============================================================
@@ -641,102 +495,63 @@
 % primitives for convolution, pooling, activation. arXiv:1410.0759. Canonical
 % citation for GPU ecosystem maturity argument in §3.1.
 @misc{Che14,
-  author        = {Chetlur, Sharan and Woolley, Cliff and Vandermersch, Philippe and
-                   Cohen, Jonathan and Tran, John and Catanzaro, Bryan and
-                   Shelhamer, Evan},
+  author        = {Chetlur, Sharan and Woolley, Cliff and Vandermersch, Philippe and Cohen, Jonathan and Tran, John and Catanzaro, Bryan and Shelhamer, Evan},
   title         = {cu{DNN}: Efficient Primitives for Deep Learning},
   year          = {2014},
   eprint        = {1410.0759},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.NE},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.NE},
   url           = {https://arxiv.org/abs/1410.0759},
-  note          = {arXiv preprint arXiv:1410.0759},
+  note          = {arXiv preprint arXiv:1410.0759}
 }
-
 % Broad GPU/FPGA/ASIC CNN accelerator survey with energy-performance comparisons,
 % modern GPU specs (V100, A100), DianNao ASIC family, and roofline treatment.
 % IEEE ICCRD 2022. DOI: 10.1109/ICCRD54409.2022.9730377.
 % Use in §3.1 for platform comparison alongside Sze17.
 @inproceedings{HLL22,
-  author    = {Hu, Yunxiang and Liu, Yuhao and Liu, Zhuoyuan},
-  title     = {A Survey on Convolutional Neural Network Accelerators: {GPU},
-               {FPGA} and {ASIC}},
-  booktitle = {2022 {IEEE} 14th International Conference on Computer Research
-               and Development ({ICCRD})},
-  year      = {2022},
-  pages     = {100--110},
-  doi       = {10.1109/ICCRD54409.2022.9730377},
+  author        = {Hu, Yunxiang and Liu, Yuhao and Liu, Zhuoyuan},
+  title         = {A Survey on Convolutional Neural Network Accelerators: {GPU}, {FPGA} and {ASIC}},
+  booktitle     = {2022 {IEEE} 14th International Conference on Computer Research and Development ({ICCRD})},
+  year          = {2022},
+  pages         = {100--110},
+  doi           = {10.1109/ICCRD54409.2022.9730377}
 }
-
 % Canonical ASIC/NPU accelerator reference. Custom silicon optimised for
 % matrix multiply; fixed after tape-out. Used in §3.1 platform comparison
 % (GPU / ASIC / FPGA taxonomy). arXiv:1704.04760
 @inproceedings{Jou17,
-  author    = {Jouppi, Norman~P. and Young, Cliff and Patil, Nishant and
-               Patterson, David and Agrawal, Gaurav and Bajwa, Raminder and
-               Bates, Sarah and Bhatia, Suresh and Boden, Nan and Borchers, Al
-               and others},
-  title     = {In-Datacenter Performance Analysis of a Tensor Processing Unit},
-  booktitle = {Proceedings of the 44th International Symposium on Computer
-               Architecture ({ISCA})},
-  year      = {2017},
-  pages     = {1--12},
-  doi       = {10.1145/3079856.3080246},
+  author        = {Jouppi, Norman~P. and Young, Cliff and Patil, Nishant and Patterson, David and Agrawal, Gaurav and Bajwa, Raminder and Bates, Sarah and Bhatia, Suresh and Boden, Nan and Borchers, Al and others},
+  title         = {In-Datacenter Performance Analysis of a Tensor Processing Unit},
+  booktitle     = {Proceedings of the 44th International Symposium on Computer Architecture ({ISCA})},
+  year          = {2017},
+  pages         = {1--12},
+  doi           = {10.1145/3079856.3080246}
 }
-
 @inproceedings{KR06,
-  author    = {Kuon, Ian and Rose, Jonathan},
-  title     = {Measuring the Gap Between {FPGAs} and {ASICs}},
-  booktitle = {Proceedings of the 2006 {ACM/SIGDA} International Symposium on
-               Field Programmable Gate Arrays ({FPGA} '06)},
-  year      = {2006},
-  pages     = {21--30},
-  doi       = {10.1145/1117201.1117205},
+  author        = {Kuon, Ian and Rose, Jonathan},
+  title         = {Measuring the Gap Between {FPGAs} and {ASICs}},
+  booktitle     = {Proceedings of the 2006 {ACM/SIGDA} International Symposium on Field Programmable Gate Arrays ({FPGA} '06)},
+  year          = {2006},
+  pages         = {21--30},
+  doi           = {10.1145/1117201.1117205}
 }
-
 @article{Mat20,
-  author  = {Mattson, Peter and Cheng, Christine and Diamos, Gregory and
-             Coleman, Cody and Micikevicius, Paulius and Patterson, David and
-             Tang, Hanlin and Wei, Gu-Yeon and Bailis, Peter and Bittorf, Victor
-             and Brooks, David and Chen, Dehao and Dzhulgakov, Dmytro and
-             Duke, Jared and Fick, Dave and Gelado, Isaac and Ghaffari, Mahdi
-             and Groh, Blake and Hung, Chih-Hsien and Jasper, Andrew and Keutzer,
-             Kurt and Krishna, Tushar and LeGresley, Patrick and Liu, Jianmin
-             and Luo, Xiaoliang and Meierhans, Stefan and Peleato, Borja and
-             StJohn, Denis and Wu, Carole-Jean and Zhao, Lingjie},
-  title   = {{MLPerf} Training Benchmark},
-  journal = {Neurocomputing},
-  year    = {2020},
-  doi     = {10.1016/j.neucom.2020.08.040},
-  url     = {https://arxiv.org/abs/1910.01500},
+  author        = {Mattson, Peter and Cheng, Christine and Diamos, Gregory and Coleman, Cody and Micikevicius, Paulius and Patterson, David and Tang, Hanlin and Wei, Gu-Yeon and Bailis, Peter and Bittorf, Victor and Brooks, David and Chen, Dehao and Dzhulgakov, Dmytro and Duke, Jared and Fick, Dave and Gelado, Isaac and Ghaffari, Mahdi and Groh, Blake and Hung, Chih-Hsien and Jasper, Andrew and Keutzer, Kurt and Krishna, Tushar and LeGresley, Patrick and Liu, Jianmin and Luo, Xiaoliang and Meierhans, Stefan and Peleato, Borja and StJohn, Denis and Wu, Carole-Jean and Zhao, Lingjie},
+  title         = {{MLPerf} Training Benchmark},
+  journal       = {Neurocomputing},
+  year          = {2020},
+  doi           = {10.1016/j.neucom.2020.08.040},
+  url           = {https://arxiv.org/abs/1910.01500}
 }
-
 @inproceedings{Red20,
-  author    = {Reddi, Vijay Janapa and Cheng, Christine and Kanter, David and
-               Mattson, Peter and Schmuelling, Guenther and Wu, Carole-Jean and
-               Anderson, Brian and Breughe, Maximilien and Charlebois, Mark and
-               Chou, William and Chukka, Ramesh and Coleman, Cody and Davis,
-               Sam and Deng, Pan and Diamos, Gregory and Duke, Jared and Fick,
-               Dave and Gardner, J. S. and Hubara, Itay and Idgunji, Sreepathi
-               and Jablin, Thomas and Jiao, Jeff and John, Thomas St. and Kanwar,
-               Pankaj and Lee, David and Lee, Jae-Won and Lee, E. and Miahi,
-               Enrico and Mistry, Prit and Modi, Naveen and Moitra, Bharat and
-               Norrie, Thomas and O'Neill, Adam and Pekhimenko, Gennady and
-               Pentecost, Lorna and Reddi, Vijay Janapa and Saletore, Vikram and
-               Samsi, Siddharth and Schilder, Bram and Sequeira, Samantha and
-               Stoklosa, John and Tabaru, Takumi and Tao, M. and Wang, Gu-Yeon
-               and Wilcox, Paul and Xiao, Da and Xu, Mo and Yamada, Tsuguchika
-               and Yu, George and Zhong, Jason and Zhou, Carole and Zou, Xiaoya},
-  title     = {{MLPerf} Inference Benchmark},
-  booktitle = {Proceedings of the 2020 {ACM/IEEE} 47th Annual International
-               Symposium on Computer Architecture ({ISCA})},
-  year      = {2020},
-  pages     = {446--459},
-  doi       = {10.1109/ISCA45697.2020.00091},
-  url       = {https://arxiv.org/abs/1911.02549},
+  author        = {Reddi, Vijay Janapa and Cheng, Christine and Kanter, David and Mattson, Peter and Schmuelling, Guenther and Wu, Carole-Jean and Anderson, Brian and Breughe, Maximilien and Charlebois, Mark and Chou, William and Chukka, Ramesh and Coleman, Cody and Davis, Sam and Deng, Pan and Diamos, Gregory and Duke, Jared and Fick, Dave and Gardner, J. S. and Hubara, Itay and Idgunji, Sreepathi and Jablin, Thomas and Jiao, Jeff and John, Thomas St. and Kanwar, Pankaj and Lee, David and Lee, Jae-Won and Lee, E. and Miahi, Enrico and Mistry, Prit and Modi, Naveen and Moitra, Bharat and Norrie, Thomas and O'Neill, Adam and Pekhimenko, Gennady and Pentecost, Lorna and Reddi, Vijay Janapa and Saletore, Vikram and Samsi, Siddharth and Schilder, Bram and Sequeira, Samantha and Stoklosa, John and Tabaru, Takumi and Tao, M. and Wang, Gu-Yeon and Wilcox, Paul and Xiao, Da and Xu, Mo and Yamada, Tsuguchika and Yu, George and Zhong, Jason and Zhou, Carole and Zou, Xiaoya},
+  title         = {{MLPerf} Inference Benchmark},
+  booktitle     = {Proceedings of the 2020 {ACM/IEEE} 47th Annual International Symposium on Computer Architecture ({ISCA})},
+  year          = {2020},
+  pages         = {446--459},
+  doi           = {10.1109/ISCA45697.2020.00091},
+  url           = {https://arxiv.org/abs/1911.02549}
 }
-
-
 %% ============================================================
 %%  §3.2  Related Work — FPGA Accelerators
 %% ============================================================
@@ -748,55 +563,40 @@
 % off-chip transfer reduction figures in §3.2 Dataflow subsection.
 % TODO: confirm DOI via IEEE Xplore before submission.
 @inproceedings{ACFM16,
-  author    = {Alwani, Manoj and Chen, Han and Ferdman, Michael and Milder, Peter},
-  title     = {Fused-Layer {CNN} Accelerators},
-  booktitle = {Proceedings of the 49th Annual {IEEE/ACM} International Symposium
-               on Microarchitecture ({MICRO} '16)},
-  year      = {2016},
-  pages     = {1--12},
-  doi       = {10.1109/MICRO.2016.7783723},
-  note      = {TODO: confirm DOI via IEEE Xplore},
+  author        = {Alwani, Manoj and Chen, Han and Ferdman, Michael and Milder, Peter},
+  title         = {Fused-Layer {CNN} Accelerators},
+  booktitle     = {Proceedings of the 49th Annual {IEEE/ACM} International Symposium on Microarchitecture ({MICRO} '16)},
+  year          = {2016},
+  pages         = {1--12},
+  doi           = {10.1109/MICRO.2016.7783723},
+  note          = {TODO: confirm DOI via IEEE Xplore}
 }
-
 @inproceedings{QWY16,
-  author    = {Qiu, Jiantao and Wang, Jie and Yao, Song and Guo, Kaiyuan and
-               Li, Boxun and Zhou, Erjin and Yu, Jincheng and Tang, Tianqi and
-               Xu, Ningyi and Song, Sen and Wang, Yu and Yang, Huazhong},
-  title     = {Going Deeper with Embedded {FPGA} Platform for Convolutional
-               Neural Network},
-  booktitle = {Proceedings of the 2016 {ACM/SIGDA} International Symposium on
-               Field-Programmable Gate Arrays ({FPGA} '16)},
-  pages     = {26--35},
-  year      = {2016},
-  doi       = {10.1145/2847263.2847265},
+  author        = {Qiu, Jiantao and Wang, Jie and Yao, Song and Guo, Kaiyuan and Li, Boxun and Zhou, Erjin and Yu, Jincheng and Tang, Tianqi and Xu, Ningyi and Song, Sen and Wang, Yu and Yang, Huazhong},
+  title         = {Going Deeper with Embedded {FPGA} Platform for Convolutional Neural Network},
+  booktitle     = {Proceedings of the 2016 {ACM/SIGDA} International Symposium on Field-Programmable Gate Arrays ({FPGA} '16)},
+  pages         = {26--35},
+  year          = {2016},
+  doi           = {10.1145/2847263.2847265}
 }
-
 @inproceedings{SCD16,
-  author    = {Suda, Naveen and Chandra, Vikas and Dasika, Ganesh and
-               Mohanty, Abinash and Ma, Yufei and Vrudhula, Sarma and
-               Seo, Jae-sun and Cao, Yu},
-  title     = {Throughput-Optimized {OpenCL}-based {FPGA} Accelerator for
-               Large-Scale Convolutional Neural Networks},
-  booktitle = {Proceedings of the 2016 {ACM/SIGDA} International Symposium on
-               Field-Programmable Gate Arrays ({FPGA} '16)},
-  pages     = {16--25},
-  year      = {2016},
-  doi       = {10.1145/2847263.2847276},
+  author        = {Suda, Naveen and Chandra, Vikas and Dasika, Ganesh and Mohanty, Abinash and Ma, Yufei and Vrudhula, Sarma and Seo, Jae-sun and Cao, Yu},
+  title         = {Throughput-Optimized {OpenCL}-based {FPGA} Accelerator for Large-Scale Convolutional Neural Networks},
+  booktitle     = {Proceedings of the 2016 {ACM/SIGDA} International Symposium on Field-Programmable Gate Arrays ({FPGA} '16)},
+  pages         = {16--25},
+  year          = {2016},
+  doi           = {10.1145/2847263.2847276}
 }
-
 % Pipelined FPGA cluster approach for CNN inference with explicit energy-efficiency
 % framing. Uses deeply pipelined layer-parallel mapping across multiple FPGAs —
 % the same architectural idea NADA extends to training. Notable as a prior cluster
 % approach that is energy-titled but still operates at full-network granularity.
 % Cite in §3.2 Evolution subsection and gap closing paragraph.
 @inproceedings{ZWS16,
-  author    = {Zhang, Chen and Wu, Di and Sun, Jiayu and Sun, Guangyu and
-               Luo, Guojie and Cong, Jason},
-  title     = {Energy-Efficient {CNN} Implementation on a Deeply Pipelined
-               {FPGA} Cluster},
-  booktitle = {Proceedings of the 2016 {ACM/IEEE} International Symposium on
-               Low Power Electronics and Design ({ISLPED} '16)},
-  year      = {2016},
-  pages     = {326--331},
-  doi       = {10.1145/2934583.2934644},
+  author        = {Zhang, Chen and Wu, Di and Sun, Jiayu and Sun, Guangyu and Luo, Guojie and Cong, Jason},
+  title         = {Energy-Efficient {CNN} Implementation on a Deeply Pipelined {FPGA} Cluster},
+  booktitle     = {Proceedings of the 2016 {ACM/IEEE} International Symposium on Low Power Electronics and Design ({ISLPED} '16)},
+  year          = {2016},
+  pages         = {326--331},
+  doi           = {10.1145/2934583.2934644}
 }
