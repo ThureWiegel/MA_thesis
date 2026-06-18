@@ -15,13 +15,13 @@
   title: text(size: 28pt)[A Framework for Automated Energy
     Measurements of Convolution Layers
     implemented on FPGAs],
-  authors: "Thure Wiegel",
+  authors: "Thure Wiegel - Master's Thesis Defense",
   info: [],
 )
 
 #slide(title: "CNN Acceleration & Energy")[
-  - CNNs are the *primary tool* for vision tasks
-  - *energy consumption* becomes key constraint with scaling demand
+  - CNNs are a *primary tool* for vision tasks
+  - *Energy consumption* becomes key constraint with scaling demand
   - FPGA acceleration popular research field
     - Reconfigurable
     - Energy efficient
@@ -43,20 +43,21 @@
   + How do *operating modes* like multipumping, center masking, and layer operating frequency affect layer power/energy?
 ]
 
+
 #slide(title: "Contributions")[
-  #cols(columns: (1fr, 1fr), gutter: 0.1em)[
+  #cols(columns: (0.8fr, 1fr), gutter: 0.5em)[
     #framed(title: "Measurement Framework")[
       CI/CD pipeline:
-      - JSON manifest -> HDL generation
-      - Synthesis -> bitstream flash
+      - Layer description -> HDL -> synthesis
       - Autonomous on-hardware measurement
       - No manual intervention required
     ]
   ][
     #framed(title: "Empirical Dataset")[
-      - 1440 convolution layer configurations
+      - 1440 convolution layer measurements
       - Two FPGA families: \
-        Arria 10 GX 1150, Agilex 7
+        - Arria 10 GX 1150\
+        - Agilex 7
       - Power ($Delta P$) and energy efficiency ($Delta E_"frame"$) measurements across range of configs
     ]
   ]
@@ -64,6 +65,18 @@
 
 #title-slide[
   Framework
+]
+
+#slide(title: "Simulated/Measured power discrepancy")[
+  #cols(columns: (0.7fr, 0.7fr), gutter: 1em)[
+    #figure(
+      image("Graphics/Results/general/scatter_total.pdf", width: 100%),
+    )
+  ][
+    #figure(
+      image("Graphics/Results/general/scatter_increase.pdf", width: 100%),
+    )
+  ]
 ]
 
 // framework procedure overview, main phases
@@ -113,35 +126,13 @@
 
 // Hardware platforms supported
 
-// #slide(title: "Hardware Platforms")[
-//   #cols(columns: (1fr, 1fr), gutter: 0.5em)[
-//     #framed(title: "Arria 10 GX 1150 --> 3 boards")[
-//       - 1515 DSPs, 5.9 MB BRAM
-//       - Tested at 150 MHz
-//       - Faster to synthesise, limited resources
-//     ]
-//   ][
-//     #framed(title: "Agilex 7 IA-840F --> 2 boards")[
-//       - 8528 DSPs, 31.4 MB BRAM
-//       - Tested at 250 MHz
-//       - Slower to synthesise, larger modern device
-//     ]
-//   ]
-// ]
+
 
 #title-slide[
   Study Design
 ]
 
-#slide(title: "Layer Extraction")[
-  - Conv layers extracted from all popular networks in *PyTorch* (torchvision v0.24.1) and *Keras* (v3.13)
-  - Exported via *ONNX* (Open Neural Network Exchange) -> parsed computation graphs for Conv2D nodes
-  - Scoped to standard ImageNet input ($224 times 224 times 3$)
 
-  #framed(title: "Key observations across 511 extracted geometries")[
-    Layers are generally *symmetric* in channels · *$3 times 3$ kernels* dominate · *small spatial sizes* ($14 times 14, 7 times 7$) most prevalent
-  ]
-]
 
 #slide(title: "Test Configurations")[
   *Anchor configuration* (most representative geometry):
@@ -174,17 +165,7 @@
   ]
 ]
 
-#slide(title: "Framework Validation")[
-  #cols(columns: (0.8fr, 1.2fr), gutter: 1em)[
-    - *Arria 10:* 97.9% - ~16 h per run
-    - *Agilex 7:* 89.0% - ~59 h per run
-    - Failures from routing/resource contention; handled gracefully without interrupting the campaign
-  ][
-    #figure(
-      image("Graphics/Presentation/testDuration.pdf", width: 110%),
-    )
-  ]
-]
+
 
 #slide(title: "General Energy Trends")[
   #cols(columns: (1.2fr, 1fr), gutter: 1em)[
@@ -214,7 +195,7 @@
 #slide(title: "General Energy Trends")[
 
   #figure(
-    image("Graphics/Results/general/power_increase_by_dsp_Arria.pdf", width: 100%),
+    image("Graphics/Results/general/joule_per_frame_by_dsp.pdf", width: 100%),
   )
 ]
 
@@ -272,17 +253,7 @@
   ]
 ]
 
-// #slide(title: "Spatial Parallelism")[
-//   #cols(columns: (0.75fr, 1.25fr), gutter: 1em)[
-//     - Per-pair slope varies across channel pairs (Arria), effectively linear for Agilex
 
-//     #framed[$Delta P$ cannot be predicted from $Pi_"spatial"$ alone]
-//   ][
-//     #figure(
-//       image("Graphics/Results/spatial/spatial_slope_vs_lr_dsp_count.pdf", width: 100%),
-//     )
-//   ]
-// ]
 
 #slide(title: "Operating Mode: Center Masking")[
   #cols(columns: (0.75fr, 1.25fr), gutter: 1em)[
@@ -327,11 +298,104 @@
   ][
     #framed(title: "Future Work")[
       - Extend to more layer geometries, device families, and operating modes
+      - Expand framework support (e.g. pointwise, quantized layers etc.)
+      - Add explicit layer definitions to manifest
       - Implement layer level penalties according to energy trends
     ]
 
   ]
 ]
 
+#title-slide[
+  Thanks for listening!
+]
+
+
 #let bib = bibliography("references.bib")
 // #bibliography-slide(bib)
+
+#slide(title: "Appendix - Layer Extraction")[
+  - Conv layers extracted from all popular networks in *PyTorch* (torchvision v0.24.1) and *Keras* (v3.13)
+  - Exported via *ONNX* (Open Neural Network Exchange) -> parsed computation graphs for Conv2D nodes
+  - Scoped to standard ImageNet input ($224 times 224 times 3$)
+
+  #framed(title: "Key observations across 511 extracted geometries")[
+    Layers are generally *symmetric* in channels · *$3 times 3$ kernels* dominate · *small spatial sizes* ($14 times 14, 7 times 7$) most prevalent
+  ]
+]
+
+#slide(title: "Appendix - Framework Validation")[
+  #cols(columns: (0.8fr, 1.2fr), gutter: 1em)[
+    - *Arria 10:* 97.9% - ~16 h per run
+    - *Agilex 7:* 89.0% - ~59 h per run
+    - Failures from routing/resource contention; handled gracefully without interrupting the campaign
+  ][
+    #figure(
+      image("Graphics/Presentation/testDuration.pdf", width: 110%),
+    )
+  ]
+]
+
+#slide(title: "Appendix - Hardware Platforms")[
+  #cols(columns: (1fr, 1fr), gutter: 0.5em)[
+    #framed(title: "Arria 10 GX 1150 --> 3 boards")[
+      - 1515 DSPs, 5.9 MB BRAM
+      - Tested at 150 MHz
+      - Faster to synthesise, limited resources
+    ]
+  ][
+    #framed(title: "Agilex 7 IA-840F --> 2 boards")[
+      - 8528 DSPs, 31.4 MB BRAM
+      - Tested at 250 MHz
+      - Slower to synthesise, larger modern device
+    ]
+  ]
+]
+
+#slide(title: "Appendix - Manifest example")[
+#show raw.where(block: true): set text(0.6em)
+```json
+{
+  "models": [
+    {
+      "name": "arria-baseline-sc-inf-1",
+      "device": "arria10gx1150",
+      "shape": [14, 14, 80],
+      "right_channels": 84,
+      "parameters": {
+        "kernel_shape": [3, 3],
+        "stride": [1, 1],
+        "pre_pads": [1, 1],
+        "post_pads": [1, 1],
+        "use_multipumping": false,
+        "inference_only": true,
+        "skipcenter": true
+      },
+      "time": 240,
+      "frequency": 150
+    },
+  ],
+  "filters": {
+    "spatial_par": 4
+  }
+}
+```
+]
+
+#slide(title: "Appendix - Spatial Parallelism scaling with DSP")[
+  #cols(columns: (0.75fr, 1.25fr), gutter: 1em)[
+    - Per-pair slope varies across channel pairs (Arria)
+    - effectively linear relationship for Agilex
+
+  ][
+    #figure(
+      image("Graphics/Results/spatial/spatial_slope_vs_lr_dsp_count.pdf", width: 100%),
+    )
+  ]
+]
+
+#slide(title: "Appendix - Full test list")[
+  #figure(
+    image("Graphics/testsFull.png", width: 100%),
+  )
+]
