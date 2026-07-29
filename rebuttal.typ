@@ -10,7 +10,7 @@ We thank the reviewers for their careful reading. Several concerns recur across 
 3. Figure 1 and methodology (B, C, D)
   Each configuration does produce its own separate bitstream. The reviewer's reading of the figure is understandable, as it depicts several synthesis streams running in parallel; this reflects parallel batching for test efficiency and carries no methodological meaning. The flow can be collapsed to a single data path per configuration: configuration -> synthesis -> bitstream -> measurement.
 
-  CPF (D): the cycles-per-frame value is derived as the bottleneck among forward computation, backward computation, and any I/O line-buffer cost. In practice it is accurate to within 0.05% of the actual computation; over a 240 s test, the frame count predicted from CPF deviates from the measured count by at most 0.1 s equivalent.
+  CPF (D): the cycles-per-frame value is derived as the bottleneck among forward computation, backward computation, and any I/O line-buffer cost. In practice it is accurate to within 0.05% of the actual computation; over a 240 s test, the actual computation time for (Frequency / (CPF*time)) calculated frames deviates by at most 0.1 s from the expected.
 
 4. Generalizability beyond CNNs (D)
   The framework is modular by construction: layer logic is implemented against a common interface and connected to the measurement client. Extending it to transformer components would require implementing those layers only, not altering the methodology or the measurement path.
