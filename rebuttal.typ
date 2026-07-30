@@ -1,20 +1,22 @@
-We thank the reviewers for their careful reading. Several concerns recur across reviews, and we address these first.
+We thank the reviewers and address recurring concerns first.
 
-1. Layer-level characterization for network-level deployment (A, B, C)
-  Our measurements show that layers with comparable nominal throughput differ in energy efficiency depending on how they are mapped onto the available resources. This relationship is not addressed directly by architecture-level optimization, and we argue that compounding layer-level optimizations yields gains independently of network-level design. On novelty: the broad relationship between parallelism, throughput, and idle power is indeed expected. What is not available a priori is the per-layer magnitude, which is what determines whether a given mapping is worth its resource cost. The contribution of the framework is a means of determining that 
-  magnitude, not the discovery of the relationship itself.
+1. What decision changes (A1, B, C)
+  Network-level GOPS/W aggregates over the per-layer mapping choices that set energy. A planner distributing a fixed DSP budget chooses, per layer, ($Pi_"in"$, $Pi_"out"$, $Pi_"spatial"$) and whether to multipump; our data changes two of these choices. At |alpha| > 0.8 the output-dominant member of a mirror pair -- identical DSP count and throughput -- costs 5.9% (Arria) / 4.8% (Agilex) more per frame, favoring the input-dominant mirror at zero resource cost. Multipumping, often treated as free DSP recovery, costs +25.4% per frame. Neither is visible in a network-level GOPS/W figure. The parallelism-throughput-idle relationship is indeed expected; our contribution is measuring its per-layer magnitude, not discovering it.
 
-2. Measurement rather than HLS/vendor power estimation (A, B, C)
-  This comparison appears in the paper (Fig. 2), but we did not draw the conclusion sharply enough. Simulated total power correlates reasonably with measurement which the agreement the paper refers to; simulated delta power does not. For both quantities the spread against measurement exceeds 10% of the simulated value, and it widens with resource utilization, precisely the regime of interest. The layer-level mapping deltas reported here are smaller in absolute terms than that spread, so the effect we set out to characterize lies entirely within the simulator's error range. Vendor estimation is therefore adequate for coarse design exploration but cannot resolve the effects this work targets.
+2. "Energy-neutral" is a result, not a failure (A)
+  We report the flat landscape deliberately: $Pi_"spatial"$ and f_clk are energy-neutral within measurement resolution and can be set purely for throughput, leaving DSP utilization plus the two effects above as the real energy decisions. Establishing flatness at few-percent resolution requires this precision.
 
-3. Figure 1 and methodology (B, C, D)
-  Each configuration does produce its own separate bitstream. The reviewer's reading of the figure is understandable, as it depicts several synthesis streams running in parallel; this reflects parallel batching for test efficiency and carries no methodological meaning. The flow can be collapsed to a single data path per configuration: configuration -> synthesis -> bitstream -> measurement.
+3. Measurement vs. HLS/vendor estimation (A2, B, C)
+  This comparison is Fig. 2; we did not draw it sharply enough. Simulated total power tracks measurement ($R^2 = 0.79$) with a systematic board-level offset and 5% residual spread; the simulated power delta deviates by -23% on average, with a 26% configuration-to-configuration spread (5th-95th percentile: -73% to +14%). The 5-6% and 25% effects lie inside that error band: vendor estimation suffices for coarse exploration but cannot resolve them.
 
-  CPF (D): the cycles-per-frame value is derived as the bottleneck among forward computation, backward computation, and any I/O line-buffer cost. In practice it is accurate to within 0.05% of the actual computation; over a 240 s test, the actual computation time for (Frequency / (CPF*time)) calculated frames deviates by at most 0.1 s from the expected.
+4. Power isolation (C)
+  Delta P = P_active - P_idle uses a single bitstream: the DUT is instantiated and clocked in both phases, only the on-device RNG stream and start trigger differ, so static power, regulators, PCIe, and control logic cancel. Residual uncertainty is bounded by the repeatability campaign: below 0.4% across three boards with full re-synthesis.
 
-4. Generalizability beyond CNNs (D)
-  The framework is modular by construction: layer logic is implemented against a common interface and connected to the measurement client. Extending it to transformer components would require implementing those layers only, not altering the methodology or the measurement path.
+5. MobileNetV2 decomposition (B)
+  From Table I, energy/frame = (P_idle + Delta P)/throughput. Of the 3.4% reduction, ~0.4 points come from lower differential energy (32.0 to 31.5 mJ) and ~3.0 points from amortizing 149.7 W idle power over 4.0% higher throughput. Both follow from the energy-aware ranking; the gain is throughput-mediated, as our idle-dominance argument predicts, and we claim no direct compute-energy saving.
 
-5. Remaining points
-  Pi_in and Pi_out are each introduced in the text at first use; we accept that this was not prominent enough given the role they play. The MobileNetV2 comparison is not throughput-normalized, which we acknowledge as an oversight. The framework depends on internal tooling that is not publicly available, so we cannot commit to a public release. The citation formatting artifacts are noted and will be corrected.
+6. Figure 1 and toolchain (B)
+  Each configuration produces its own bitstream; the parallel streams depict batch scheduling only. We will collapse the figure to configuration->synthesis->bitstream->measurement and add toolchain details (Quartus Prime Pro TODO-version, per-f_test timing constraints, mean synthesis runtime TODO min, CI-scheduled jobs).
 
+7. Remaining points
+  CPF (D) is the analytic bottleneck of forward, backward, and I/O line-buffer cycles; the predicted frame count over a 240 s run deviates from measurement by under 0.05%. Transformers (D): layers implement a common interface; extension adds layer logic without altering the measurement path. $Pi_"in"$/$Pi_"out"$ (C) will be introduced more prominently. Citation artifacts will be corrected. Release (A): the flow orchestrates site-specific infrastructure (CI-run Quartus builds, board farm, PMBus power capture); we will release the separable components: hardware generation, measurement client, analysis scripts.
