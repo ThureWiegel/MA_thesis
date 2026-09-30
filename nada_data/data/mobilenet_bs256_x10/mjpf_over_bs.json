@@ -1,0 +1,15 @@
+[
+  {
+    "batch_size":256,
+    "millijoules_per_frame":250.5520848507,
+    "millijoules_per_frame_server":121.6604495182,
+    "millijoules_per_frame_switch":1.2218522778,
+    "millijoules_per_frame_fpgas":127.6697830548,
+    "mean_fps":1560.1690442564,
+    "watts_server":189.8108672486,
+    "watts_switch":1.9062961004,
+    "watts_infrastructure":191.717163349,
+    "watts_fpgas":199.186443409,
+    "watts":390.903606758
+  }
+]
